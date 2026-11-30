@@ -22,10 +22,10 @@ export const ScrollReveal: React.FC<ScrollRevealProps> = ({
   className = '',
   delay = 0,
   duration = 0.65,
-  yOffset = 28,
+  yOffset = 24,
   direction = 'up',
   once = true,
-  amount = 0.1,
+  amount = 0.05,
 }) => {
   const shouldReduceMotion = useReducedMotion();
 

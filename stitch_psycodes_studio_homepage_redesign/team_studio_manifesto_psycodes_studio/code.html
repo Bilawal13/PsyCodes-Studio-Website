@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_standard" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { "colors": { "surface-container-lowest": "#0a0e16", "on-error": "#690005", "on-secondary-fixed-variant": "#004c69", "surface-variant": "#31353e", "surface-container-high": "#262a33", "error": "#ffb4ab", "on-surface-variant": "#bec8d2", "inverse-surface": "#dfe2ee", "surface-bright": "#353942", "on-secondary": "#00354a", "on-error-container": "#ffdad6", "tertiary-fixed-dim": "#bcc7de", "primary-fixed-dim": "#89ceff", "on-tertiary-fixed": "#111c2d", "on-tertiary-fixed-variant": "#3c475a", "on-background": "#dfe2ee", "tertiary": "#bcc7de", "on-secondary-container": "#00374d", "inverse-on-surface": "#2c3039", "secondary-fixed": "#c4e7ff", "outline-variant": "#3e4850", "outline": "#88929b", "secondary-container": "#00a6e0", "secondary": "#7bd0ff", "on-secondary-fixed": "#001e2c", "surface-dim": "#0f131c", "background": "#0f131c", "on-tertiary-container": "#293446", "secondary-fixed-dim": "#7bd0ff", "on-tertiary": "#263143", "tertiary-container": "#919cb2", "primary": "#89ceff", "on-primary": "#00344d", "surface-tint": "#89ceff", "inverse-primary": "#006591", "on-primary-fixed": "#001e2f", "surface-container-highest": "#31353e", "on-primary-fixed-variant": "#004c6e", "primary-container": "#0ea5e9", "surface-container": "#1c2028", "on-surface": "#dfe2ee", "on-primary-container": "#003751", "tertiary-fixed": "#d8e3fb", "primary-fixed": "#c9e6ff", "surface-container-low": "#181c24", "surface": "#0f131c", "error-container": "#93000a" }, "borderRadius": { "DEFAULT": "0.125rem", "lg": "0.25rem", "xl": "0.5rem", "full": "0.75rem" }, "spacing": { "margin-mobile": "1.25rem", "margin": "3rem", "gutter": "1.5rem", "space-sm": "0.5rem", "space-md": "1rem", "space-xs": "0.25rem", "space-lg": "1.5rem", "space-xl": "2.5rem", "gutter-mobile": "1rem" }, "fontFamily": { "headline-lg-mobile": [ "Space Grotesk" ], "headline-lg": [ "Space Grotesk" ], "label-md": [ "JetBrains Mono" ], "display-mobile": [ "Space Grotesk" ], "headline-sm": [ "Space Grotesk" ], "body-md": [ "Geist" ], "headline-md": [ "Space Grotesk" ], "body-lg": [ "Geist" ], "body-sm": [ "Geist" ], "display": [ "Space Grotesk" ], "label-sm": [ "JetBrains Mono" ], "label-lg": [ "JetBrains Mono" ] }, "fontSize": { "headline-lg-mobile": [ "28px", { "lineHeight": "36px", "letterSpacing": "-0.015em", "fontWeight": "500" } ], "headline-lg": [ "36px", { "lineHeight": "44px", "letterSpacing": "-0.02em", "fontWeight": "500" } ], "label-md": [ "11px", { "lineHeight": "16px", "letterSpacing": "0.04em", "fontWeight": "500" } ], "display-mobile": [ "36px", { "lineHeight": "44px", "letterSpacing": "-0.02em", "fontWeight": "600" } ], "headline-sm": [ "18px", { "lineHeight": "26px", "letterSpacing": "-0.01em", "fontWeight": "500" } ], "body-md": [ "14px", { "lineHeight": "22px", "fontWeight": "400" } ], "headline-md": [ "24px", { "lineHeight": "32px", "letterSpacing": "-0.015em", "fontWeight": "500" } ], "body-lg": [ "16px", { "lineHeight": "26px", "letterSpacing": "-0.005em", "fontWeight": "400" } ], "body-sm": [ "12px", { "lineHeight": "18px", "fontWeight": "400" } ], "display": [ "56px", { "lineHeight": "64px", "letterSpacing": "-0.03em", "fontWeight": "600" } ], "label-sm": [ "10px", { "lineHeight": "14px", "letterSpacing": "0.05em", "fontWeight": "500" } ], "label-lg": [ "13px", { "lineHeight": "18px", "letterSpacing": "0.02em", "fontWeight": "500" } ] } } } };</script></head><body class="bg-surface text-on-surface font-body-md text-body-md antialiased selection:bg-primary-container selection:text-on-primary-container"><header class="fixed top-0 w-full z-50 bg-surface/80 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="h-16 max-w-7xl mx-auto px-margin flex items-center justify-between gap-space-md"><div class="flex items-center gap-space-sm"><img alt="PsyCodes_Studio Logo_White.jfif" class="h-8 w-auto object-contain" src="https://lh3.googleusercontent.com/aida/ALJJyrBqbTfUMImbfVDitBe2aXcI8bNRmDhJq8CLlZcD26A97vRGXrLZ75ZnqIbqU80Gqm2Te75x7Ki0XWBAzMqeM0GwbonOc38JU77K-fHD1rjKNl7r4Uj6C9dG9Dtc7kQJUoU1QECflrgIHhomi7-tDQQNkpubV4lOSkiAkgrb0dLBhMzA6VwFVpSKxz6YOkkol3IomQ-z9I4CvAMzivaiKXg9SJkYU-aEBiPO0knQKTsdvqbDEmKXNz7SKcA"/><span class="font-headline-sm text-headline-sm text-on-surface tracking-tight uppercase">PsyCodes Studio</span></div><nav class="hidden xl:flex items-center gap-space-md font-label-md text-label-md tracking-wider uppercase" data-active-classes="text-primary font-bold"><a class="text-on-surface-variant hover:text-on-surface transition-colors" data-path="home" href="#">Home</a><a class="text-on-surface-variant hover:text-on-surface transition-colors" data-path="manifesto" href="#">Manifesto</a><a class="text-on-surface-variant hover:text-on-surface transition-colors" data-path="services" href="#">Services</a><a class="text-on-surface-variant hover:text-on-surface transition-colors" data-path="lab-&amp;-projects" href="#">Lab &amp; Projects</a><a class="text-on-surface-variant hover:text-on-surface transition-colors" data-path="play-arcade" href="#">Play Arcade</a><a aria-current="page" class="transition-colors text-primary font-bold" data-path="team" href="#">Team</a><a class="text-on-surface-variant hover:text-on-surface transition-colors" data-path="process" href="#">Process</a><a class="text-on-surface-variant hover:text-on-surface transition-colors" data-path="contact" href="#">Contact</a></nav><div class="flex items-center gap-space-md"><a class="hidden sm:inline-flex items-center justify-center h-9 px-space-md rounded-lg bg-primary-container text-on-primary-container font-label-md text-label-md tracking-wider uppercase transition-colors hover:bg-secondary-container hover:text-on-secondary-container" data-path="contact" href="#">Start a Project</a><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div></header><main class="w-full pt-16 bg-surface min-h-[calc(100vh-16rem)]"><div class="flex flex-col w-full relative">
+<!-- Giant Backdrop Typography Watermark -->
+<div class="absolute top-24 left-1/2 -translate-x-1/2 select-none pointer-events-none opacity-[0.025] text-on-surface font-headline-lg uppercase font-bold text-[110px] md:text-[180px] lg:text-[230px] leading-none tracking-tighter whitespace-nowrap z-0">
+    PSYCODES MANIFESTO
+  </div>
+<div class="relative z-10 max-w-7xl mx-auto w-full px-margin-mobile md:px-margin py-space-lg flex flex-col">
+<!-- Hero Header Block -->
+<header class="mb-space-xl flex flex-col gap-space-sm pt-space-md">
+<!-- Monospace Telemetry Kicker -->
+<div class="flex flex-wrap items-center justify-between gap-space-sm">
+<div class="inline-flex items-center gap-space-xs font-label-md text-label-md text-secondary tracking-widest uppercase bg-surface-container-low px-space-sm py-1 rounded">
+<span class="inline-block w-2 h-2 rounded-full bg-secondary-container animate-pulse"></span>
+<span>STUDIO MANIFESTO &amp; COLLECTIVE / 2024–2025</span>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant tracking-wider uppercase">
+          ETHOS // ARCHITECTURAL PURISM &amp; MEASURABLE VALUE
+        </span>
+</div>
+<!-- Primary Page Title -->
+<h1 class="font-headline-lg text-headline-lg md:text-display text-on-surface uppercase tracking-tight mt-space-xs">
+        Team &amp; Studio Manifesto
+      </h1>
+<!-- Lead Paragraph -->
+<p class="font-body-lg text-body-lg text-on-surface-variant max-w-3xl leading-relaxed">
+        We reject software bloat, superficial wrappers, and brittle abstractions. PsyCodes Studio operates as a high-density collective of senior craftsmen—treating computational infrastructure like civic engineering, executing mathematically sound architectures, and building generational moats for ambitious founders.
+      </p>
+<!-- Interactive Section Filter Pills -->
+<nav aria-label="Manifesto Pillars" class="flex flex-wrap items-center gap-space-xs pt-space-md font-label-md text-label-md uppercase tracking-wider">
+<button class="px-space-md py-space-xs bg-primary-container text-on-primary-container rounded transition-colors shadow-sm" type="button">
+          All Pillars [04]
+        </button>
+<button class="px-space-md py-space-xs bg-surface-container-low hover:bg-surface-container text-on-surface-variant hover:text-on-surface rounded transition-colors" type="button">
+          The Manifesto
+        </button>
+<button class="px-space-md py-space-xs bg-surface-container-low hover:bg-surface-container text-on-surface-variant hover:text-on-surface rounded transition-colors" type="button">
+          Client Value &amp; ROI
+        </button>
+<button class="px-space-md py-space-xs bg-surface-container-low hover:bg-surface-container text-on-surface-variant hover:text-on-surface rounded transition-colors" type="button">
+          Core Leadership &amp; Engineers
+        </button>
+<button class="px-space-md py-space-xs bg-surface-container-low hover:bg-surface-container text-on-surface-variant hover:text-on-surface rounded transition-colors" type="button">
+          Studio Principles
+        </button>
+</nav>
+</header>
+<!-- CARD 01 // STUDIO MANIFESTO -->
+<article class="bg-surface-container-low rounded-xl p-space-lg md:p-space-xl mb-space-lg shadow-xl relative overflow-hidden">
+<div class="flex flex-col lg:flex-row lg:items-start justify-between gap-space-md mb-space-lg">
+<div>
+<div class="flex items-center gap-space-xs font-label-sm text-label-sm text-secondary uppercase tracking-widest mb-space-xs">
+<span>PILLAR 01 // CORE ETHOS</span>
+<span class="text-outline">•</span>
+<span>MATHEMATICAL RIGOR</span>
+</div>
+<h2 class="font-headline-md text-headline-md md:text-headline-lg text-on-surface uppercase tracking-tight">
+            Software as Architecture, Not Disposable Commodity
+          </h2>
+</div>
+<div class="font-label-sm text-label-sm text-on-surface-variant bg-surface-container-lowest px-space-sm py-1 rounded self-start uppercase tracking-wider">
+          SPECIFICATION // v4.28
+        </div>
+</div>
+<p class="font-body-lg text-body-lg text-on-surface-variant max-w-4xl leading-relaxed mb-space-xl">
+        Modern software development has succumbed to bloat, sluggish runtimes, and fragile layers of disposable dependencies. At PsyCodes, we treat digital systems like high-load structural engineering. Every line of code, shader pipeline, and distributed vector index must be built for deterministic throughput, zero unplanned downtime, and uncompromising computational beauty.
+      </p>
+<!-- 3-Column Manifesto Tenets -->
+<div class="grid grid-cols-1 md:grid-cols-3 gap-gutter">
+<div class="bg-surface-container p-space-lg rounded-lg flex flex-col justify-between">
+<div>
+<div class="font-label-md text-label-md text-secondary uppercase mb-space-xs tracking-wider">01 // CLARITY</div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface uppercase mb-space-sm">Zero Black-Box Obscurity</h3>
+<p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+              Complete source sovereignty. We provide unencumbered intellectual property handoff, audited architectural blueprints, zero proprietary obfuscation, and exhaustive inline documentation.
+            </p>
+</div>
+<div class="mt-space-md pt-space-sm font-label-sm text-label-sm text-outline uppercase tracking-wider">
+            Protocol: MIT / Apache 2.0 Pure
+          </div>
+</div>
+<div class="bg-surface-container p-space-lg rounded-lg flex flex-col justify-between">
+<div>
+<div class="font-label-md text-label-md text-secondary uppercase mb-space-xs tracking-wider">02 // LATENCY</div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface uppercase mb-space-sm">Deterministic Performance</h3>
+<p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+              Strict sub-second latency targets, locked 60/120 FPS GPU rendering runtimes, and ruthless elimination of unvetted package baggage. Fast software is durable software.
+            </p>
+</div>
+<div class="mt-space-md pt-space-sm font-label-sm text-label-sm text-outline uppercase tracking-wider">
+            Benchmark: P99 &lt; 50ms SLA
+          </div>
+</div>
+<div class="bg-surface-container p-space-lg rounded-lg flex flex-col justify-between">
+<div>
+<div class="font-label-md text-label-md text-secondary uppercase mb-space-xs tracking-wider">03 // PURISM</div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface uppercase mb-space-sm">Bespoke Craftsmanship</h3>
+<p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+              We reject off-the-shelf low-code compromises and fragile template ecosystems. Every interface, microservice, and distributed pipeline is custom-forged for exact domain demands.
+            </p>
+</div>
+<div class="mt-space-md pt-space-sm font-label-sm text-label-sm text-outline uppercase tracking-wider">
+            Execution: Hand-Tuned Kernels
+          </div>
+</div>
+</div>
+</article>
+<!-- CARD 02 // CLIENT VALUE MATRIX -->
+<article class="bg-surface-container-low rounded-xl p-space-lg md:p-space-xl mb-space-lg shadow-xl relative overflow-hidden">
+<div class="flex flex-col lg:flex-row lg:items-start justify-between gap-space-md mb-space-lg">
+<div>
+<div class="flex items-center gap-space-xs font-label-sm text-label-sm text-secondary uppercase tracking-widest mb-space-xs">
+<span>PILLAR 02 // ECONOMIC LEVERAGE</span>
+<span class="text-outline">•</span>
+<span>PROVEN ROI</span>
+</div>
+<h2 class="font-headline-md text-headline-md md:text-headline-lg text-on-surface uppercase tracking-tight">
+            Engineering Value Designed for Long-Term Moats
+          </h2>
+</div>
+<div class="font-label-sm text-label-sm text-on-surface-variant bg-surface-container-lowest px-space-sm py-1 rounded self-start uppercase tracking-wider">
+          COMPOUND ADVANTAGE
+        </div>
+</div>
+<p class="font-body-lg text-body-lg text-on-surface-variant max-w-4xl leading-relaxed mb-space-xl">
+        When founders and enterprise engineering directors partner with PsyCodes, they don't purchase ephemeral agency hours. They commission structural technological moats that compress capital burn and withstand exponential workload scaling.
+      </p>
+<!-- Metric Telemetry HUD Grid -->
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter mb-space-xl">
+<div class="bg-surface-container p-space-md rounded-lg flex flex-col justify-between">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Cloud &amp; Inference Cost</span>
+<div class="font-headline-lg text-headline-lg text-on-surface font-headline-lg my-space-xs text-secondary tracking-tight">
+            -65%
+          </div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+            Through semantic memory caching, speculative decoding, and custom vector indices.
+          </p>
+</div>
+<div class="bg-surface-container p-space-md rounded-lg flex flex-col justify-between">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">End-to-End Latency</span>
+<div class="font-headline-lg text-headline-lg text-on-surface font-headline-lg my-space-xs text-secondary tracking-tight">
+            &lt; 45ms
+          </div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+            P99 global target producing instantaneous interactions that directly optimize conversion.
+          </p>
+</div>
+<div class="bg-surface-container p-space-md rounded-lg flex flex-col justify-between">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Asset Ownership</span>
+<div class="font-headline-lg text-headline-lg text-on-surface font-headline-lg my-space-xs text-secondary tracking-tight">
+            100%
+          </div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+            Zero vendor lock-in, zero runtime franchise fees, zero ongoing studio royalties.
+          </p>
+</div>
+<div class="bg-surface-container p-space-md rounded-lg flex flex-col justify-between">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Deployment Velocity</span>
+<div class="font-headline-lg text-headline-lg text-on-surface font-headline-lg my-space-xs text-secondary tracking-tight">
+            4x Faster
+          </div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+            Hardened production release delivered in tightly scoped 2-to-4 week engineering sprints.
+          </p>
+</div>
+</div>
+<!-- Value Pillars List with Checkmarks & Inline Telemetry Chart -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter items-center bg-surface-container p-space-lg rounded-lg">
+<div class="lg:col-span-7 flex flex-col gap-space-md">
+<div class="flex items-start gap-space-sm">
+<span class="material-symbols-outlined text-secondary text-[20px] mt-0.5" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+<div>
+<h4 class="font-headline-sm text-headline-sm text-on-surface uppercase">Direct Founder-to-Engineer Protocol</h4>
+<p class="font-body-md text-body-md text-on-surface-variant">No non-technical intermediaries, project managers, or bloated triage queues. You communicate directly with systems authors.</p>
+</div>
+</div>
+<div class="flex items-start gap-space-sm">
+<span class="material-symbols-outlined text-secondary text-[20px] mt-0.5" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+<div>
+<h4 class="font-headline-sm text-headline-sm text-on-surface uppercase">Hyperscale-Ready Foundations</h4>
+<p class="font-body-md text-body-md text-on-surface-variant">Architectures vetted to ingest 10M+ daily transactions without requiring database restructuring or emergency migrations.</p>
+</div>
+</div>
+<div class="flex items-start gap-space-sm">
+<span class="material-symbols-outlined text-secondary text-[20px] mt-0.5" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+<div>
+<h4 class="font-headline-sm text-headline-sm text-on-surface uppercase">Institutional Grade Hardening</h4>
+<p class="font-body-md text-body-md text-on-surface-variant">Prepared for SOC-2 Type II, HIPAA compliance, automated dependency sandboxing, and zero-knowledge encryption schemes.</p>
+</div>
+</div>
+</div>
+<!-- Inline Data Visualizer SVG -->
+<div class="lg:col-span-5 bg-surface-container-lowest p-space-md rounded flex flex-col gap-space-xs">
+<div class="flex justify-between items-center font-label-sm text-label-sm text-on-surface-variant uppercase">
+<span>Latency Optimization Profile</span>
+<span class="text-secondary font-bold">45ms STABLE</span>
+</div>
+<svg class="w-full h-24 text-secondary" fill="none" viewbox="0 0 300 80" xmlns="http://www.w3.org/2000/svg">
+<path d="M0 65 L30 62 L60 64 L90 58 L120 40 L150 25 L180 22 L210 18 L240 16 L270 15 L300 14" stroke="currentColor" stroke-linecap="round" stroke-width="2"></path>
+<path d="M0 65 L30 62 L60 64 L90 58 L120 40 L150 25 L180 22 L210 18 L240 16 L270 15 L300 14 L300 80 L0 80 Z" fill="currentColor" fill-opacity="0.08"></path>
+<circle cx="210" cy="18" fill="currentColor" r="3"></circle>
+<circle cx="300" cy="14" fill="currentColor" r="3"></circle>
+</svg>
+<div class="flex justify-between items-center font-label-sm text-label-sm text-outline">
+<span>T-0ms (Legacy Stack: 320ms)</span>
+<span>Target Achieved (T+3 Wks)</span>
+</div>
+</div>
+</div>
+</article>
+<!-- CARD 03 // CORE COLLECTIVE & LEADERSHIP -->
+<article class="bg-surface-container-low rounded-xl p-space-lg md:p-space-xl mb-space-lg shadow-xl relative overflow-hidden">
+<div class="flex flex-col lg:flex-row lg:items-start justify-between gap-space-md mb-space-lg">
+<div>
+<div class="flex items-center gap-space-xs font-label-sm text-label-sm text-secondary uppercase tracking-widest mb-space-xs">
+<span>PILLAR 03 // TALENT BENCH</span>
+<span class="text-outline">•</span>
+<span>SPECIALIZED OPERATORS</span>
+</div>
+<h2 class="font-headline-md text-headline-md md:text-headline-lg text-on-surface uppercase tracking-tight">
+            A Dense Team of Principal Craftsmen
+          </h2>
+</div>
+<div class="font-label-sm text-label-sm text-secondary bg-surface-container-lowest px-space-sm py-1 rounded self-start uppercase tracking-wider">
+          SENIOR-ONLY COLLECTIVE
+        </div>
+</div>
+<p class="font-body-lg text-body-lg text-on-surface-variant max-w-4xl leading-relaxed mb-space-lg">
+        We deliberately stay small, multidisciplinary, and strictly senior. There are no junior technicians learning fundamentals on client budgets. Every team member has engineered scaled systems at leading frontier labs and tier-one infrastructure providers.
+      </p>
+<!-- Team Roster Grid -->
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-gutter mb-space-lg">
+<!-- Member 1: Alexander Vance -->
+<div class="bg-surface-container rounded-lg p-space-md flex flex-col justify-between">
+<div>
+<div class="w-full h-48 rounded bg-surface-container-high overflow-hidden mb-space-md relative">
+<img class="w-full h-full object-cover" data-alt="Monochromatic high-contrast studio portrait of Alexander Vance, a focused male systems engineer in dark minimalist attire against an obsidian architectural background, cinematic lighting, ultra-sharp detail." src="https://lh3.googleusercontent.com/aida-public/AB6AXuD2JEVcspla7qhtroI-GKClWAlmzHSRVJhK7ljDVQsJ6ZnaWAnkTjuTWBaGj2AIp7r7hT60rBAHzHHpvedi1KAHuWHtA8xasdh9qKpR4MaoJxNxIOMop3HIMdpLo4E1AXlgVwDpF6p704w45J7613zXh8VhILgKe3U02kZ7n4lfgVB4ZudqNYZjJhQFfwkMalztf9bthacAq5l0JGnwaDbAeUa2jFvuUKV0s1mO7Ws"/>
+<span class="absolute top-2 right-2 font-label-sm text-label-sm bg-surface-container-lowest/80 text-secondary px-2 py-0.5 rounded backdrop-blur">FOUNDER</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface uppercase">Alexander Vance</h3>
+<div class="font-label-sm text-label-sm text-secondary uppercase tracking-wider mb-space-xs">Principal Systems Architect</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mb-space-sm">
+              Distributed consensus, high-throughput memory-safe runtimes, and real-time state sync. Former Staff Systems Engineer.
+            </p>
+</div>
+<div>
+<div class="font-label-sm text-label-sm text-outline uppercase mb-1">Stack: Rust • Go • C++ • CUDA</div>
+<div class="flex items-center gap-space-xs text-on-surface-variant font-label-sm text-label-sm pt-space-xs">
+<a class="hover:text-secondary transition-colors uppercase" href="#">GitHub</a>
+<span>/</span>
+<a class="hover:text-secondary transition-colors uppercase" href="#">LinkedIn</a>
+</div>
+</div>
+</div>
+<!-- Member 2: Elena Rostova -->
+<div class="bg-surface-container rounded-lg p-space-md flex flex-col justify-between">
+<div>
+<div class="w-full h-48 rounded bg-surface-container-high overflow-hidden mb-space-md relative">
+<img class="w-full h-full object-cover" data-alt="Monochromatic editorial portrait of Elena Rostova, female creative technologist in dark studio backdrop with subtle blue rim lighting, confident expression, architectural precision aesthetics." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCxo6ls8S0_LNjGqiXwzVLuNTPQ26CiVPKDnvqB3yEd5MGV9m5Jzil-kXe1-LdGsXcMroflmrGsE2Ed-AL5ioBPr8zmUwpECHqPV7rDqVI_3Rz9N3mxax6vqKjR33VgNBxNsOYBoAV8_1Lish-gZrQMO_Af5YD67da_kK3U68mBehmB7o0ddlGzVDiUbyYIUrTBAT1457L9q7YWF3xUjEf1UHl19Xr0aws1f8gS93c"/>
+<span class="absolute top-2 right-2 font-label-sm text-label-sm bg-surface-container-lowest/80 text-secondary px-2 py-0.5 rounded backdrop-blur">GRAPHICS</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface uppercase">Elena Rostova</h3>
+<div class="font-label-sm text-label-sm text-secondary uppercase tracking-wider mb-space-xs">Head of Creative Tech &amp; 3D</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mb-space-sm">
+              HLSL/GLSL shader development, WebGPU browser pipelines, spatial geometry, and zero-latency physics engines.
+            </p>
+</div>
+<div>
+<div class="font-label-sm text-label-sm text-outline uppercase mb-1">Stack: Three.js • WebGPU • HLSL</div>
+<div class="flex items-center gap-space-xs text-on-surface-variant font-label-sm text-label-sm pt-space-xs">
+<a class="hover:text-secondary transition-colors uppercase" href="#">GitHub</a>
+<span>/</span>
+<a class="hover:text-secondary transition-colors uppercase" href="#">LinkedIn</a>
+</div>
+</div>
+</div>
+<!-- Member 3: Marcus Chen -->
+<div class="bg-surface-container rounded-lg p-space-md flex flex-col justify-between">
+<div>
+<div class="w-full h-48 rounded bg-surface-container-high overflow-hidden mb-space-md relative">
+<img class="w-full h-full object-cover" data-alt="Intense monochrome portrait of Marcus Chen, Asian male artificial intelligence researcher wearing dark technical knitwear, subtle obsidian ambient backdrop, professional high-end aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBT0AbporcndwMkQQD8F6f9Mdh1GBmA-U3IgxDS2YxWhTS4ShmfHUGEklb-K8uESI4bQ1tT42oAD_aurJRrF6pFF0G1at5H7nKz0O-xPLw9NIuoy_Ms1hgmMclFqGpnXVMO44ZTu3V8m1Oo3vPURo6m9OVdmRWu1k_on8QvSbPSH7zn35RE9Bl2SnaNblTEUknRLXtLiMUBm2tjZWzylPB2DB_9gwhv_GjF2IDqwAk"/>
+<span class="absolute top-2 right-2 font-label-sm text-label-sm bg-surface-container-lowest/80 text-secondary px-2 py-0.5 rounded backdrop-blur">AI / ML</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface uppercase">Marcus Chen</h3>
+<div class="font-label-sm text-label-sm text-secondary uppercase tracking-wider mb-space-xs">Lead Machine Intelligence</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mb-space-sm">
+              Agent swarm coordination, 4-bit edge quantization, speculative token scheduling, and private embedding engines.
+            </p>
+</div>
+<div>
+<div class="font-label-sm text-label-sm text-outline uppercase mb-1">Stack: PyTorch • LangGraph • vLLM</div>
+<div class="flex items-center gap-space-xs text-on-surface-variant font-label-sm text-label-sm pt-space-xs">
+<a class="hover:text-secondary transition-colors uppercase" href="#">GitHub</a>
+<span>/</span>
+<a class="hover:text-secondary transition-colors uppercase" href="#">LinkedIn</a>
+</div>
+</div>
+</div>
+<!-- Member 4: Sophia Valerius -->
+<div class="bg-surface-container rounded-lg p-space-md flex flex-col justify-between">
+<div>
+<div class="w-full h-48 rounded bg-surface-container-high overflow-hidden mb-space-md relative">
+<img class="w-full h-full object-cover" data-alt="Sophisticated monochromatic portrait of Sophia Valerius, female systems software engineer with sharp clean posture, studio shadow styling, neutral obsidian background." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDQEPP94lxgY-0l09YmhSI7PVXpzz8DfAjM7VDPmGeCc8WkvvhNcaC33pDoJnY7oKVIHslNdlbQi2QlPuJhazgcrVLCIGM2guxECaqITiNbeU_tJuHYsLt5rk8xFNd66HMYT19em3XQi3UdV7s08R4zdzk35AsUGs7bbyRHVJD-18_LJiWic3mcHGVF94Qtk1H-lGfEuJgh30sK0bLmKOLWpr8wJGszTfjAZKmfPlM"/>
+<span class="absolute top-2 right-2 font-label-sm text-label-sm bg-surface-container-lowest/80 text-secondary px-2 py-0.5 rounded backdrop-blur">MOBILE</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface uppercase">Sophia Valerius</h3>
+<div class="font-label-sm text-label-sm text-secondary uppercase tracking-wider mb-space-xs">Principal Systems &amp; Mobile</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mb-space-sm">
+              Offline-first CRDT architectures, native Swift/Kotlin core integration, tactile haptic curves, and local cache sync.
+            </p>
+</div>
+<div>
+<div class="font-label-sm text-label-sm text-outline uppercase mb-1">Stack: Swift • Flutter • Rust</div>
+<div class="flex items-center gap-space-xs text-on-surface-variant font-label-sm text-label-sm pt-space-xs">
+<a class="hover:text-secondary transition-colors uppercase" href="#">GitHub</a>
+<span>/</span>
+<a class="hover:text-secondary transition-colors uppercase" href="#">LinkedIn</a>
+</div>
+</div>
+</div>
+</div>
+<!-- Studio Pledge Banner -->
+<div class="bg-surface-container-lowest p-space-md rounded-lg flex flex-col md:flex-row items-center justify-between gap-space-sm">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-secondary text-[24px]">verified</span>
+<span class="font-headline-sm text-headline-sm text-on-surface">Studio Intake Pledge</span>
+</div>
+<div class="font-body-md text-body-md text-on-surface-variant italic text-center md:text-right">
+          “We intentionally cap client intake to 3 concurrent builds per quarter to guarantee uncompromising focus.”
+        </div>
+</div>
+</article>
+<!-- CARD 04 // HOW WE WORK TOGETHER -->
+<article class="bg-surface-container-low rounded-xl p-space-lg md:p-space-xl mb-space-xl shadow-xl relative overflow-hidden">
+<div class="flex flex-col lg:flex-row lg:items-start justify-between gap-space-md mb-space-lg">
+<div>
+<div class="flex items-center gap-space-xs font-label-sm text-label-sm text-secondary uppercase tracking-widest mb-space-xs">
+<span>PILLAR 04 // ENGAGEMENT COVENANT</span>
+<span class="text-outline">•</span>
+<span>TRANSPARENT SPRINTING</span>
+</div>
+<h2 class="font-headline-md text-headline-md md:text-headline-lg text-on-surface uppercase tracking-tight">
+            Predictable, Transparent Delivery Cycles
+          </h2>
+</div>
+<div class="font-label-sm text-label-sm text-on-surface-variant bg-surface-container-lowest px-space-sm py-1 rounded self-start uppercase tracking-wider">
+          PROTOCOL PIPELINE
+        </div>
+</div>
+<p class="font-body-lg text-body-lg text-on-surface-variant max-w-4xl leading-relaxed mb-space-xl">
+        We eliminate ambiguity with rigid feedback cadences. From inception to final release, our engineering pipeline operates with absolute mathematical visibility.
+      </p>
+<!-- 4 Protocol Steps -->
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-gutter">
+<div class="bg-surface-container p-space-lg rounded-lg flex flex-col justify-between">
+<div>
+<div class="font-label-sm text-label-sm text-secondary uppercase tracking-widest mb-space-xs">PHASE 01</div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface uppercase mb-space-sm">Weekly Deployable Milestones</h3>
+<p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+              Experience concrete working builds deployed every Friday. No abstract status decks or speculative progress meters.
+            </p>
+</div>
+<div class="mt-space-md pt-space-xs font-label-sm text-label-sm text-outline uppercase tracking-wider">
+            Output: Docker / Web Preview
+          </div>
+</div>
+<div class="bg-surface-container p-space-lg rounded-lg flex flex-col justify-between">
+<div>
+<div class="font-label-sm text-label-sm text-secondary uppercase tracking-widest mb-space-xs">PHASE 02</div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface uppercase mb-space-sm">Shared War Room</h3>
+<p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+              Direct, asynchronous collaboration via private Slack or Discord channels with the actual systems engineers crafting your modules.
+            </p>
+</div>
+<div class="mt-space-md pt-space-xs font-label-sm text-label-sm text-outline uppercase tracking-wider">
+            SLA: Sub-Hour Response
+          </div>
+</div>
+<div class="bg-surface-container p-space-lg rounded-lg flex flex-col justify-between">
+<div>
+<div class="font-label-sm text-label-sm text-secondary uppercase tracking-widest mb-space-xs">PHASE 03</div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface uppercase mb-space-sm">Deep Architecture Dossiers</h3>
+<p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+              Exhaustive structural schematics, failover runbooks, automated CI/CD matrices, and full ownership knowledge transfers.
+            </p>
+</div>
+<div class="mt-space-md pt-space-xs font-label-sm text-label-sm text-outline uppercase tracking-wider">
+            Deliverable: Complete Spec Runbook
+          </div>
+</div>
+<div class="bg-surface-container p-space-lg rounded-lg flex flex-col justify-between">
+<div>
+<div class="font-label-sm text-label-sm text-secondary uppercase tracking-widest mb-space-xs">PHASE 04</div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface uppercase mb-space-sm">Post-Launch Warranty</h3>
+<p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+              90-day comprehensive post-launch SLA, automated observability integration, and hands-on internal developer onboarding.
+            </p>
+</div>
+<div class="mt-space-md pt-space-xs font-label-sm text-label-sm text-outline uppercase tracking-wider">
+            Coverage: 90-Day Full SLA
+          </div>
+</div>
+</div>
+</article>
+<!-- Closing Collaboration Banner -->
+<section class="bg-surface-container rounded-xl p-space-lg md:p-space-xl flex flex-col lg:flex-row items-center justify-between gap-space-lg shadow-xl mb-space-xl">
+<div class="flex flex-col gap-space-xs max-w-2xl text-center lg:text-left">
+<span class="font-label-sm text-label-sm text-secondary uppercase tracking-widest">
+          ACTIVE INTAKE // Q2-Q3 PIPELINE
+        </span>
+<h2 class="font-headline-lg text-headline-lg text-on-surface uppercase tracking-tight">
+          Have a system to architect?
+        </h2>
+<p class="font-body-lg text-body-lg text-on-surface-variant">
+          Join forces with our engineering collective to bring your ambitious platform or real-time distributed experience to life.
+        </p>
+</div>
+<div class="flex flex-col sm:flex-row items-center gap-space-md w-full lg:w-auto">
+<a class="w-full sm:w-auto inline-flex items-center justify-center h-10 px-space-lg rounded bg-primary-container text-on-primary-container font-label-md text-label-md uppercase tracking-wider transition-colors hover:bg-secondary-container hover:text-on-secondary-container" data-path="contact" href="#">
+          Start a Project →
+        </a>
+<a class="w-full sm:w-auto inline-flex items-center justify-center h-10 px-space-lg rounded bg-surface-container-high text-on-surface hover:bg-surface-bright font-label-md text-label-md uppercase tracking-wider transition-colors" data-path="services" href="#">
+          Explore Studio Services
+        </a>
+</div>
+</section>
+</div>
+</div></main><footer class="w-full bg-surface-container-lowest py-space-xl"><div class="max-w-7xl mx-auto px-margin"><div class="grid grid-cols-1 md:grid-cols-4 gap-gutter mb-space-xl"><div><div class="flex items-center gap-space-xs mb-space-sm"><span class="font-headline-sm text-headline-sm text-on-surface uppercase tracking-tight">PsyCodes Studio</span></div><p class="text-on-surface-variant font-body-sm text-body-sm max-w-xs">Architectural discipline and computational craft for modern technical enterprises.</p></div><div><h4 class="font-label-md text-label-md uppercase tracking-wider text-on-surface mb-space-sm">Services</h4><ul class="space-y-space-xs font-label-md text-label-md text-on-surface-variant"><li><a class="hover:text-on-surface transition-colors" href="#">Systems Architecture</a></li><li><a class="hover:text-on-surface transition-colors" href="#">High-Load Backends</a></li><li><a class="hover:text-on-surface transition-colors" href="#">Full-Stack Engineering</a></li><li><a class="hover:text-on-surface transition-colors" href="#">Security &amp; Hardening</a></li></ul></div><div><h4 class="font-label-md text-label-md uppercase tracking-wider text-on-surface mb-space-sm">Studio &amp; Lab</h4><ul class="space-y-space-xs font-label-md text-label-md text-on-surface-variant"><li><a class="hover:text-on-surface transition-colors" href="#">Research Notes</a></li><li><a class="hover:text-on-surface transition-colors" href="#">Open Repositories</a></li><li><a class="hover:text-on-surface transition-colors" href="#">Play Arcade Sandbox</a></li><li><a class="hover:text-on-surface transition-colors" href="#">Infrastructure Benchmarks</a></li></ul></div><div><h4 class="font-label-md text-label-md uppercase tracking-wider text-on-surface mb-space-sm">Connect</h4><ul class="space-y-space-xs font-label-md text-label-md text-on-surface-variant"><li><a class="hover:text-on-surface transition-colors" href="#">studio@psycodes.io</a></li><li><a class="hover:text-on-surface transition-colors" href="#">GitHub Network</a></li><li><a class="hover:text-on-surface transition-colors" href="#">Kernel Dispatches</a></li><li><a class="hover:text-on-surface transition-colors" href="#">Security Disclosure</a></li></ul></div></div><div class="flex flex-col sm:flex-row items-center justify-between gap-space-sm pt-space-md text-on-surface-variant font-label-sm text-label-sm"><div>© 2025 PsyCodes Studio Inc. All computational rights reserved.</div><div class="flex items-center gap-space-md"><a class="hover:text-on-surface transition-colors" href="#">Privacy Architecture</a><a class="hover:text-on-surface transition-colors" href="#">Terms of Service</a><a class="hover:text-on-surface transition-colors" href="#">Security Policy</a></div></div></div></footer></body></html>

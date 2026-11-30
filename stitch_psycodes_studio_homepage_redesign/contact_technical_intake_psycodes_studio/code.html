@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_standard" name="shell-type"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{"colors":{"surface-tint":"#89ceff","secondary-container":"#00a6e0","on-error":"#690005","primary":"#89ceff","surface-container-lowest":"#0a0e16","primary-fixed":"#c9e6ff","on-background":"#dfe2ee","surface-dim":"#0f131c","on-primary-fixed-variant":"#004c6e","on-surface":"#dfe2ee","surface-variant":"#31353e","tertiary":"#bcc7de","inverse-surface":"#dfe2ee","on-secondary-fixed":"#001e2c","tertiary-container":"#919cb2","surface-container-highest":"#31353e","on-secondary":"#00354a","inverse-primary":"#006591","on-primary-container":"#003751","primary-container":"#0ea5e9","on-error-container":"#ffdad6","on-primary-fixed":"#001e2f","outline":"#88929b","secondary":"#7bd0ff","on-tertiary-container":"#293446","on-primary":"#00344d","tertiary-fixed-dim":"#bcc7de","on-surface-variant":"#bec8d2","on-secondary-container":"#00374d","on-tertiary":"#263143","surface-bright":"#353942","surface-container-high":"#262a33","surface":"#0f131c","on-tertiary-fixed-variant":"#3c475a","on-tertiary-fixed":"#111c2d","surface-container-low":"#181c24","error-container":"#93000a","on-secondary-fixed-variant":"#004c69","secondary-fixed-dim":"#7bd0ff","secondary-fixed":"#c4e7ff","inverse-on-surface":"#2c3039","background":"#0f131c","surface-container":"#1c2028","tertiary-fixed":"#d8e3fb","outline-variant":"#3e4850","error":"#ffb4ab","primary-fixed-dim":"#89ceff"},"borderRadius":{"DEFAULT":"0.125rem","lg":"0.25rem","xl":"0.5rem","full":"0.75rem"},"spacing":{"space-lg":"1.5rem","gutter-mobile":"1rem","margin-mobile":"1.25rem","space-xl":"2.5rem","space-xs":"0.25rem","space-md":"1rem","margin":"3rem","space-sm":"0.5rem","gutter":"1.5rem"},"fontFamily":{"headline-lg-mobile":["Space Grotesk"],"headline-lg":["Space Grotesk"],"display-mobile":["Space Grotesk"],"headline-sm":["Space Grotesk"],"display":["Space Grotesk"],"body-sm":["Geist"],"label-sm":["JetBrains Mono"],"body-lg":["Geist"],"body-md":["Geist"],"headline-md":["Space Grotesk"],"label-md":["JetBrains Mono"],"label-lg":["JetBrains Mono"]},"fontSize":{"headline-lg-mobile":["28px",{"lineHeight":"36px","letterSpacing":"-0.015em","fontWeight":"500"}],"headline-lg":["36px",{"lineHeight":"44px","letterSpacing":"-0.02em","fontWeight":"500"}],"display-mobile":["36px",{"lineHeight":"44px","letterSpacing":"-0.02em","fontWeight":"600"}],"headline-sm":["18px",{"lineHeight":"26px","letterSpacing":"-0.01em","fontWeight":"500"}],"display":["56px",{"lineHeight":"64px","letterSpacing":"-0.03em","fontWeight":"600"}],"body-sm":["12px",{"lineHeight":"18px","fontWeight":"400"}],"label-sm":["10px",{"lineHeight":"14px","letterSpacing":"0.05em","fontWeight":"500"}],"body-lg":["16px",{"lineHeight":"26px","letterSpacing":"-0.005em","fontWeight":"400"}],"body-md":["14px",{"lineHeight":"22px","fontWeight":"400"}],"headline-md":["24px",{"lineHeight":"32px","letterSpacing":"-0.015em","fontWeight":"500"}],"label-md":["11px",{"lineHeight":"16px","letterSpacing":"0.04em","fontWeight":"500"}],"label-lg":["13px",{"lineHeight":"18px","letterSpacing":"0.02em","fontWeight":"500"}]}}}};</script></head><body class="bg-surface font-body-md text-body-md text-on-surface antialiased selection:bg-primary-container selection:text-on-primary-container"><header class="fixed top-0 w-full z-50 bg-surface/90 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.40)]"><div class="h-16 max-w-7xl mx-auto px-gutter flex items-center justify-between gap-space-md"><div class="flex items-center gap-space-sm"><img alt="PsyCodes_Studio Logo_White.jfif" class="h-8 w-auto object-contain" src="https://lh3.googleusercontent.com/aida/ALJJyrBqbTfUMImbfVDitBe2aXcI8bNRmDhJq8CLlZcD26A97vRGXrLZ75ZnqIbqU80Gqm2Te75x7Ki0XWBAzMqeM0GwbonOc38JU77K-fHD1rjKNl7r4Uj6C9dG9Dtc7kQJUoU1QECflrgIHhomi7-tDQQNkpubV4lOSkiAkgrb0dLBhMzA6VwFVpSKxz6YOkkol3IomQ-z9I4CvAMzivaiKXg9SJkYU-aEBiPO0knQKTsdvqbDEmKXNz7SKcA"/><span class="font-headline-sm text-headline-sm tracking-tight text-on-surface uppercase font-bold">PSYCODES STUDIO</span></div><nav class="hidden xl:flex items-center gap-space-xs" data-active-classes="bg-primary-container text-on-primary-container rounded-lg"><a class="px-space-sm py-space-xs font-label-md text-label-md uppercase tracking-wider text-on-surface-variant hover:text-on-surface transition-colors" data-path="home" href="#">Home</a><a class="px-space-sm py-space-xs font-label-md text-label-md uppercase tracking-wider text-on-surface-variant hover:text-on-surface transition-colors" data-path="manifesto" href="#">Manifesto</a><a class="px-space-sm py-space-xs font-label-md text-label-md uppercase tracking-wider text-on-surface-variant hover:text-on-surface transition-colors" data-path="services" href="#">Services</a><a class="px-space-sm py-space-xs font-label-md text-label-md uppercase tracking-wider text-on-surface-variant hover:text-on-surface transition-colors" data-path="lab-&amp;-projects" href="#">Lab &amp; Projects</a><a class="px-space-sm py-space-xs font-label-md text-label-md uppercase tracking-wider text-on-surface-variant hover:text-on-surface transition-colors" data-path="play-arcade" href="#">Play Arcade</a><a class="px-space-sm py-space-xs font-label-md text-label-md uppercase tracking-wider text-on-surface-variant hover:text-on-surface transition-colors" data-path="team" href="#">Team</a><a class="px-space-sm py-space-xs font-label-md text-label-md uppercase tracking-wider text-on-surface-variant hover:text-on-surface transition-colors" data-path="process" href="#">Process</a><a aria-current="page" class="px-space-sm py-space-xs font-label-md uppercase tracking-wider transition-colors bg-primary-container text-on-primary-container rounded-lg" data-path="contact" href="#">Contact</a></nav><div class="flex items-center gap-space-sm"><a class="hidden sm:inline-flex items-center justify-center bg-primary-container text-on-primary-container font-label-md text-label-md uppercase tracking-wider px-space-md py-space-xs rounded-lg hover:bg-secondary-container hover:text-on-secondary-container transition-colors" data-path="contact" href="#">Start a Project</a><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div></header><main class="w-full pt-16 bg-surface min-h-[calc(100vh-16rem)]"><div class="flex flex-col w-full relative overflow-hidden">
+<!-- Subtle Ambient Engineering Grid & Watermark Canvas -->
+<div class="absolute inset-0 pointer-events-none select-none z-0">
+<div class="absolute top-24 left-1/2 -translate-x-1/2 font-headline-lg text-[130px] md:text-[190px] lg:text-[230px] font-bold text-on-surface/[0.02] tracking-tighter whitespace-nowrap leading-none uppercase">
+      DIRECT PROTOCOL
+    </div>
+<div class="absolute top-[820px] -left-20 font-headline-lg text-[140px] md:text-[210px] font-bold text-primary/[0.015] tracking-widest whitespace-nowrap leading-none uppercase">
+      PSYCODES INTAKE
+    </div>
+<!-- Architectural glow points -->
+<div class="absolute top-40 right-10 w-96 h-96 bg-primary-container/5 rounded-full blur-3xl"></div>
+<div class="absolute top-[600px] left-10 w-80 h-80 bg-secondary/5 rounded-full blur-3xl"></div>
+</div>
+<div class="max-w-7xl mx-auto px-gutter py-space-lg w-full relative z-10">
+<!-- Telemetry Kicker & Live Quota Strip -->
+<div class="flex flex-wrap items-center justify-between gap-space-sm pb-space-md">
+<div class="inline-flex items-center gap-space-xs bg-surface-container-low px-space-sm py-1.5 rounded-lg shadow-sm">
+<span class="relative flex h-2 w-2">
+<span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
+<span class="relative inline-flex rounded-full h-2 w-2 bg-primary-container"></span>
+</span>
+<span class="font-label-sm text-label-sm text-primary uppercase tracking-widest font-semibold">DIRECT FOUNDER &amp; PRINCIPAL INTAKE // Q2-Q3 2025</span>
+</div>
+<div class="flex items-center gap-space-sm bg-surface-container-low px-space-md py-1.5 rounded-lg shadow-sm">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">ACTIVE SLOTS:</span>
+<div class="flex items-center gap-1.5">
+<span class="w-2.5 h-2.5 rounded bg-outline-variant/60" title="Occupied Slot"></span>
+<span class="w-2.5 h-2.5 rounded bg-primary-container" title="Available Slot"></span>
+<span class="w-2.5 h-2.5 rounded bg-primary-container" title="Available Slot"></span>
+</div>
+<span class="font-label-sm text-label-sm text-secondary font-medium uppercase tracking-widest pl-1">2 OF 3 REMAINING</span>
+</div>
+</div>
+<!-- Page Title & Scoping Narrative -->
+<div class="pt-space-sm pb-space-xl max-w-4xl">
+<h1 class="font-display text-display text-on-surface tracking-tight font-bold mb-space-sm">
+        Initiate Engagement
+      </h1>
+<p class="font-body-lg text-body-lg text-on-surface-variant leading-relaxed">
+        We intentionally cap client intake to 3 concurrent builds per quarter to ensure uninterrupted principal focus. Tell us about your technical roadmap, target scale, and architectural requirements. You will speak directly with a principal systems architect within 24 hours — zero sales intermediaries.
+      </p>
+</div>
+<!-- Main Computational Intake Layout: Form (Left) + Engineering Telemetry Sidebar (Right) -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-space-lg items-start">
+<!-- Form Column: Obsidian Technical Intake Dossier -->
+<div class="lg:col-span-8 flex flex-col gap-space-lg">
+<div class="bg-surface-container-low rounded-xl p-space-md md:p-space-lg shadow-xl relative overflow-hidden">
+<!-- Subtle decorative architectural marker line -->
+<div class="absolute top-0 left-0 right-0 h-0.5 bg-gradient-to-r from-transparent via-primary-container to-transparent opacity-60"></div>
+<form class="flex flex-col gap-space-lg" id="intake-form" onsubmit="event.preventDefault(); handleTransmission();">
+<!-- SECTION A: ENGAGEMENT TYPE -->
+<div class="flex flex-col gap-space-sm">
+<div class="flex items-center justify-between">
+<label class="font-label-sm text-label-sm uppercase tracking-wider text-on-surface font-semibold flex items-center gap-2">
+<span class="text-primary font-mono">[01]</span> ENGAGEMENT ARCHITECTURE TYPE
+                </label>
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase">MULTI-SELECT</span>
+</div>
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-space-xs" id="engagement-chips">
+<button class="group flex items-center justify-between p-space-sm rounded-lg bg-surface-container hover:bg-surface-container-high transition-colors text-left chip-btn" data-selected="false" type="button">
+<div class="flex flex-col">
+<span class="font-body-md text-body-md text-on-surface font-medium group-hover:text-primary transition-colors">Autonomous AI &amp; Agents</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Deterministic pipelines, multi-agent frameworks</span>
+</div>
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant group-hover:text-primary transition-colors chip-icon">radio_button_unchecked</span>
+</button>
+<button class="group flex items-center justify-between p-space-sm rounded-lg bg-surface-container hover:bg-surface-container-high transition-colors text-left chip-btn" data-selected="true" type="button">
+<div class="flex flex-col">
+<span class="font-body-md text-body-md text-primary font-medium">High-Throughput SaaS / Backend</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Low-latency Rust, Go, distributed events</span>
+</div>
+<span class="material-symbols-outlined text-[18px] text-primary chip-icon" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+</button>
+<button class="group flex items-center justify-between p-space-sm rounded-lg bg-surface-container hover:bg-surface-container-high transition-colors text-left chip-btn" data-selected="false" type="button">
+<div class="flex flex-col">
+<span class="font-body-md text-body-md text-on-surface font-medium group-hover:text-primary transition-colors">Spatial WebGL &amp; 3D Shaders</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Hardware-accelerated web experiences</span>
+</div>
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant group-hover:text-primary transition-colors chip-icon">radio_button_unchecked</span>
+</button>
+<button class="group flex items-center justify-between p-space-sm rounded-lg bg-surface-container hover:bg-surface-container-high transition-colors text-left chip-btn" data-selected="false" type="button">
+<div class="flex flex-col">
+<span class="font-body-md text-body-md text-on-surface font-medium group-hover:text-primary transition-colors">Native Mobile / Desktop Systems</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Swift, Kotlin, Tauri, custom runtimes</span>
+</div>
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant group-hover:text-primary transition-colors chip-icon">radio_button_unchecked</span>
+</button>
+<button class="group flex items-center justify-between p-space-sm rounded-lg bg-surface-container hover:bg-surface-container-high transition-colors text-left sm:col-span-2 chip-btn" data-selected="false" type="button">
+<div class="flex flex-col">
+<span class="font-body-md text-body-md text-on-surface font-medium group-hover:text-primary transition-colors">Fractional CTO &amp; Deep Architectural Audit</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Profiling, concurrency bottlenecks, kernel-level optimizations</span>
+</div>
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant group-hover:text-primary transition-colors chip-icon">radio_button_unchecked</span>
+</button>
+</div>
+</div>
+<!-- SECTION B: PROJECT STAGE -->
+<div class="flex flex-col gap-space-sm">
+<label class="font-label-sm text-label-sm uppercase tracking-wider text-on-surface font-semibold flex items-center gap-2">
+<span class="text-primary font-mono">[02]</span> SYSTEM LIFECYCLE STAGE
+              </label>
+<div class="grid grid-cols-2 md:grid-cols-4 gap-space-xs" id="stage-chips">
+<button class="radio-chip flex flex-col p-space-sm rounded-lg bg-surface-container text-left hover:bg-surface-container-high transition-colors" data-active="false" type="button">
+<span class="font-label-sm text-label-sm text-primary mb-1 font-mono">01 // GREENFIELD</span>
+<span class="font-body-md text-body-md text-on-surface font-medium">From Zero to V1</span>
+</button>
+<button class="radio-chip flex flex-col p-space-sm rounded-lg bg-surface-container text-left hover:bg-surface-container-high transition-colors bg-surface-container-high" data-active="true" type="button">
+<span class="font-label-sm text-label-sm text-primary mb-1 font-mono">02 // REWRITE</span>
+<span class="font-body-md text-body-md text-primary font-medium">Core Modernization</span>
+</button>
+<button class="radio-chip flex flex-col p-space-sm rounded-lg bg-surface-container text-left hover:bg-surface-container-high transition-colors" data-active="false" type="button">
+<span class="font-label-sm text-label-sm text-primary mb-1 font-mono">03 // SCALE</span>
+<span class="font-body-md text-body-md text-on-surface font-medium">&gt; 1M Trans/Sec</span>
+</button>
+<button class="radio-chip flex flex-col p-space-sm rounded-lg bg-surface-container text-left hover:bg-surface-container-high transition-colors" data-active="false" type="button">
+<span class="font-label-sm text-label-sm text-primary mb-1 font-mono">04 // RESCUE</span>
+<span class="font-body-md text-body-md text-on-surface font-medium">Emergency Audit</span>
+</button>
+</div>
+</div>
+<!-- SECTION C: TIMELINE & CAPITAL ALLOCATION -->
+<div class="grid grid-cols-1 md:grid-cols-2 gap-space-md">
+<div class="flex flex-col gap-space-xs">
+<label class="font-label-sm text-label-sm uppercase tracking-wider text-on-surface font-semibold flex items-center gap-2">
+<span class="text-primary font-mono">[03]</span> TARGET TIMELINE
+                </label>
+<div class="grid grid-cols-1 gap-2">
+<label class="flex items-center gap-3 p-space-sm bg-surface-container rounded-lg cursor-pointer hover:bg-surface-container-high transition-colors">
+<input class="accent-primary h-4 w-4 bg-surface-container-lowest" name="timeline" type="radio" value="sprint"/>
+<div class="flex flex-col">
+<span class="font-body-md text-body-md text-on-surface">Target Sprint (&lt; 4 Weeks)</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Proof of architecture or surgical fix</span>
+</div>
+</label>
+<label class="flex items-center gap-3 p-space-sm bg-surface-container rounded-lg cursor-pointer hover:bg-surface-container-high transition-colors">
+<input checked="" class="accent-primary h-4 w-4 bg-surface-container-lowest" name="timeline" type="radio" value="full"/>
+<div class="flex flex-col">
+<span class="font-body-md text-body-md text-on-surface font-medium">Full Production Architecture (2-3 Months)</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Complete system engineering &amp; deployment</span>
+</div>
+</label>
+<label class="flex items-center gap-3 p-space-sm bg-surface-container rounded-lg cursor-pointer hover:bg-surface-container-high transition-colors">
+<input class="accent-primary h-4 w-4 bg-surface-container-lowest" name="timeline" type="radio" value="retainer"/>
+<div class="flex flex-col">
+<span class="font-body-md text-body-md text-on-surface">Ongoing Advisory &amp; Core Retainer</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Embedded fractional systems leadership</span>
+</div>
+</label>
+</div>
+</div>
+<div class="flex flex-col gap-space-xs">
+<label class="font-label-sm text-label-sm uppercase tracking-wider text-on-surface font-semibold flex items-center gap-2">
+<span class="text-primary font-mono">[04]</span> CAPITAL ALLOCATION BRACKET
+                </label>
+<div class="grid grid-cols-1 gap-2">
+<label class="flex items-center justify-between p-space-sm bg-surface-container rounded-lg cursor-pointer hover:bg-surface-container-high transition-colors">
+<div class="flex items-center gap-3">
+<input class="accent-primary h-4 w-4" name="capital" type="radio" value="25-50k"/>
+<span class="font-body-md text-body-md text-on-surface">$25,000 – $50,000</span>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Focused Sprints</span>
+</label>
+<label class="flex items-center justify-between p-space-sm bg-surface-container rounded-lg cursor-pointer hover:bg-surface-container-high transition-colors">
+<div class="flex items-center gap-3">
+<input checked="" class="accent-primary h-4 w-4" name="capital" type="radio" value="50-100k"/>
+<span class="font-body-md text-body-md text-on-surface font-medium">$50,000 – $100,000</span>
+</div>
+<span class="font-label-sm text-label-sm text-primary">Standard V1</span>
+</label>
+<label class="flex items-center justify-between p-space-sm bg-surface-container rounded-lg cursor-pointer hover:bg-surface-container-high transition-colors">
+<div class="flex items-center gap-3">
+<input class="accent-primary h-4 w-4" name="capital" type="radio" value="100-250k"/>
+<span class="font-body-md text-body-md text-on-surface">$100,000 – $250,000+</span>
+</div>
+<span class="font-label-sm text-label-sm text-secondary">Enterprise / Scale</span>
+</label>
+</div>
+</div>
+</div>
+<!-- SECTION D: IDENTITY & SPECIFICATION DETAILS -->
+<div class="flex flex-col gap-space-sm pt-space-xs">
+<label class="font-label-sm text-label-sm uppercase tracking-wider text-on-surface font-semibold flex items-center gap-2">
+<span class="text-primary font-mono">[05]</span> PRINCIPAL IDENTITY &amp; PARAMETERS
+              </label>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-space-sm">
+<div class="flex flex-col gap-1.5">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">LEAD CONTACT NAME *</span>
+<input class="w-full bg-surface-container-lowest text-on-surface px-space-sm py-2.5 rounded-lg font-body-md text-body-md focus:outline-none focus:ring-1 focus:ring-primary shadow-sm placeholder:text-on-surface-variant/40" placeholder="Dr. Sarah Chen" required="" type="text"/>
+</div>
+<div class="flex flex-col gap-1.5">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">WORK EMAIL OR TELEGRAM *</span>
+<input class="w-full bg-surface-container-lowest text-on-surface px-space-sm py-2.5 rounded-lg font-body-md text-body-md focus:outline-none focus:ring-1 focus:ring-primary shadow-sm placeholder:text-on-surface-variant/40" placeholder="sarah@helios-labs.io" required="" type="email"/>
+</div>
+<div class="flex flex-col gap-1.5">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">ORGANIZATION / PROTOCOL</span>
+<input class="w-full bg-surface-container-lowest text-on-surface px-space-sm py-2.5 rounded-lg font-body-md text-body-md focus:outline-none focus:ring-1 focus:ring-primary shadow-sm placeholder:text-on-surface-variant/40" placeholder="Helios Autonomous" type="text"/>
+</div>
+</div>
+<!-- Problem Specification Textarea -->
+<div class="flex flex-col gap-1.5 mt-space-xs">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">TECHNICAL SPECIFICATION &amp; CONCURRENCY TARGETS *</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant font-mono">LATENCY / TPS / STACK CONSTRAINTS</span>
+</div>
+<textarea class="w-full bg-surface-container-lowest text-on-surface p-space-sm rounded-lg font-body-md text-body-md focus:outline-none focus:ring-1 focus:ring-primary shadow-sm placeholder:text-on-surface-variant/40 resize-y leading-relaxed" placeholder="Describe your system bottlenecks, required p99 latency targets, expected concurrency spikes, multi-tenant requirements, or existing architectural repo..." required="" rows="5"></textarea>
+</div>
+<!-- File / Architecture Dropzone -->
+<div class="flex flex-col gap-1.5">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">SPECIFICATION ATTACHMENT (PRD, OPENAPI SPEC, ARCHITECTURE DAG)</span>
+<label class="flex flex-col items-center justify-center p-space-md bg-surface-container-lowest hover:bg-surface-container rounded-lg cursor-pointer transition-colors shadow-sm text-center group">
+<span class="material-symbols-outlined text-on-surface-variant group-hover:text-primary text-[28px] transition-colors mb-1">upload_file</span>
+<span class="font-body-md text-body-md text-on-surface font-medium">Attach PDF, OpenAPI YAML, or System Diagram</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant mt-0.5">Encrypted drop up to 50MB. Strictly mutual NDA compliant.</span>
+<input class="hidden" type="file"/>
+</label>
+</div>
+</div>
+<!-- SECTION E: TRANSMISSION TRIGGER -->
+<div class="flex flex-col gap-space-sm pt-space-xs">
+<button class="w-full py-space-sm md:py-space-md bg-primary-container hover:bg-secondary-container text-on-primary-container font-label-md text-label-md uppercase tracking-widest font-semibold rounded-lg transition-all flex items-center justify-center gap-space-sm shadow-lg shadow-primary-container/20" id="submit-btn" type="submit">
+<span class="material-symbols-outlined text-[20px]">send</span>
+<span>TRANSMIT TECHNICAL DOSSIER →</span>
+</button>
+<div class="flex flex-col sm:flex-row items-center justify-between text-center sm:text-left gap-2 pt-1">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[16px]">lock</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">256-bit TLS Encrypted Transmission. Mutual NDA bound.</span>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Direct Founder Queue: Alexander Vance &amp; Lead Architects</span>
+</div>
+</div>
+</form>
+<!-- Dynamic Success State Overlay (Hidden by default) -->
+<div class="hidden absolute inset-0 bg-surface-container-low/95 backdrop-blur-md flex-col items-center justify-center p-space-xl text-center z-20" id="success-overlay">
+<div class="w-16 h-16 rounded-full bg-primary-container/20 flex items-center justify-center text-primary mb-space-md">
+<span class="material-symbols-outlined text-[36px]">verified</span>
+</div>
+<span class="font-label-sm text-label-sm text-primary uppercase tracking-widest mb-1">DOSSIER COMMITTED // SYNC-ID #PSY-8842</span>
+<h3 class="font-headline-md text-headline-md text-on-surface font-bold mb-space-xs">Direct Engagement Signal Transmitted</h3>
+<p class="font-body-md text-body-md text-on-surface-variant max-w-md mb-space-lg">
+              Alexander Vance and our systems team have received your parameters. Expect a comprehensive technical triage or calendar sync within 24 hours.
+            </p>
+<button class="px-space-md py-space-xs bg-surface-container text-on-surface hover:bg-surface-container-high rounded-lg font-label-sm text-label-sm uppercase tracking-wider transition-colors" onclick="resetTransmission()">
+              Submit Another Dossier
+            </button>
+</div>
+</div>
+<!-- Metric Block: Operational Commitment Trackers -->
+<div class="grid grid-cols-1 sm:grid-cols-3 gap-space-md">
+<div class="bg-surface-container-low p-space-md rounded-xl flex flex-col gap-1 shadow-sm">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">RESPONSE VELOCITY</span>
+<span class="font-headline-lg text-headline-lg text-on-surface font-bold tracking-tight">&lt; 24 Hrs</span>
+<span class="font-label-sm text-label-sm text-primary uppercase font-mono tracking-widest">Guaranteed Founder SLA</span>
+</div>
+<div class="bg-surface-container-low p-space-md rounded-xl flex flex-col gap-1 shadow-sm">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">DIRECT CODE AUDIT</span>
+<span class="font-headline-lg text-headline-lg text-on-surface font-bold tracking-tight">100%</span>
+<span class="font-label-sm text-label-sm text-primary uppercase font-mono tracking-widest">Principal Engineers Only</span>
+</div>
+<div class="bg-surface-container-low p-space-md rounded-xl flex flex-col gap-1 shadow-sm">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">INTELLECTUAL PROPERTY</span>
+<span class="font-headline-lg text-headline-lg text-on-surface font-bold tracking-tight">Full IP</span>
+<span class="font-label-sm text-label-sm text-primary uppercase font-mono tracking-widest">Complete Client Ownership</span>
+</div>
+</div>
+</div>
+<!-- Right Telemetry & Channels Sidebar (4 Cols) -->
+<div class="lg:col-span-4 flex flex-col gap-space-lg">
+<!-- CARD 1: Direct Founder Communication & GPG -->
+<div class="bg-surface-container-low p-space-md rounded-xl shadow-lg flex flex-col gap-space-md">
+<div class="flex items-center gap-space-sm">
+<div class="w-10 h-10 rounded-lg bg-surface-container flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[22px]">terminal</span>
+</div>
+<div class="flex flex-col">
+<span class="font-headline-sm text-headline-sm text-on-surface font-bold">Direct Channels</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">UNFILTERED ACCESS</span>
+</div>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant">
+            For sensitive cryptographic architectures or mission-critical enterprise vulnerabilities, communicate through verified secure keys.
+          </p>
+<div class="flex flex-col gap-space-xs">
+<div class="flex items-center justify-between p-space-sm bg-surface-container rounded-lg">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[18px] text-primary">mail</span>
+<span class="font-label-md text-label-md text-on-surface font-mono">intake@psycodes.io</span>
+</div>
+<button class="text-on-surface-variant hover:text-primary transition-colors text-xs font-mono uppercase tracking-wider" onclick="navigator.clipboard.writeText('intake@psycodes.io'); alert('Copied intake@psycodes.io');">COPY</button>
+</div>
+<div class="flex items-center justify-between p-space-sm bg-surface-container rounded-lg">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[18px] text-primary">shield</span>
+<span class="font-label-md text-label-md text-on-surface font-mono">Matrix: @vance:psy.net</span>
+</div>
+<span class="font-label-sm text-label-sm text-primary uppercase font-mono">ENCRYPTED</span>
+</div>
+<div class="p-space-sm bg-surface-container-lowest rounded-lg flex flex-col gap-1">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase font-mono">GPG FINGERPRINT</span>
+<span class="font-label-sm text-label-sm text-primary uppercase font-mono">RSA 4096</span>
+</div>
+<code class="font-label-sm text-label-sm text-on-surface-variant select-all break-all text-[10px] leading-tight">
+                9D20 44FA 1C0E 77BB E812 5592 0184 7A2C B77E 90AC
+              </code>
+</div>
+</div>
+</div>
+<!-- CARD 2: Current Studio Availability & SLAs -->
+<div class="bg-surface-container-low p-space-md rounded-xl shadow-lg flex flex-col gap-space-sm">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider font-semibold">CADENCE &amp; ALLOCATION</span>
+<span class="px-2 py-0.5 bg-primary/10 text-primary font-label-sm text-label-sm rounded uppercase font-mono">LIVE STATUS</span>
+</div>
+<div class="flex flex-col divide-y divide-surface-container">
+<div class="py-2.5 flex items-center justify-between">
+<span class="font-body-md text-body-md text-on-surface-variant">Response SLA</span>
+<span class="font-label-md text-label-md text-on-surface font-medium">&lt; 24h Guaranteed</span>
+</div>
+<div class="py-2.5 flex items-center justify-between">
+<span class="font-body-md text-body-md text-on-surface-variant">Next Sprint Kickoff</span>
+<span class="font-label-md text-label-md text-primary font-medium">May / June 2025</span>
+</div>
+<div class="py-2.5 flex items-center justify-between">
+<span class="font-body-md text-body-md text-on-surface-variant">Maximum Concurrency</span>
+<span class="font-label-md text-label-md text-on-surface font-medium">3 Engagements Max</span>
+</div>
+<div class="py-2.5 flex items-center justify-between">
+<span class="font-body-md text-body-md text-on-surface-variant">Principal Engineering</span>
+<span class="font-label-md text-label-md text-secondary font-medium">Alexander Vance &amp; Core</span>
+</div>
+</div>
+<!-- Progress Visualizer for Intake Capacity -->
+<div class="mt-space-xs p-space-sm bg-surface-container rounded-lg flex flex-col gap-2">
+<div class="flex items-center justify-between font-label-sm text-label-sm">
+<span class="text-on-surface-variant uppercase">Q2/Q3 Cohort Capacity</span>
+<span class="text-primary font-mono font-semibold">33% Allocated (1/3)</span>
+</div>
+<div class="w-full h-2 bg-surface-container-lowest rounded-full overflow-hidden flex">
+<div class="h-full bg-outline-variant/60 w-1/3" title="Occupied Build"></div>
+<div class="h-full bg-primary-container w-2/3" title="Available Slots"></div>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant text-[10px]">
+              Engagements are accepted strictly in order of architectural alignment and scope clarity.
+            </span>
+</div>
+</div>
+<!-- CARD 3: Frequently Answered Questions (Engineering Accordion) -->
+<div class="bg-surface-container-low p-space-md rounded-xl shadow-lg flex flex-col gap-space-sm">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[20px]">help_center</span>
+<span class="font-headline-sm text-headline-sm text-on-surface font-bold">Engineering Inquiries</span>
+</div>
+<div class="flex flex-col gap-2">
+<!-- FAQ Item 1 -->
+<details class="group bg-surface-container rounded-lg overflow-hidden transition-colors">
+<summary class="flex items-center justify-between p-space-sm cursor-pointer list-none font-body-md text-body-md text-on-surface font-medium group-hover:text-primary">
+<span>Direct engineer protocol?</span>
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant group-open:rotate-180 transition-transform">expand_more</span>
+</summary>
+<div class="px-space-sm pb-space-sm font-body-sm text-body-sm text-on-surface-variant leading-relaxed">
+                You work directly with lead engineers and Alexander Vance. We operate with zero account managers, zero sales funnels, and zero outsourced junior developers. PR reviews, sprint updates, and technical milestones happen directly in your shared GitHub or Slack.
+              </div>
+</details>
+<!-- FAQ Item 2 -->
+<details class="group bg-surface-container rounded-lg overflow-hidden transition-colors">
+<summary class="flex items-center justify-between p-space-sm cursor-pointer list-none font-body-md text-body-md text-on-surface font-medium group-hover:text-primary">
+<span>Code ownership &amp; licensing?</span>
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant group-open:rotate-180 transition-transform">expand_more</span>
+</summary>
+<div class="px-space-sm pb-space-sm font-body-sm text-body-sm text-on-surface-variant leading-relaxed">
+                You retain 100% intellectual property ownership from Day 1. Every line of Rust, TypeScript, Shader GLSL, or Go committed to your repository belongs exclusively to your entity.
+              </div>
+</details>
+<!-- FAQ Item 3 -->
+<details class="group bg-surface-container rounded-lg overflow-hidden transition-colors">
+<summary class="flex items-center justify-between p-space-sm cursor-pointer list-none font-body-md text-body-md text-on-surface font-medium group-hover:text-primary">
+<span>Do you work with non-technical founders?</span>
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant group-open:rotate-180 transition-transform">expand_more</span>
+</summary>
+<div class="px-space-sm pb-space-sm font-body-sm text-body-sm text-on-surface-variant leading-relaxed">
+                Yes, provided there is deep domain conviction and validated market demand. We frequently serve as the foundational technical architecture team for venture-backed non-technical visionaries who require enterprise-grade rigor from inception.
+              </div>
+</details>
+</div>
+</div>
+<!-- Studio Location & Timezone Indicator -->
+<div class="p-space-sm bg-surface-container-low rounded-xl flex items-center justify-between shadow-sm">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-primary text-[20px]">public</span>
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-on-surface font-semibold uppercase">GLOBAL DISTRIBUTED CORE</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">San Francisco // Zurich // Tokyo</span>
+</div>
+</div>
+<span class="font-label-sm text-label-sm text-secondary font-mono">UTC-8 / UTC+1</span>
+</div>
+</div>
+</div>
+<!-- Architectural Monospace Terminal Bar -->
+<div class="mt-space-xl p-space-md bg-surface-container-low rounded-xl flex flex-col md:flex-row items-center justify-between gap-space-sm shadow-md">
+<div class="flex items-center gap-space-sm">
+<span class="w-3 h-3 rounded-full bg-primary-container"></span>
+<span class="font-label-sm text-label-sm text-on-surface font-mono tracking-wide uppercase">
+          SECURE PROTOCOL ESTABLISHED // PSYCODES CORE v2.5.0 // STRICT NON-DISCLOSURE GUARANTEED
+        </span>
+</div>
+<div class="flex items-center gap-space-md">
+<a class="font-label-sm text-label-sm text-on-surface-variant hover:text-primary uppercase tracking-wider transition-colors" data-path="services" href="#">Review Services</a>
+<a class="font-label-sm text-label-sm text-on-surface-variant hover:text-primary uppercase tracking-wider transition-colors" data-path="process" href="#">Process Protocols</a>
+<a class="font-label-sm text-label-sm text-on-surface-variant hover:text-primary uppercase tracking-wider transition-colors" data-path="manifesto" href="#">Read Manifesto</a>
+</div>
+</div>
+</div>
+<script>
+    // Micro-interaction: Multi-select Engagement Chips
+    document.querySelectorAll('#engagement-chips .chip-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const isSelected = btn.getAttribute('data-selected') === 'true';
+        btn.setAttribute('data-selected', (!isSelected).toString());
+        const icon = btn.querySelector('.chip-icon');
+        const title = btn.querySelector('.font-body-md');
+        
+        if (!isSelected) {
+          icon.textContent = 'check_circle';
+          icon.classList.add('text-primary');
+          icon.classList.remove('text-on-surface-variant');
+          icon.style.fontVariationSettings = "'FILL' 1";
+          title.classList.add('text-primary');
+          title.classList.remove('text-on-surface');
+        } else {
+          icon.textContent = 'radio_button_unchecked';
+          icon.classList.remove('text-primary');
+          icon.classList.add('text-on-surface-variant');
+          icon.style.fontVariationSettings = "'FILL' 0";
+          title.classList.remove('text-primary');
+          title.classList.add('text-on-surface');
+        }
+      });
+    });
+
+    // Micro-interaction: Single-select Stage Chips
+    document.querySelectorAll('#stage-chips .radio-chip').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#stage-chips .radio-chip').forEach(b => {
+          b.setAttribute('data-active', 'false');
+          b.classList.remove('bg-surface-container-high');
+          const title = b.querySelector('.font-body-md');
+          if (title) {
+            title.classList.remove('text-primary');
+            title.classList.add('text-on-surface');
+          }
+        });
+        btn.setAttribute('data-active', 'true');
+        btn.classList.add('bg-surface-container-high');
+        const activeTitle = btn.querySelector('.font-body-md');
+        if (activeTitle) {
+          activeTitle.classList.add('text-primary');
+          activeTitle.classList.remove('text-on-surface');
+        }
+      });
+    });
+
+    // Transmission handling with overlay state
+    function handleTransmission() {
+      const overlay = document.getElementById('success-overlay');
+      if (overlay) {
+        overlay.classList.remove('hidden');
+        overlay.classList.add('flex');
+      }
+    }
+
+    function resetTransmission() {
+      const overlay = document.getElementById('success-overlay');
+      if (overlay) {
+        overlay.classList.add('hidden');
+        overlay.classList.remove('flex');
+      }
+      const form = document.getElementById('intake-form');
+      if (form) form.reset();
+    }
+  </script>
+</div></main><footer class="w-full bg-surface-container-low text-on-surface-variant mt-space-xl"><div class="max-w-7xl mx-auto px-gutter py-space-xl"><div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-space-lg mb-space-xl"><div class="lg:col-span-2 flex flex-col gap-space-sm pr-space-md"><div class="flex items-center gap-space-sm mb-space-xs"><img alt="PsyCodes_Studio Logo_White.jfif" class="h-6 w-auto object-contain" src="https://lh3.googleusercontent.com/aida/ALJJyrBqbTfUMImbfVDitBe2aXcI8bNRmDhJq8CLlZcD26A97vRGXrLZ75ZnqIbqU80Gqm2Te75x7Ki0XWBAzMqeM0GwbonOc38JU77K-fHD1rjKNl7r4Uj6C9dG9Dtc7kQJUoU1QECflrgIHhomi7-tDQQNkpubV4lOSkiAkgrb0dLBhMzA6VwFVpSKxz6YOkkol3IomQ-z9I4CvAMzivaiKXg9SJkYU-aEBiPO0knQKTsdvqbDEmKXNz7SKcA"/><span class="font-headline-sm text-headline-sm tracking-tight text-on-surface font-bold uppercase">PSYCODES STUDIO</span></div><p class="font-body-md text-body-md text-on-surface-variant max-w-sm">Architectural technical luxury and computational craft. Engineering foundational infrastructure, deterministic systems, and high-performance digital artifacts for technical founders and enterprise leaders.</p><div class="flex items-center gap-space-xs mt-space-sm"><span class="w-2 h-2 rounded-full bg-primary-container"></span><span class="font-label-sm text-label-sm uppercase tracking-wider text-primary">Core Engine Operational // v2.5.0</span></div></div><div class="flex flex-col gap-space-xs"><span class="font-label-sm text-label-sm uppercase tracking-wider text-on-surface font-semibold mb-space-xs">Services</span><a class="font-body-md text-body-md hover:text-on-surface transition-colors" data-path="services" href="#">Systems Architecture</a><a class="font-body-md text-body-md hover:text-on-surface transition-colors" data-path="services" href="#">High-Load Backends</a><a class="font-body-md text-body-md hover:text-on-surface transition-colors" data-path="services" href="#">Custom Microkernels</a><a class="font-body-md text-body-md hover:text-on-surface transition-colors" data-path="services" href="#">Interface Engineering</a><a class="font-body-md text-body-md hover:text-on-surface transition-colors" data-path="services" href="#">Performance Audits</a></div><div class="flex flex-col gap-space-xs"><span class="font-label-sm text-label-sm uppercase tracking-wider text-on-surface font-semibold mb-space-xs">Studio &amp; Lab</span><a class="font-body-md text-body-md hover:text-on-surface transition-colors" data-path="manifesto" href="#">Manifesto</a><a class="font-body-md text-body-md hover:text-on-surface transition-colors" data-path="lab-&amp;-projects" href="#">Lab Experiments</a><a class="font-body-md text-body-md hover:text-on-surface transition-colors" data-path="play-arcade" href="#">Play Arcade</a><a class="font-body-md text-body-md hover:text-on-surface transition-colors" data-path="team" href="#">Engineering Team</a><a class="font-body-md text-body-md hover:text-on-surface transition-colors" data-path="process" href="#">Execution Protocol</a></div><div class="flex flex-col gap-space-xs"><span class="font-label-sm text-label-sm uppercase tracking-wider text-on-surface font-semibold mb-space-xs">Connect</span><a class="font-body-md text-body-md hover:text-on-surface transition-colors" href="https://github.com" rel="noreferrer" target="_blank">GitHub</a><a class="font-body-md text-body-md hover:text-on-surface transition-colors" href="https://discord.com" rel="noreferrer" target="_blank">Discord</a><a class="font-body-md text-body-md hover:text-on-surface transition-colors" href="https://linkedin.com" rel="noreferrer" target="_blank">LinkedIn</a><a class="font-body-md text-body-md hover:text-on-surface transition-colors" href="https://x.com" rel="noreferrer" target="_blank">X / Twitter</a><a class="font-body-md text-body-md text-primary hover:text-secondary transition-colors mt-space-xs" data-path="contact" href="#">Signal Inquiry</a></div></div><div class="pt-space-lg flex flex-col md:flex-row items-center justify-between gap-space-md bg-surface-container-lowest px-space-md py-space-md rounded-lg"><p class="font-label-sm text-label-sm text-on-surface-variant">© 2025 PsyCodes Studio Inc. All rights reserved.</p><div class="flex items-center gap-space-md"><a class="font-label-sm text-label-sm text-on-surface-variant hover:text-on-surface transition-colors" href="#">Privacy Architecture</a><a class="font-label-sm text-label-sm text-on-surface-variant hover:text-on-surface transition-colors" href="#">Terms of Service</a><a class="font-label-sm text-label-sm text-on-surface-variant hover:text-on-surface transition-colors" href="#">Security Protocol</a></div></div></div></footer></body></html>

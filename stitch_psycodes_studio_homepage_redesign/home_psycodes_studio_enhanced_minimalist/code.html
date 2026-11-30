@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_standard" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;background-color:#0b0f17;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { "colors": { "background": "#0b0f17", "surface": "#0f172a", "surface-low": "#0b0f17", "surface-card": "#111827", "surface-border": "#1e293b", "surface-border-subtle": "rgba(255,255,255,0.08)", "primary": "#0ea5e9", "primary-hover": "#0284c7", "text-main": "#f8fafc", "text-muted": "#94a3b8", "text-subtle": "#64748b", "accent-blue": "#38bdf8" }, "borderRadius": { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "2xl": "1rem" }, "fontFamily": { "display": [ "Space Grotesk", "sans-serif" ], "sans": [ "Geist", "sans-serif" ], "mono": [ "JetBrains Mono", "monospace" ] } } } };</script></head><body class="bg-background font-sans text-text-main antialiased selection:bg-primary/20 selection:text-primary"><header class="fixed top-0 w-full z-50 bg-[#0b0f17]/85 backdrop-blur-md border-b border-surface-border-subtle"><div class="h-20 max-w-7xl mx-auto px-6 lg:px-12 flex items-center justify-between gap-6"><a class="flex items-center gap-3 group" href="#"><img alt="PsyCodes Studio" class="w-8 h-8 rounded-md object-contain" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBQMca89W0RYZMyzX8UJMxlJMCBbq84brwFe9JOXJ3KNfBsxJcG-eGRclmvGPglnZp5CI4R-PBSwN6CAxiWsyrKQuhzqrnFkwLsNlEh8OONJ8WiKl2Us1RlcxUAjIWWA58g0eYOqpcwCJUhBvQtV2kKvR8MC4o8A7QGLIcofobUCjtN7lAHYG7JsEjhlsCNhNQ1iYOcvzbIE1D6HKLwk1320Tr4_wvuHOK9zGSNuiFOxFdjvsLWqs6X"/><div class="flex items-center gap-1.5"><span class="font-display font-semibold text-lg text-white tracking-tight">PsyCodes</span><span class="text-xs uppercase px-2 py-0.5 rounded bg-surface-card border border-surface-border text-text-muted font-mono tracking-wider">Studio</span></div></a><nav class="hidden md:flex items-center gap-8"><a class="text-sm font-medium text-white transition-colors" data-path="home" href="#">Home</a><a class="text-sm font-medium text-text-muted hover:text-white transition-colors" data-path="manifesto" href="#manifesto">Manifesto</a><a class="text-sm font-medium text-text-muted hover:text-white transition-colors" data-path="services" href="#services">Services</a><a class="text-sm font-medium text-text-muted hover:text-white transition-colors" data-path="lab" href="#psycode-lab">Lab &amp; Projects</a><a class="text-sm font-medium text-text-muted hover:text-white transition-colors" data-path="team" href="#team">Team</a><a class="text-sm font-medium text-text-muted hover:text-white transition-colors" data-path="process" href="#process">Process</a><a class="text-sm font-medium text-text-muted hover:text-white transition-colors" data-path="contact" href="#contact-studio">Contact</a></nav><div class="flex items-center gap-4"><a class="inline-flex items-center justify-center px-4 py-2 rounded-lg bg-white text-slate-900 font-sans text-sm font-semibold hover:bg-slate-100 transition-colors shadow-sm" data-path="start-a-project" href="#contact-studio">Start a Project</a></div></div></header><main class="relative z-10 w-full pt-20 bg-background min-h-screen"><div class="flex flex-col w-full text-text-main">
+<!-- ========================================================================= -->
+<!-- HERO SECTION: REFINED MINIMALIST HERO                                    -->
+<!-- ========================================================================= -->
+<section class="relative w-full pt-16 pb-24 border-b border-surface-border-subtle overflow-hidden">
+<div class="relative max-w-7xl mx-auto px-6 lg:px-12">
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
+<!-- Left Column: Copy & Actions -->
+<div class="lg:col-span-7 flex flex-col gap-6">
+<div class="inline-flex items-center gap-2 self-start px-3 py-1 rounded-full bg-surface-card border border-surface-border text-text-muted text-xs font-mono">
+<span class="w-1.5 h-1.5 rounded-full bg-primary"></span>
+<span>Engineering &amp; Digital Experiences</span>
+</div>
+<h1 class="font-display text-4xl sm:text-5xl lg:text-6xl font-semibold tracking-tight text-white leading-[1.1]">
+We engineer ideas into digital experiences.
+</h1>
+<p class="text-lg text-text-muted max-w-xl leading-relaxed font-normal">
+From intelligent AI solutions to scalable software and immersive interactive experiences, we turn ambitious ideas into robust, high-performance digital products.
+</p>
+<!-- Actions -->
+<div class="flex flex-wrap items-center gap-4 pt-2">
+<a class="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-lg bg-primary text-white font-medium text-sm hover:bg-primary-hover transition-colors shadow-sm" href="#psycode-lab">
+<span>Explore Our Work</span>
+<span class="material-symbols-outlined text-base">arrow_forward</span>
+</a>
+<a class="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-lg bg-surface-card border border-surface-border text-white text-sm font-medium hover:border-slate-600 transition-colors" href="#contact-studio">
+<span>Contact Studio</span>
+</a>
+</div>
+<!-- Minimalist Studio Attributes -->
+<div class="pt-6 grid grid-cols-3 gap-4 border-t border-surface-border-subtle max-w-lg">
+<div>
+<div class="text-white font-display font-medium text-base">Architecture-first</div>
+<div class="text-xs text-text-subtle mt-0.5">Reliable &amp; modular</div>
+</div>
+<div>
+<div class="text-white font-display font-medium text-base">Zero-latency</div>
+<div class="text-xs text-text-subtle mt-0.5">High-velocity systems</div>
+</div>
+<div>
+<div class="text-white font-display font-medium text-base">Full-lifecycle</div>
+<div class="text-xs text-text-subtle mt-0.5">Concept to cloud scale</div>
+</div>
+</div>
+</div>
+<!-- Right Column: Clean Brand Showcase Card -->
+<div class="lg:col-span-5 flex items-center justify-center">
+<div class="w-full max-w-md rounded-2xl bg-surface-card border border-surface-border p-8 flex flex-col items-center justify-center relative overflow-hidden shadow-2xl">
+<div class="w-full aspect-square rounded-xl bg-slate-900/60 border border-surface-border-subtle flex items-center justify-center p-8 relative">
+<img alt="PsyCodes Studio Emblem" class="w-44 h-44 object-contain" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBQMca89W0RYZMyzX8UJMxlJMCBbq84brwFe9JOXJ3KNfBsxJcG-eGRclmvGPglnZp5CI4R-PBSwN6CAxiWsyrKQuhzqrnFkwLsNlEh8OONJ8WiKl2Us1RlcxUAjIWWA58g0eYOqpcwCJUhBvQtV2kKvR8MC4o8A7QGLIcofobUCjtN7lAHYG7JsEjhlsCNhNQ1iYOcvzbIE1D6HKLwk1320Tr4_wvuHOK9zGSNuiFOxFdjvsLWqs6X"/>
+</div>
+<div class="mt-6 w-full flex items-center justify-between text-xs font-mono text-text-subtle border-t border-surface-border-subtle pt-4">
+<span>PSYCODES STUDIO</span>
+<span class="text-text-muted">CODE • CREATE • AUTOMATE</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Studio Stats Strip -->
+<div class="mt-16 grid grid-cols-2 md:grid-cols-4 gap-6 p-6 rounded-xl bg-surface-card/60 border border-surface-border-subtle">
+<div>
+<div class="text-2xl font-display font-semibold text-white">4 Core Labs</div>
+<div class="text-xs text-text-muted mt-1 font-mono">AI, SaaS, Games, Mobile</div>
+</div>
+<div>
+<div class="text-2xl font-display font-semibold text-white">&lt; 40ms</div>
+<div class="text-xs text-text-muted mt-1 font-mono">Optimized Response Target</div>
+</div>
+<div>
+<div class="text-2xl font-display font-semibold text-white">Multi-Platform</div>
+<div class="text-xs text-text-muted mt-1 font-mono">Web, Native &amp; Real-time 3D</div>
+</div>
+<div>
+<div class="text-2xl font-display font-semibold text-white">End-to-End</div>
+<div class="text-xs text-text-muted mt-1 font-mono">Product Strategy to Scale</div>
+</div>
+</div>
+</div>
+</section>
+<!-- ========================================================================= -->
+<!-- SECTION 2: STUDIO MANIFESTO & CLIENT VALUE (REVAMPED)                     -->
+<!-- ========================================================================= -->
+<section class="relative w-full py-24 bg-surface-card/30 border-b border-surface-border-subtle" id="manifesto">
+<div class="max-w-7xl mx-auto px-6 lg:px-12">
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
+<!-- Left: Editorial Value Proposition -->
+<div class="lg:col-span-6 flex flex-col gap-6">
+<div class="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-widest text-primary font-medium">
+<span>Studio Manifesto &amp; Client Value</span>
+</div>
+<h2 class="font-display text-3xl sm:text-4xl lg:text-5xl font-semibold tracking-tight text-white leading-[1.15]">
+We help businesses elevate their value through web development, custom software development &amp; consulting services.
+</h2>
+<p class="text-base text-text-muted leading-relaxed font-normal">
+We bridge the gap between creative visual mastery and rigorous engineering discipline. Whether architecting cloud software from ground zero or modernizing existing multi-platform architectures, our consultative execution accelerates time-to-market without incurring architectural debt.
+</p>
+<div class="p-6 rounded-xl bg-surface-card border border-surface-border flex items-start gap-4">
+<span class="material-symbols-outlined text-primary text-2xl shrink-0 mt-0.5">verified</span>
+<div>
+<div class="text-white font-medium text-sm mb-1">Direct Founder &amp; Architect Involvement</div>
+<p class="text-xs text-text-muted leading-relaxed">
+Every client engagement receives active hands-on technical governance, transparent weekly milestone check-ins, and clean intellectual property handoff.
+</p>
+</div>
+</div>
+</div>
+<!-- Right: High-Impact Metrics & Trust -->
+<div class="lg:col-span-6 flex flex-col gap-6">
+<!-- Metric Card 1: 99% -->
+<div class="p-8 rounded-xl bg-surface-card border border-surface-border hover:border-slate-600 transition-colors">
+<div class="flex items-baseline justify-between mb-3">
+<span class="font-display text-5xl font-semibold text-white tracking-tight">99%</span>
+<span class="text-xs font-mono px-2.5 py-1 rounded bg-primary/10 border border-primary/20 text-primary font-medium">Client Endorsement</span>
+</div>
+<div class="text-base font-medium text-white mb-1.5">Satisfied Customers</div>
+<p class="text-sm text-text-muted leading-relaxed">
+Of customers recommend awesome services. We build deep, multi-year product partnerships built on technical trust and undeniable reliability.
+</p>
+</div>
+<!-- Metric Card 2: 200+ -->
+<div class="p-8 rounded-xl bg-surface-card border border-surface-border hover:border-slate-600 transition-colors">
+<div class="flex items-baseline justify-between mb-3">
+<span class="font-display text-5xl font-semibold text-white tracking-tight">200+</span>
+<span class="text-xs font-mono px-2.5 py-1 rounded bg-slate-800 text-text-muted font-medium">Delivered Scope</span>
+</div>
+<div class="text-base font-medium text-white mb-1.5">Projects Completed</div>
+<p class="text-sm text-text-muted leading-relaxed">
+Successfully completed projects, brand strategy, and scalable technical architecture across web, mobile, SaaS, and 3D simulation runtimes.
+</p>
+</div>
+<!-- Metric Card 3: 5+ Years -->
+<div class="p-8 rounded-xl bg-surface-card border border-surface-border hover:border-slate-600 transition-colors">
+<div class="flex items-baseline justify-between mb-3">
+<span class="font-display text-5xl font-semibold text-white tracking-tight">5+ Years</span>
+<span class="text-xs font-mono px-2.5 py-1 rounded bg-slate-800 text-text-muted font-medium">Continuous R&amp;D</span>
+</div>
+<div class="text-base font-medium text-white mb-1.5">Engineering Excellence &amp; Digital Innovation</div>
+<p class="text-sm text-text-muted leading-relaxed">
+Dedicated to continuous craft refinement, mastering emerging AI models, high-performance distributed systems, and real-time graphics technology.
+</p>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- ========================================================================= -->
+<!-- SECTION 3: CAPABILITIES / SERVICES (FULL-WIDTH EXPANSIVE CARDS)          -->
+<!-- ========================================================================= -->
+<section class="relative w-full py-28 border-b border-surface-border-subtle" id="services">
+<div class="max-w-7xl mx-auto px-6 lg:px-12">
+<div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-16">
+<div>
+<div class="text-xs font-mono uppercase tracking-widest text-primary font-medium mb-3">Capabilities &amp; Practices</div>
+<h2 class="font-display text-3xl sm:text-5xl font-semibold tracking-tight text-white">
+Specialized practices for modern platforms.
+</h2>
+</div>
+<p class="text-sm text-text-muted max-w-md leading-relaxed">
+Our dedicated practices span machine intelligence, enterprise cloud engineering, real-time spatial graphics, and native mobile craft.
+</p>
+</div>
+<!-- Stacked Full-Width Expansive Showcase Cards -->
+<div class="flex flex-col gap-6">
+<!-- Card 1: AI Solutions -->
+<div class="group relative rounded-2xl bg-surface-card border border-surface-border p-8 lg:p-12 hover:border-primary/50 transition-all duration-300">
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+<div class="lg:col-span-8 flex flex-col gap-4">
+<div class="flex items-center gap-3">
+<span class="text-xs font-mono text-primary font-medium tracking-wider">LAB 01 / INTELLIGENCE</span>
+<span class="text-xs font-mono px-2 py-0.5 rounded bg-surface-border text-text-muted">Enterprise Automation</span>
+</div>
+<h3 class="font-display text-2xl sm:text-3xl font-semibold text-white tracking-tight group-hover:text-primary transition-colors">
+AI Solutions &amp; Intelligent Automation
+</h3>
+<p class="text-base text-text-muted leading-relaxed max-w-3xl">
+Custom-tailored machine learning pipelines, fine-tuned domain models, autonomous agent routing, and vector embedding architectures engineered to eliminate operational bottlenecks and automate high-value decisions.
+</p>
+<div class="flex flex-wrap gap-2 pt-2">
+<span class="px-3 py-1 rounded bg-slate-900 border border-surface-border-subtle text-slate-300 text-xs font-mono">Custom LLMs</span>
+<span class="px-3 py-1 rounded bg-slate-900 border border-surface-border-subtle text-slate-300 text-xs font-mono">Agent Routing</span>
+<span class="px-3 py-1 rounded bg-slate-900 border border-surface-border-subtle text-slate-300 text-xs font-mono">Neural Workflows</span>
+<span class="px-3 py-1 rounded bg-slate-900 border border-surface-border-subtle text-slate-300 text-xs font-mono">Vector Embeddings</span>
+<span class="px-3 py-1 rounded bg-slate-900 border border-surface-border-subtle text-slate-300 text-xs font-mono">PyTorch / LangChain</span>
+</div>
+</div>
+<div class="lg:col-span-4 flex flex-col items-start lg:items-end justify-between self-stretch border-t lg:border-t-0 lg:border-l border-surface-border-subtle pt-6 lg:pt-0 lg:pl-8">
+<div class="text-xs font-mono text-text-subtle">
+<span class="text-white block font-medium text-sm mb-1">Latency SLA</span>
+<span>&lt; 200ms Token Generation Target</span>
+</div>
+<a class="mt-6 lg:mt-auto inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-surface-border/60 hover:bg-primary text-white text-xs font-mono uppercase tracking-wider transition-all" href="#contact-studio">
+<span>Explore AI Stack</span>
+<span class="material-symbols-outlined text-sm">arrow_forward</span>
+</a>
+</div>
+</div>
+</div>
+<!-- Card 2: SaaS & Custom Software -->
+<div class="group relative rounded-2xl bg-surface-card border border-surface-border p-8 lg:p-12 hover:border-primary/50 transition-all duration-300">
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+<div class="lg:col-span-8 flex flex-col gap-4">
+<div class="flex items-center gap-3">
+<span class="text-xs font-mono text-primary font-medium tracking-wider">LAB 02 / CLOUD &amp; ARCHITECTURE</span>
+<span class="text-xs font-mono px-2 py-0.5 rounded bg-surface-border text-text-muted">High-Scale Backend</span>
+</div>
+<h3 class="font-display text-2xl sm:text-3xl font-semibold text-white tracking-tight group-hover:text-primary transition-colors">
+SaaS &amp; Custom Software Engineering
+</h3>
+<p class="text-base text-text-muted leading-relaxed max-w-3xl">
+Decoupled multi-tenant cloud platforms, distributed databases, high-throughput message brokers, and fault-tolerant microservices. Built with robust code hygiene to scale smoothly from day one through high enterprise load.
+</p>
+<div class="flex flex-wrap gap-2 pt-2">
+<span class="px-3 py-1 rounded bg-slate-900 border border-surface-border-subtle text-slate-300 text-xs font-mono">Multi-tenant Cloud</span>
+<span class="px-3 py-1 rounded bg-slate-900 border border-surface-border-subtle text-slate-300 text-xs font-mono">Distributed DBs</span>
+<span class="px-3 py-1 rounded bg-slate-900 border border-surface-border-subtle text-slate-300 text-xs font-mono">High-throughput Systems</span>
+<span class="px-3 py-1 rounded bg-slate-900 border border-surface-border-subtle text-slate-300 text-xs font-mono">Kafka &amp; Event-Streams</span>
+<span class="px-3 py-1 rounded bg-slate-900 border border-surface-border-subtle text-slate-300 text-xs font-mono">Go / Rust / Node</span>
+</div>
+</div>
+<div class="lg:col-span-4 flex flex-col items-start lg:items-end justify-between self-stretch border-t lg:border-t-0 lg:border-l border-surface-border-subtle pt-6 lg:pt-0 lg:pl-8">
+<div class="text-xs font-mono text-text-subtle">
+<span class="text-white block font-medium text-sm mb-1">Architecture Standard</span>
+<span>SOC2 Compliant Cloud Blueprints</span>
+</div>
+<a class="mt-6 lg:mt-auto inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-surface-border/60 hover:bg-primary text-white text-xs font-mono uppercase tracking-wider transition-all" href="#contact-studio">
+<span>Explore SaaS Stack</span>
+<span class="material-symbols-outlined text-sm">arrow_forward</span>
+</a>
+</div>
+</div>
+</div>
+<!-- Card 3: Interactive 3D Labs -->
+<div class="group relative rounded-2xl bg-surface-card border border-surface-border p-8 lg:p-12 hover:border-primary/50 transition-all duration-300">
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+<div class="lg:col-span-8 flex flex-col gap-4">
+<div class="flex items-center gap-3">
+<span class="text-xs font-mono text-primary font-medium tracking-wider">LAB 03 / INTERACTION</span>
+<span class="text-xs font-mono px-2 py-0.5 rounded bg-surface-border text-text-muted">Real-Time Simulation</span>
+</div>
+<h3 class="font-display text-2xl sm:text-3xl font-semibold text-white tracking-tight group-hover:text-primary transition-colors">
+Interactive 3D Labs &amp; Game Engineering
+</h3>
+<p class="text-base text-text-muted leading-relaxed max-w-3xl">
+Sensory spatial experiences, physics-based simulations, and custom shader pipelines developed for WebGL, desktop engines, and mobile runtimes. Precision real-time rendering engineered for speed and visual poetry.
+</p>
+<div class="flex flex-wrap gap-2 pt-2">
+<span class="px-3 py-1 rounded bg-slate-900 border border-surface-border-subtle text-slate-300 text-xs font-mono">Unity 6 URP</span>
+<span class="px-3 py-1 rounded bg-slate-900 border border-surface-border-subtle text-slate-300 text-xs font-mono">Custom HLSL Shaders</span>
+<span class="px-3 py-1 rounded bg-slate-900 border border-surface-border-subtle text-slate-300 text-xs font-mono">Real-time WebGL</span>
+<span class="px-3 py-1 rounded bg-slate-900 border border-surface-border-subtle text-slate-300 text-xs font-mono">C# DOTS</span>
+<span class="px-3 py-1 rounded bg-slate-900 border border-surface-border-subtle text-slate-300 text-xs font-mono">Interactive Compute</span>
+</div>
+</div>
+<div class="lg:col-span-4 flex flex-col items-start lg:items-end justify-between self-stretch border-t lg:border-t-0 lg:border-l border-surface-border-subtle pt-6 lg:pt-0 lg:pl-8">
+<div class="text-xs font-mono text-text-subtle">
+<span class="text-white block font-medium text-sm mb-1">Target Framerate</span>
+<span>Stable 60–120 FPS Across Devices</span>
+</div>
+<a class="mt-6 lg:mt-auto inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-surface-border/60 hover:bg-primary text-white text-xs font-mono uppercase tracking-wider transition-all" href="#contact-studio">
+<span>Explore 3D Lab</span>
+<span class="material-symbols-outlined text-sm">arrow_forward</span>
+</a>
+</div>
+</div>
+</div>
+<!-- Card 4: Mobile & Fluid Platforms -->
+<div class="group relative rounded-2xl bg-surface-card border border-surface-border p-8 lg:p-12 hover:border-primary/50 transition-all duration-300">
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+<div class="lg:col-span-8 flex flex-col gap-4">
+<div class="flex items-center gap-3">
+<span class="text-xs font-mono text-primary font-medium tracking-wider">LAB 04 / MOBILE</span>
+<span class="text-xs font-mono px-2 py-0.5 rounded bg-surface-border text-text-muted">iOS &amp; Android Ecosystem</span>
+</div>
+<h3 class="font-display text-2xl sm:text-3xl font-semibold text-white tracking-tight group-hover:text-primary transition-colors">
+Mobile &amp; Fluid Platforms
+</h3>
+<p class="text-base text-text-muted leading-relaxed max-w-3xl">
+Fluid cross-platform applications built with Flutter alongside platform channels for native hardware leverage. Clean architecture, offline synchronization, biometric authentication, and tactile micro-interactions.
+</p>
+<div class="flex flex-wrap gap-2 pt-2">
+<span class="px-3 py-1 rounded bg-slate-900 border border-surface-border-subtle text-slate-300 text-xs font-mono">Cross-platform Flutter</span>
+<span class="px-3 py-1 rounded bg-slate-900 border border-surface-border-subtle text-slate-300 text-xs font-mono">Native iOS / Android</span>
+<span class="px-3 py-1 rounded bg-slate-900 border border-surface-border-subtle text-slate-300 text-xs font-mono">Biometric Auth</span>
+<span class="px-3 py-1 rounded bg-slate-900 border border-surface-border-subtle text-slate-300 text-xs font-mono">Offline-first Sync</span>
+<span class="px-3 py-1 rounded bg-slate-900 border border-surface-border-subtle text-slate-300 text-xs font-mono">Dart / Swift / Kotlin</span>
+</div>
+</div>
+<div class="lg:col-span-4 flex flex-col items-start lg:items-end justify-between self-stretch border-t lg:border-t-0 lg:border-l border-surface-border-subtle pt-6 lg:pt-0 lg:pl-8">
+<div class="text-xs font-mono text-text-subtle">
+<span class="text-white block font-medium text-sm mb-1">Architecture Pattern</span>
+<span>BLoC / Clean Hexagonal Core</span>
+</div>
+<a class="mt-6 lg:mt-auto inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-surface-border/60 hover:bg-primary text-white text-xs font-mono uppercase tracking-wider transition-all" href="#contact-studio">
+<span>Explore Mobile Stack</span>
+<span class="material-symbols-outlined text-sm">arrow_forward</span>
+</a>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- ========================================================================= -->
+<!-- SECTION 4: PSYCODES LAB & WATERMARK SCROLL SECTION                        -->
+<!-- ========================================================================= -->
+<section class="relative w-full py-28 bg-[#0b0f17] border-b border-surface-border-subtle overflow-hidden" id="psycode-lab">
+<!-- Atmospheric Scroll-pinned / Watermark Backdrop Typography -->
+<div aria-hidden="true" class="pointer-events-none sticky top-28 w-full flex items-center justify-center select-none overflow-hidden z-0 py-8 opacity-25">
+<span class="font-display font-black text-6xl sm:text-8xl md:text-[140px] lg:text-[170px] uppercase tracking-tighter text-slate-800 whitespace-nowrap text-center block">
+PsyCodes Lab
+</span>
+</div>
+<div class="relative z-10 max-w-7xl mx-auto px-6 lg:px-12 -mt-24 sm:-mt-32">
+<div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-16 bg-[#0b0f17]/90 backdrop-blur-md p-6 rounded-xl border border-surface-border-subtle">
+<div>
+<div class="text-xs font-mono uppercase tracking-widest text-primary font-medium mb-2">Selected Works &amp; Product Labs</div>
+<h2 class="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-white">
+Crafted with precision. Built to scale.
+</h2>
+</div>
+<div class="flex items-center gap-4">
+<span class="text-xs font-mono text-text-muted">PSYCODES RESEARCH ARCHIVE</span>
+<a class="inline-flex items-center gap-1.5 text-xs font-mono uppercase tracking-wider text-primary hover:text-white transition-colors" href="#contact-studio">
+<span>Request Demo Access</span>
+<span class="material-symbols-outlined text-sm">arrow_forward</span>
+</a>
+</div>
+</div>
+<!-- Wide Showcase Cards Hovering Over Backdrop -->
+<div class="flex flex-col gap-10">
+<!-- Showcase Card 1: NexusCore AI -->
+<div class="rounded-2xl bg-surface-card/95 backdrop-blur-md border border-surface-border overflow-hidden grid grid-cols-1 lg:grid-cols-12 group hover:border-primary/60 transition-all duration-300 shadow-2xl">
+<div class="lg:col-span-7 relative h-72 lg:h-[420px] overflow-hidden bg-slate-900 border-b lg:border-b-0 lg:border-r border-surface-border-subtle">
+<img alt="NexusCore AI Dashboard" class="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-700" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCeQcLjvPEEUazrZgJ8CpiP8twKCgeUylDv_j3F76hXHtUG6ZT4D7vSlWLmqxR5Bd2bHS8FHrIbVsFjz7Z3jcWfy__99SJG4NHnc_YdQehKdYu28pjFgC3alIk6iBfZwYmsXf3q_-eJSyLlbKBkDW3xOr40EaO_0Q5aoePGrqYnAbvu2cJIj0Mk8Q9tYv3ZniHNgA2RfMJLkplnSSfi-l7KOqeHgDYVoBxPdWvH3Uw"/>
+<div class="absolute top-4 left-4">
+<span class="px-2.5 py-1 rounded bg-black/70 backdrop-blur border border-white/10 text-[11px] font-mono text-primary">LIVE IN PRODUCTION</span>
+</div>
+</div>
+<div class="lg:col-span-5 p-8 lg:p-10 flex flex-col justify-between">
+<div>
+<div class="text-xs font-mono text-primary font-medium tracking-wider mb-2">AI LAB / PLATFORM CORE</div>
+<h3 class="font-display text-2xl lg:text-3xl font-semibold text-white mb-3">NexusCore AI Platform</h3>
+<p class="text-sm text-text-muted leading-relaxed mb-6">
+Autonomous workflow orchestration processing high-volume event data daily with custom agent routing and sub-second vector caching. Replaces multi-step operations with self-tuning neural agents.
+</p>
+<div class="grid grid-cols-2 gap-4 p-4 rounded-lg bg-surface-low border border-surface-border-subtle mb-6">
+<div>
+<div class="text-xs text-text-subtle font-mono">LATENCY REDUCTION</div>
+<div class="text-lg font-display font-semibold text-white mt-0.5">-74% SLA</div>
+</div>
+<div>
+<div class="text-xs text-text-subtle font-mono">DAILY EVENTS</div>
+<div class="text-lg font-display font-semibold text-white mt-0.5">14.8M ops</div>
+</div>
+</div>
+<div class="flex flex-wrap gap-2 mb-6">
+<span class="px-2 py-0.5 rounded bg-surface-border/50 text-slate-300 text-xs font-mono">PyTorch</span>
+<span class="px-2 py-0.5 rounded bg-surface-border/50 text-slate-300 text-xs font-mono">FastAPI</span>
+<span class="px-2 py-0.5 rounded bg-surface-border/50 text-slate-300 text-xs font-mono">Rust</span>
+<span class="px-2 py-0.5 rounded bg-surface-border/50 text-slate-300 text-xs font-mono">React</span>
+</div>
+</div>
+<a class="inline-flex items-center gap-2 text-sm font-medium text-white hover:text-primary transition-colors" href="#contact-studio">
+<span>View Technical Case Study</span>
+<span class="material-symbols-outlined text-base">arrow_forward</span>
+</a>
+</div>
+</div>
+<!-- Showcase Card 2: Aetheria -->
+<div class="rounded-2xl bg-surface-card/95 backdrop-blur-md border border-surface-border overflow-hidden grid grid-cols-1 lg:grid-cols-12 group hover:border-primary/60 transition-all duration-300 shadow-2xl">
+<div class="lg:col-span-7 relative h-72 lg:h-[420px] overflow-hidden bg-slate-900 border-b lg:border-b-0 lg:border-r border-surface-border-subtle">
+<img alt="Aetheria Game Project" class="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-700" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBoqZQUeS3KXvYdoiCySt_Sxihrmf90jm0xn8KgCUKPu5cgKhA9zFD0qd-1u-La_39pJbwjuoq9CkBCAhVdJJ-lkJwcsfXrAm1n5vjis8H_Ej-vIhOf6FCXLZJeQJCNnlNNj97lNM4nl6f2OSeToPSU4rULchK8tSwo0P0JQhtbAn5MPLfoTvAeeK5SGBJC468N1mWecvADh4iEC0YpcT26UyH_lmK_YNBNk_8Ysfk"/>
+<div class="absolute top-4 left-4">
+<span class="px-2.5 py-1 rounded bg-black/70 backdrop-blur border border-white/10 text-[11px] font-mono text-primary">REAL-TIME 3D SIMULATION</span>
+</div>
+</div>
+<div class="lg:col-span-5 p-8 lg:p-10 flex flex-col justify-between">
+<div>
+<div class="text-xs font-mono text-primary font-medium tracking-wider mb-2">3D LAB / GAME ENGINE</div>
+<h3 class="font-display text-2xl lg:text-3xl font-semibold text-white mb-3">Aetheria: Chronicle Protocol</h3>
+<p class="text-sm text-text-muted leading-relaxed mb-6">
+Real-time 3D spatial interactive system with custom HLSL volumetric shaders and performant physics engines running cross-platform across WebGL and native platforms.
+</p>
+<div class="grid grid-cols-2 gap-4 p-4 rounded-lg bg-surface-low border border-surface-border-subtle mb-6">
+<div>
+<div class="text-xs text-text-subtle font-mono">FRAME RATE</div>
+<div class="text-lg font-display font-semibold text-white mt-0.5">120 FPS Lock</div>
+</div>
+<div>
+<div class="text-xs text-text-subtle font-mono">DRAWCALLS</div>
+<div class="text-lg font-display font-semibold text-white mt-0.5">&lt; 180 Batches</div>
+</div>
+</div>
+<div class="flex flex-wrap gap-2 mb-6">
+<span class="px-2 py-0.5 rounded bg-surface-border/50 text-slate-300 text-xs font-mono">Unity 6 URP</span>
+<span class="px-2 py-0.5 rounded bg-surface-border/50 text-slate-300 text-xs font-mono">C# DOTS</span>
+<span class="px-2 py-0.5 rounded bg-surface-border/50 text-slate-300 text-xs font-mono">HLSL Shaders</span>
+<span class="px-2 py-0.5 rounded bg-surface-border/50 text-slate-300 text-xs font-mono">WebGL</span>
+</div>
+</div>
+<a class="inline-flex items-center gap-2 text-sm font-medium text-white hover:text-primary transition-colors" href="#contact-studio">
+<span>Explore Interactive Spec</span>
+<span class="material-symbols-outlined text-base">arrow_forward</span>
+</a>
+</div>
+</div>
+<!-- Showcase Card 3: PulseFlow -->
+<div class="rounded-2xl bg-surface-card/95 backdrop-blur-md border border-surface-border overflow-hidden grid grid-cols-1 lg:grid-cols-12 group hover:border-primary/60 transition-all duration-300 shadow-2xl">
+<div class="lg:col-span-7 relative h-72 lg:h-[420px] overflow-hidden bg-slate-900 border-b lg:border-b-0 lg:border-r border-surface-border-subtle">
+<img alt="PulseFlow SaaS Analytics" class="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-700" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAh_IMmASrBBbpP3KZVAgqfn4n5SVMNwWTZC1r0YWzYSo-yG5FOIh91xF_s41xJa3-BsZ0YKHUnHHB5Juw8NItdvPmQUQJ11gpwKTMS_Cp1x7mb8Kc3ykSm1eh5cG17tC8NLr5JdyOchZ3jvUCpbsYohVwuBOGTQaSxxAJO-gmitvPbwU1nEppQ3v0-jqQBmej6N_vEtihs8q-YOPTKNZzvEmFzWoVOU0JepbdLZLs"/>
+<div class="absolute top-4 left-4">
+<span class="px-2.5 py-1 rounded bg-black/70 backdrop-blur border border-white/10 text-[11px] font-mono text-primary">DISTRIBUTED TELEMETRY</span>
+</div>
+</div>
+<div class="lg:col-span-5 p-8 lg:p-10 flex flex-col justify-between">
+<div>
+<div class="text-xs font-mono text-primary font-medium tracking-wider mb-2">SAAS LAB / TELEMETRY</div>
+<h3 class="font-display text-2xl lg:text-3xl font-semibold text-white mb-3">PulseFlow Telemetry Platform</h3>
+<p class="text-sm text-text-muted leading-relaxed mb-6">
+Distributed metrics and telemetry monitoring engine serving real-time anomaly detection with microscopic compute overhead for distributed engineering infrastructures.
+</p>
+<div class="grid grid-cols-2 gap-4 p-4 rounded-lg bg-surface-low border border-surface-border-subtle mb-6">
+<div>
+<div class="text-xs text-text-subtle font-mono">INGESTION SPEED</div>
+<div class="text-lg font-display font-semibold text-white mt-0.5">850k req/s</div>
+</div>
+<div>
+<div class="text-xs text-text-subtle font-mono">UPTIME SLA</div>
+<div class="text-lg font-display font-semibold text-white mt-0.5">99.99%</div>
+</div>
+</div>
+<div class="flex flex-wrap gap-2 mb-6">
+<span class="px-2 py-0.5 rounded bg-surface-border/50 text-slate-300 text-xs font-mono">Go</span>
+<span class="px-2 py-0.5 rounded bg-surface-border/50 text-slate-300 text-xs font-mono">Kafka</span>
+<span class="px-2 py-0.5 rounded bg-surface-border/50 text-slate-300 text-xs font-mono">Next.js</span>
+<span class="px-2 py-0.5 rounded bg-surface-border/50 text-slate-300 text-xs font-mono">PostgreSQL</span>
+</div>
+</div>
+<a class="inline-flex items-center gap-2 text-sm font-medium text-white hover:text-primary transition-colors" href="#contact-studio">
+<span>View Architecture Blueprint</span>
+<span class="material-symbols-outlined text-base">arrow_forward</span>
+</a>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- ========================================================================= -->
+<!-- SECTION 5: CLIENT IMPACT & TRACK RECORD SECTION                           -->
+<!-- ========================================================================= -->
+<section class="relative w-full py-24 bg-surface-card/20 border-b border-surface-border-subtle">
+<div class="max-w-7xl mx-auto px-6 lg:px-12">
+<div class="flex flex-col gap-3 mb-16 max-w-2xl">
+<div class="text-xs font-mono uppercase tracking-widest text-primary font-medium">Proven Impact</div>
+<h2 class="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-white">
+Global scale. Resilient track record.
+</h2>
+<p class="text-base text-text-muted leading-relaxed">
+Empowering visionary startups and scaling technology enterprises with software architectures that withstand global traffic.
+</p>
+</div>
+<!-- Metrics Band -->
+<div class="grid grid-cols-2 md:grid-cols-4 gap-6 p-8 rounded-2xl bg-surface-card border border-surface-border mb-16">
+<div class="flex flex-col">
+<span class="font-display text-4xl sm:text-5xl font-semibold text-white tracking-tight">85+</span>
+<span class="text-sm font-medium text-slate-200 mt-2">Global Clients</span>
+<span class="text-xs font-mono text-text-subtle mt-0.5">Startups to enterprise</span>
+</div>
+<div class="flex flex-col">
+<span class="font-display text-4xl sm:text-5xl font-semibold text-white tracking-tight">12+</span>
+<span class="text-sm font-medium text-slate-200 mt-2">Countries Served</span>
+<span class="text-xs font-mono text-text-subtle mt-0.5">US, EMEA, &amp; APAC</span>
+</div>
+<div class="flex flex-col">
+<span class="font-display text-4xl sm:text-5xl font-semibold text-white tracking-tight">40M+</span>
+<span class="text-sm font-medium text-slate-200 mt-2">End-User Interactions</span>
+<span class="text-xs font-mono text-text-subtle mt-0.5">Powered across our apps</span>
+</div>
+<div class="flex flex-col">
+<span class="font-display text-4xl sm:text-5xl font-semibold text-white tracking-tight">99.9%</span>
+<span class="text-sm font-medium text-slate-200 mt-2">Uptime Guarantee</span>
+<span class="text-xs font-mono text-text-subtle mt-0.5">Zero-downtime reliability</span>
+</div>
+</div>
+<!-- Domain Industry Emblems -->
+<div class="flex flex-col gap-6">
+<div class="text-xs font-mono uppercase tracking-widest text-text-subtle">Sectors &amp; Ecosystems We Empower</div>
+<div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+<div class="p-6 rounded-xl bg-surface-card/60 border border-surface-border flex flex-col justify-between hover:border-slate-600 transition-colors">
+<span class="material-symbols-outlined text-primary text-2xl mb-4">payments</span>
+<div>
+<div class="font-display font-medium text-white text-base">Fintech &amp; Banking</div>
+<div class="text-xs text-text-muted mt-1 font-mono">Secure ledger &amp; APIs</div>
+</div>
+</div>
+<div class="p-6 rounded-xl bg-surface-card/60 border border-surface-border flex flex-col justify-between hover:border-slate-600 transition-colors">
+<span class="material-symbols-outlined text-primary text-2xl mb-4">health_and_safety</span>
+<div>
+<div class="font-display font-medium text-white text-base">Digital Healthcare</div>
+<div class="text-xs text-text-muted mt-1 font-mono">HIPAA-ready data flows</div>
+</div>
+</div>
+<div class="p-6 rounded-xl bg-surface-card/60 border border-surface-border flex flex-col justify-between hover:border-slate-600 transition-colors">
+<span class="material-symbols-outlined text-primary text-2xl mb-4">sports_esports</span>
+<div>
+<div class="font-display font-medium text-white text-base">Web3 &amp; Gaming</div>
+<div class="text-xs text-text-muted mt-1 font-mono">Interactive runtimes</div>
+</div>
+</div>
+<div class="p-6 rounded-xl bg-surface-card/60 border border-surface-border flex flex-col justify-between hover:border-slate-600 transition-colors">
+<span class="material-symbols-outlined text-primary text-2xl mb-4">cloud_queue</span>
+<div>
+<div class="font-display font-medium text-white text-base">Enterprise SaaS</div>
+<div class="text-xs text-text-muted mt-1 font-mono">Event-driven workflows</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- ========================================================================= -->
+<!-- SECTION 6: MEET OUR TEAM                                                  -->
+<!-- ========================================================================= -->
+<section class="relative w-full py-24 border-b border-surface-border-subtle" id="team">
+<div class="max-w-7xl mx-auto px-6 lg:px-12">
+<div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-16">
+<div>
+<div class="text-xs font-mono uppercase tracking-widest text-primary font-medium mb-3">Leadership &amp; Talent</div>
+<h2 class="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-white">
+Meet the engineers and designers.
+</h2>
+</div>
+<p class="text-sm text-text-muted max-w-md leading-relaxed">
+A focused collective of specialists united by a commitment to minimalist design, rigorous engineering standards, and clean systems architecture.
+</p>
+</div>
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+<!-- Team Member 1 -->
+<div class="p-6 rounded-xl bg-surface-card border border-surface-border hover:border-slate-600 transition-colors flex flex-col justify-between group">
+<div>
+<div class="w-14 h-14 rounded-lg bg-surface-border flex items-center justify-center text-primary font-mono font-semibold text-lg mb-6 group-hover:bg-primary group-hover:text-slate-900 transition-colors">
+PA
+</div>
+<div class="text-xs font-mono text-primary font-medium mb-1">FOUNDER &amp; ARCHITECT</div>
+<h3 class="font-display text-lg font-medium text-white mb-2">Pranav Arora</h3>
+<p class="text-xs text-text-muted leading-relaxed mb-6">
+Specializes in cloud infrastructure, distributed microservices, and technical direction across high-stakes software initiatives.
+</p>
+</div>
+<div class="flex items-center justify-between pt-4 border-t border-surface-border-subtle text-xs text-text-subtle font-mono">
+<span>SYSTEM ARCHITECTURE</span>
+<div class="flex items-center gap-2 text-text-muted">
+<span class="hover:text-white cursor-pointer transition-colors">GH</span>
+<span>/</span>
+<span class="hover:text-white cursor-pointer transition-colors">IN</span>
+</div>
+</div>
+</div>
+<!-- Team Member 2 -->
+<div class="p-6 rounded-xl bg-surface-card border border-surface-border hover:border-slate-600 transition-colors flex flex-col justify-between group">
+<div>
+<div class="w-14 h-14 rounded-lg bg-surface-border flex items-center justify-center text-primary font-mono font-semibold text-lg mb-6 group-hover:bg-primary group-hover:text-slate-900 transition-colors">
+SL
+</div>
+<div class="text-xs font-mono text-primary font-medium mb-1">HEAD OF DESIGN</div>
+<h3 class="font-display text-lg font-medium text-white mb-2">Soren Lindqvist</h3>
+<p class="text-xs text-text-muted leading-relaxed mb-6">
+Steering product interfaces, ergonomic design systems, and micro-interactions that distill complex business logic into calm utilities.
+</p>
+</div>
+<div class="flex items-center justify-between pt-4 border-t border-surface-border-subtle text-xs text-text-subtle font-mono">
+<span>PRODUCT &amp; UX DESIGN</span>
+<div class="flex items-center gap-2 text-text-muted">
+<span class="hover:text-white cursor-pointer transition-colors">GH</span>
+<span>/</span>
+<span class="hover:text-white cursor-pointer transition-colors">IN</span>
+</div>
+</div>
+</div>
+<!-- Team Member 3 -->
+<div class="p-6 rounded-xl bg-surface-card border border-surface-border hover:border-slate-600 transition-colors flex flex-col justify-between group">
+<div>
+<div class="w-14 h-14 rounded-lg bg-surface-border flex items-center justify-center text-primary font-mono font-semibold text-lg mb-6 group-hover:bg-primary group-hover:text-slate-900 transition-colors">
+EK
+</div>
+<div class="text-xs font-mono text-primary font-medium mb-1">PRINCIPAL AI ENGINEER</div>
+<h3 class="font-display text-lg font-medium text-white mb-2">Elena Rostova</h3>
+<p class="text-xs text-text-muted leading-relaxed mb-6">
+Leads model fine-tuning, RAG pipelines, agentic orchestration, and vector index architectures for high-speed inference.
+</p>
+</div>
+<div class="flex items-center justify-between pt-4 border-t border-surface-border-subtle text-xs text-text-subtle font-mono">
+<span>NEURAL NETWORKS &amp; LLMS</span>
+<div class="flex items-center gap-2 text-text-muted">
+<span class="hover:text-white cursor-pointer transition-colors">GH</span>
+<span>/</span>
+<span class="hover:text-white cursor-pointer transition-colors">IN</span>
+</div>
+</div>
+</div>
+<!-- Team Member 4 -->
+<div class="p-6 rounded-xl bg-surface-card border border-surface-border hover:border-slate-600 transition-colors flex flex-col justify-between group">
+<div>
+<div class="w-14 h-14 rounded-lg bg-surface-border flex items-center justify-center text-primary font-mono font-semibold text-lg mb-6 group-hover:bg-primary group-hover:text-slate-900 transition-colors">
+MK
+</div>
+<div class="text-xs font-mono text-primary font-medium mb-1">LEAD 3D &amp; CREATIVE DEV</div>
+<h3 class="font-display text-lg font-medium text-white mb-2">Marcus Vance</h3>
+<p class="text-xs text-text-muted leading-relaxed mb-6">
+Crafts custom graphics pipelines, HLSL compute shaders, Unity integrations, and WebGL experiences optimized for any screen.
+</p>
+</div>
+<div class="flex items-center justify-between pt-4 border-t border-surface-border-subtle text-xs text-text-subtle font-mono">
+<span>GRAPHICS &amp; COMPUTE</span>
+<div class="flex items-center gap-2 text-text-muted">
+<span class="hover:text-white cursor-pointer transition-colors">GH</span>
+<span>/</span>
+<span class="hover:text-white cursor-pointer transition-colors">IN</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- ========================================================================= -->
+<!-- SECTION 7: WHY PSYCODES STUDIO                                            -->
+<!-- ========================================================================= -->
+<section class="relative w-full py-24 border-b border-surface-border-subtle">
+<div class="max-w-7xl mx-auto px-6 lg:px-12">
+<div class="flex flex-col gap-3 mb-16 max-w-2xl">
+<div class="text-xs font-mono uppercase tracking-widest text-primary font-medium">Why PsyCodes</div>
+<h2 class="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-white">
+Built for engineering teams and ambitious founders.
+</h2>
+<p class="text-base text-text-muted leading-relaxed">
+We pair senior engineering capability with understated, intentional design craft to build digital products that scale reliably.
+</p>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+<div class="p-8 rounded-xl bg-surface-card border border-surface-border flex flex-col justify-between">
+<div>
+<div class="w-10 h-10 rounded-lg bg-surface-border flex items-center justify-center text-primary mb-6">
+<span class="material-symbols-outlined text-xl">palette</span>
+</div>
+<h3 class="font-display text-lg font-medium text-white mb-2">Creative Engineering</h3>
+<p class="text-sm text-text-muted leading-relaxed">
+Every layout, interaction, and micro-transition is designed with intent and implemented with efficient, clean code.
+</p>
+</div>
+<div class="text-xs font-mono text-text-subtle pt-6 mt-6 border-t border-surface-border-subtle">Precision &amp; polish</div>
+</div>
+<div class="p-8 rounded-xl bg-surface-card border border-surface-border flex flex-col justify-between">
+<div>
+<div class="w-10 h-10 rounded-lg bg-surface-border flex items-center justify-center text-primary mb-6">
+<span class="material-symbols-outlined text-xl">account_tree</span>
+</div>
+<h3 class="font-display text-lg font-medium text-white mb-2">Scalable Architecture</h3>
+<p class="text-sm text-text-muted leading-relaxed">
+Engineered for maintainability, horizontal growth, and minimal dependencies to avoid early technical debt.
+</p>
+</div>
+<div class="text-xs font-mono text-text-subtle pt-6 mt-6 border-t border-surface-border-subtle">Resilient backends</div>
+</div>
+<div class="p-8 rounded-xl bg-surface-card border border-surface-border flex flex-col justify-between">
+<div>
+<div class="w-10 h-10 rounded-lg bg-surface-border flex items-center justify-center text-primary mb-6">
+<span class="material-symbols-outlined text-xl">code</span>
+</div>
+<h3 class="font-display text-lg font-medium text-white mb-2">Modern Technology</h3>
+<p class="text-sm text-text-muted leading-relaxed">
+Expertise in Flutter, Unity, Rust, Go, TypeScript, and modern AI stacks—unencumbered by outdated paradigms.
+</p>
+</div>
+<div class="text-xs font-mono text-text-subtle pt-6 mt-6 border-t border-surface-border-subtle">Modern tech stack</div>
+</div>
+<div class="p-8 rounded-xl bg-surface-card border border-surface-border flex flex-col justify-between">
+<div>
+<div class="w-10 h-10 rounded-lg bg-surface-border flex items-center justify-center text-primary mb-6">
+<span class="material-symbols-outlined text-xl">touch_app</span>
+</div>
+<h3 class="font-display text-lg font-medium text-white mb-2">User Experience</h3>
+<p class="text-sm text-text-muted leading-relaxed">
+Calm, uncluttered interfaces focused on user workflows, accessibility, and high perceived performance.
+</p>
+</div>
+<div class="text-xs font-mono text-text-subtle pt-6 mt-6 border-t border-surface-border-subtle">Intuitive &amp; focused</div>
+</div>
+<div class="lg:col-span-2 p-8 rounded-xl bg-surface-card border border-surface-border flex flex-col justify-between">
+<div>
+<div class="w-10 h-10 rounded-lg bg-surface-border flex items-center justify-center text-primary mb-6">
+<span class="material-symbols-outlined text-xl">all_inclusive</span>
+</div>
+<h3 class="font-display text-lg font-medium text-white mb-2">End-to-End Product Lifecycle</h3>
+<p class="text-sm text-text-muted leading-relaxed max-w-xl">
+From discovery research and system design to production build, edge deployment, and sustained post-launch iteration, we partner with teams across the entire product roadmap.
+</p>
+</div>
+<div class="flex items-center justify-between text-xs font-mono text-text-subtle pt-6 mt-6 border-t border-surface-border-subtle">
+<span>COMPLETE PRODUCT OWNERSHIP</span>
+<span class="text-slate-300">TURNKEY DELIVERY</span>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- ========================================================================= -->
+<!-- SECTION 8: OUR PROCESS                                                    -->
+<!-- ========================================================================= -->
+<section class="relative w-full py-24 bg-surface-card/20 border-b border-surface-border-subtle" id="process">
+<div class="max-w-7xl mx-auto px-6 lg:px-12">
+<div class="flex flex-col gap-3 mb-16 max-w-xl">
+<div class="text-xs font-mono uppercase tracking-widest text-primary font-medium">Methodology</div>
+<h2 class="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-white">
+Five-stage delivery framework.
+</h2>
+<p class="text-base text-text-muted leading-relaxed">
+A transparent, iterative execution model designed to mitigate technical risk and ensure swift delivery.
+</p>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-5 gap-4">
+<!-- 01 -->
+<div class="p-6 rounded-xl bg-surface-card border border-surface-border flex flex-col justify-between">
+<div>
+<div class="text-xs font-mono text-primary font-medium mb-3">01</div>
+<h3 class="font-display text-lg font-medium text-white mb-2">Discover</h3>
+<p class="text-xs text-text-muted leading-relaxed">
+Clarify requirements, audit constraints, and architect the foundational technical blueprint.
+</p>
+</div>
+<div class="text-[11px] font-mono text-text-subtle pt-4 mt-6 border-t border-surface-border-subtle">Scope &amp; Architecture</div>
+</div>
+<!-- 02 -->
+<div class="p-6 rounded-xl bg-surface-card border border-surface-border flex flex-col justify-between">
+<div>
+<div class="text-xs font-mono text-primary font-medium mb-3">02</div>
+<h3 class="font-display text-lg font-medium text-white mb-2">Design</h3>
+<p class="text-xs text-text-muted leading-relaxed">
+Craft design systems, responsive component libraries, and ergonomic prototype flows.
+</p>
+</div>
+<div class="text-[11px] font-mono text-text-subtle pt-4 mt-6 border-t border-surface-border-subtle">UI &amp; System Design</div>
+</div>
+<!-- 03 -->
+<div class="p-6 rounded-xl bg-surface-card border border-surface-border flex flex-col justify-between">
+<div>
+<div class="text-xs font-mono text-primary font-medium mb-3">03</div>
+<h3 class="font-display text-lg font-medium text-white mb-2">Develop</h3>
+<p class="text-xs text-text-muted leading-relaxed">
+Produce clean, modular code with rigorous unit testing and automated build pipelines.
+</p>
+</div>
+<div class="text-[11px] font-mono text-text-subtle pt-4 mt-6 border-t border-surface-border-subtle">Engine &amp; Core Code</div>
+</div>
+<!-- 04 -->
+<div class="p-6 rounded-xl bg-surface-card border border-surface-border flex flex-col justify-between">
+<div>
+<div class="text-xs font-mono text-primary font-medium mb-3">04</div>
+<h3 class="font-display text-lg font-medium text-white mb-2">Deploy</h3>
+<p class="text-xs text-text-muted leading-relaxed">
+Zero-downtime infrastructure provisioning, security audits, and multi-region deployment.
+</p>
+</div>
+<div class="text-[11px] font-mono text-text-subtle pt-4 mt-6 border-t border-surface-border-subtle">Rollout &amp; Verification</div>
+</div>
+<!-- 05 -->
+<div class="p-6 rounded-xl bg-surface-card border border-surface-border flex flex-col justify-between">
+<div>
+<div class="text-xs font-mono text-primary font-medium mb-3">05</div>
+<h3 class="font-display text-lg font-medium text-white mb-2">Evolve</h3>
+<p class="text-xs text-text-muted leading-relaxed">
+Continuous monitoring, telemetry optimization, and iterative feature refinement.
+</p>
+</div>
+<div class="text-[11px] font-mono text-text-subtle pt-4 mt-6 border-t border-surface-border-subtle">Telemetry &amp; Scale</div>
+</div>
+</div>
+</div>
+</section>
+<!-- ========================================================================= -->
+<!-- SECTION 9: FINAL CALL TO ACTION                                           -->
+<!-- ========================================================================= -->
+<section class="relative w-full py-28 bg-background" id="contact-studio">
+<div class="relative max-w-4xl mx-auto px-6 lg:px-12 text-center flex flex-col items-center">
+<div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-surface-card border border-surface-border text-text-muted text-xs font-mono mb-6">
+<span class="w-1.5 h-1.5 rounded-full bg-primary"></span>
+<span>Available for Select Client Projects</span>
+</div>
+<h2 class="font-display text-3xl sm:text-5xl font-semibold tracking-tight text-white leading-tight max-w-3xl">
+Have an idea? Let's build something extraordinary.
+</h2>
+<p class="text-base sm:text-lg text-text-muted max-w-xl mx-auto mt-6 leading-relaxed">
+Whether you are architecting a new AI system, building a SaaS platform, or creating an interactive 3D product, we are ready to partner.
+</p>
+<div class="flex flex-wrap items-center justify-center gap-4 mt-10">
+<a class="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-lg bg-white text-slate-900 font-sans text-sm font-semibold hover:bg-slate-100 transition-colors shadow-sm" href="mailto:hello@psycodes.studio">
+<span>Start Your Project</span>
+<span class="material-symbols-outlined text-base">send</span>
+</a>
+<a class="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-lg bg-surface-card border border-surface-border text-white text-sm font-medium hover:border-slate-600 transition-colors" href="#psycode-lab">
+<span>Explore Our Work</span>
+</a>
+</div>
+<div class="mt-14 pt-8 flex flex-wrap items-center justify-center gap-8 text-xs font-mono text-text-subtle border-t border-surface-border-subtle w-full">
+<span>DIRECT FOUNDER COLLABORATION</span>
+<span>•</span>
+<span>FULL IP OWNERSHIP</span>
+<span>•</span>
+<span>TRANSPARENT ITERATION</span>
+</div>
+</div>
+</section>
+</div></main><footer class="relative z-10 w-full bg-surface-card/60 border-t border-surface-border-subtle py-16"><div class="max-w-7xl mx-auto px-6 lg:px-12"><div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10 mb-12"><div class="lg:col-span-4 flex flex-col gap-4"><div class="flex items-center gap-3"><img alt="PsyCodes Studio" class="w-7 h-7 rounded object-contain" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBQMca89W0RYZMyzX8UJMxlJMCBbq84brwFe9JOXJ3KNfBsxJcG-eGRclmvGPglnZp5CI4R-PBSwN6CAxiWsyrKQuhzqrnFkwLsNlEh8OONJ8WiKl2Us1RlcxUAjIWWA58g0eYOqpcwCJUhBvQtV2kKvR8MC4o8A7QGLIcofobUCjtN7lAHYG7JsEjhlsCNhNQ1iYOcvzbIE1D6HKLwk1320Tr4_wvuHOK9zGSNuiFOxFdjvsLWqs6X"/><span class="font-display font-semibold text-base text-white">PsyCodes Studio</span></div><p class="text-xs font-mono text-text-subtle tracking-wider uppercase">Code • Create • Automate</p><p class="text-sm text-text-muted max-w-sm leading-relaxed">Digital engineering practice developing thoughtful intelligent systems, scalable cloud software, and interactive platforms.</p></div><div class="lg:col-span-3 flex flex-col gap-3"><span class="text-xs font-mono uppercase tracking-wider text-slate-300 font-medium">Services</span><div class="flex flex-col gap-2 text-sm text-text-muted"><a class="hover:text-white transition-colors" href="#services">AI Solutions &amp; Automation</a><a class="hover:text-white transition-colors" href="#services">SaaS &amp; Software Engineering</a><a class="hover:text-white transition-colors" href="#services">Interactive 3D &amp; Games</a><a class="hover:text-white transition-colors" href="#services">Mobile &amp; Fluid Platforms</a></div></div><div class="lg:col-span-2 flex flex-col gap-3"><span class="text-xs font-mono uppercase tracking-wider text-slate-300 font-medium">Company</span><div class="flex flex-col gap-2 text-sm text-text-muted"><a class="hover:text-white transition-colors" href="#manifesto">Manifesto &amp; Value</a><a class="hover:text-white transition-colors" href="#psycode-lab">PsyCodes Lab</a><a class="hover:text-white transition-colors" href="#team">Our Team</a><a class="hover:text-white transition-colors" href="#process">Our Process</a><a class="hover:text-white transition-colors" href="#contact-studio">Contact</a></div></div><div class="lg:col-span-3 flex flex-col gap-3"><span class="text-xs font-mono uppercase tracking-wider text-slate-300 font-medium">Connect</span><div class="flex flex-col gap-2 text-sm text-text-muted"><a class="hover:text-white transition-colors" href="#">GitHub</a><a class="hover:text-white transition-colors" href="#">Discord</a><a class="hover:text-white transition-colors" href="#">LinkedIn</a><a class="hover:text-white transition-colors" href="#">X / Twitter</a></div></div></div><div class="pt-8 border-t border-surface-border-subtle flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-text-subtle"><p>© 2025 PsyCodes Studio. All rights reserved.</p><div class="flex items-center gap-6"><a class="hover:text-text-muted transition-colors" href="#">Privacy Policy</a><a class="hover:text-text-muted transition-colors" href="#">Terms of Service</a><a class="hover:text-text-muted transition-colors" href="#">Security</a></div></div></div></footer>
+</body></html>

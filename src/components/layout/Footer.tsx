@@ -1,170 +1,75 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { Link } from 'react-router-dom';
-import { Mail, MapPin, Calendar, User, ExternalLink, Hash, AtSign, Copy, Check } from 'lucide-react';
-import { SITE_SETTINGS } from '../../data/mockData';
-import { DirectDispatchModal } from '../modals/DirectDispatchModal';
-import { StudioLogoMark } from '../brand/StudioLogo';
+
+const LOGO_IMG = '/assets/logo/psycodes_new_logo_hd.png';
 
 export const Footer: React.FC = () => {
-  const [isDispatchModalOpen, setIsDispatchModalOpen] = useState(false);
   return (
-    <footer className="w-full max-w-full overflow-hidden bg-surface-container-lowest text-on-surface-variant border-t border-border-glass shadow-[0_-1px_12px_rgba(0,0,0,0.3)] mt-margin">
-      <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-16">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-space-xl">
-          {/* Column 1: Brand & Tagline */}
-          <div className="flex flex-col gap-space-md">
-            <div className="flex items-center gap-space-sm">
-              <StudioLogoMark size={28} />
-              <span className="font-headline-sm text-headline-sm font-bold text-text-primary tracking-tight">
-                PsyCodes Studio
-              </span>
-            </div>
-            <p className="font-body-sm text-body-sm text-text-muted leading-relaxed">
-              Architecting elite AI systems, hyper-performing web platforms, and independent interactive entertainment. Built with mathematical precision from our Karachi laboratory.
+    <footer className="relative z-20 w-full bg-[#0b0416] border-t border-surface-border-subtle py-16">
+      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10 mb-12">
+          {/* Brand Info */}
+          <div className="lg:col-span-4 flex flex-col gap-4">
+            <Link to="/" className="flex items-center gap-3 group">
+              <img
+                alt="PsyCodes Studio"
+                className="w-8 h-8 object-contain drop-shadow-[0_0_10px_rgba(34,211,238,0.35)] transition-transform duration-300 group-hover:scale-105"
+                src={LOGO_IMG}
+              />
+              <span className="font-display font-semibold text-base text-white group-hover:text-cyan-200 transition-colors">PsyCodes Studio</span>
+            </Link>
+            <p className="text-xs font-mono text-text-subtle tracking-wider uppercase">Code • Create • Automate</p>
+            <p className="text-sm text-text-muted max-w-sm leading-relaxed">
+              Digital engineering practice developing thoughtful intelligent systems, scalable cloud software, and interactive platforms.
             </p>
-            <div className="flex items-center gap-space-xs">
-              <span className="inline-block w-2 h-2 rounded-full bg-tertiary shadow-[0_0_8px_#18d9f6]" />
-              <span className="font-label-badge text-label-badge text-tertiary uppercase tracking-wider">
-                CODE. CREATE. AUTOMATE.
-              </span>
+          </div>
+
+          {/* Services Links */}
+          <div className="lg:col-span-3 flex flex-col gap-3">
+            <span className="text-xs font-mono uppercase tracking-wider text-slate-300 font-medium">Services</span>
+            <div className="flex flex-col gap-2 text-sm text-text-muted">
+              <Link className="hover:text-white transition-colors" to="/services/development">Development &amp; Engineering</Link>
+              <Link className="hover:text-white transition-colors" to="/services/ai-automation">AI Solutions &amp; Automation</Link>
+              <Link className="hover:text-white transition-colors" to="/services/content-media">Content Creation &amp; AI Media</Link>
+              <Link className="hover:text-white transition-colors" to="/services/design-branding">Design &amp; Branding</Link>
+              <Link className="hover:text-white transition-colors" to="/services/devops-cloud">DevOps &amp; Cloud Solutions</Link>
             </div>
           </div>
 
-          {/* Column 2: Quick Navigation */}
-          <div className="flex flex-col gap-space-md">
-            <span className="font-headline-sm text-headline-sm font-semibold text-text-primary">
-              Quick Nav
-            </span>
-            <ul className="flex flex-col gap-space-sm font-body-sm text-body-sm">
-              <li>
-                <Link to="/" className="text-on-surface-variant hover:text-tertiary transition-colors">
-                  Home
-                </Link>
-              </li>
-              <li>
-                <Link to="/projects" className="text-on-surface-variant hover:text-tertiary transition-colors">
-                  Products & Ecosystem
-                </Link>
-              </li>
-              <li>
-                <Link to="/services" className="text-on-surface-variant hover:text-tertiary transition-colors">
-                  Engineering Services
-                </Link>
-              </li>
-              <li>
-                <Link to="/arcade" className="text-on-surface-variant hover:text-tertiary transition-colors">
-                  PsyCodes Arcade (Games)
-                </Link>
-              </li>
-              <li>
-                <Link to="/about" className="text-on-surface-variant hover:text-tertiary transition-colors">
-                  About Studio & Ethos
-                </Link>
-              </li>
-              <li>
-                <Link to="/contact" className="text-on-surface-variant hover:text-tertiary transition-colors">
-                  Connect & Transmission
-                </Link>
-              </li>
-            </ul>
-          </div>
-
-          {/* Column 3: Studio Credentials */}
-          <div className="flex flex-col gap-space-md">
-            <span className="font-headline-sm text-headline-sm font-semibold text-text-primary">
-              Studio Credentials
-            </span>
-            <div className="flex flex-col gap-space-xs font-body-sm text-body-sm text-text-muted">
-              <div className="flex items-center gap-space-xs">
-                <User className="w-4 h-4 text-primary shrink-0" />
-                <span>
-                  Founded by <strong className="text-text-primary font-medium">Bilawal Feroze</strong>
-                </span>
-              </div>
-              <div className="flex items-center gap-space-xs">
-                <MapPin className="w-4 h-4 text-primary shrink-0" />
-                <span>Karachi, Pakistan (UTC+5)</span>
-              </div>
-              <div className="flex items-center gap-space-xs">
-                <Calendar className="w-4 h-4 text-primary shrink-0" />
-                <span>Est. 2026 · Skunkworks Lab</span>
-              </div>
+          {/* Company Links */}
+          <div className="lg:col-span-2 flex flex-col gap-3">
+            <span className="text-xs font-mono uppercase tracking-wider text-slate-300 font-medium">Company</span>
+            <div className="flex flex-col gap-2 text-sm text-text-muted">
+              <Link className="hover:text-white transition-colors" to="/about">Manifesto &amp; Value</Link>
+              <Link className="hover:text-white transition-colors" to="/lab">PsyCodes Lab</Link>
+              <Link className="hover:text-white transition-colors" to="/about">Our Team</Link>
+              <Link className="hover:text-white transition-colors" to="/arcade">Arcade</Link>
+              <Link className="hover:text-white transition-colors" to="/contact">Contact</Link>
             </div>
           </div>
 
-          {/* Column 4: Verified Nodes & Connect */}
-          <div className="flex flex-col gap-space-md">
-            <span className="font-headline-sm text-headline-sm font-semibold text-text-primary">
-              Connect
-            </span>
-            <div className="flex flex-col gap-space-sm font-body-sm text-body-sm">
-              <button
-                type="button"
-                onClick={() => setIsDispatchModalOpen(true)}
-                className="flex items-center gap-space-xs text-on-surface-variant hover:text-tertiary transition-colors group text-left cursor-pointer"
-                title="Launch Direct Mailer Terminal"
-              >
-                <Mail className="w-4 h-4 text-tertiary shrink-0" />
-                <span className="font-label-code text-label-code group-hover:underline">
-                  {SITE_SETTINGS.contact_email}
-                </span>
-              </button>
-              <a
-                href={SITE_SETTINGS.linkedin_url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center gap-space-xs text-on-surface-variant hover:text-primary transition-colors"
-              >
-                <ExternalLink className="w-4 h-4 text-primary shrink-0" />
-                <span>
-                  LinkedIn: <span className="text-text-primary">psycodestudios</span>
-                </span>
-              </a>
-              <a
-                href={SITE_SETTINGS.instagram_url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center gap-space-xs text-on-surface-variant hover:text-cyan-400 transition-colors"
-              >
-                <Hash className="w-4 h-4 text-cyan-400 shrink-0" />
-                <span>
-                  Instagram: <span className="text-text-primary">@psycodestudios</span>
-                </span>
-              </a>
-              <a
-                href={SITE_SETTINGS.x_url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center gap-space-xs text-on-surface-variant hover:text-tertiary transition-colors"
-              >
-                <AtSign className="w-4 h-4 text-tertiary shrink-0" />
-                <span>
-                  X: <span className="text-text-primary">@PsyCodesAI</span>
-                </span>
-              </a>
+          {/* Connect Links */}
+          <div className="lg:col-span-3 flex flex-col gap-3">
+            <span className="text-xs font-mono uppercase tracking-wider text-slate-300 font-medium">Connect</span>
+            <div className="flex flex-col gap-2 text-sm text-text-muted">
+              <a className="hover:text-white transition-colors" href="https://github.com" target="_blank" rel="noopener noreferrer">GitHub</a>
+              <a className="hover:text-white transition-colors" href="https://discord.com" target="_blank" rel="noopener noreferrer">Discord</a>
+              <a className="hover:text-white transition-colors" href="https://linkedin.com" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+              <a className="hover:text-white transition-colors" href="https://twitter.com" target="_blank" rel="noopener noreferrer">X / Twitter</a>
             </div>
           </div>
         </div>
 
-        {/* Bottom copyright & engine status */}
-        <div className="mt-space-xl pt-space-lg border-t border-border-glass flex flex-col md:flex-row items-center justify-between gap-space-md font-body-sm text-body-sm text-text-muted">
-          <p>© 2026 PsyCodes Studio. All computational rights reserved.</p>
-          <div className="flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-tertiary animate-pulse" />
-            <p className="font-label-badge text-label-badge uppercase text-outline">
-              Proprietary Digital Experience Platform
-            </p>
+        <div className="pt-8 border-t border-surface-border-subtle flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-text-subtle">
+          <p>© 2025 PsyCodes Studio. All rights reserved.</p>
+          <div className="flex items-center gap-6">
+            <Link className="hover:text-text-muted transition-colors" to="/about">Privacy Policy</Link>
+            <Link className="hover:text-text-muted transition-colors" to="/about">Terms of Service</Link>
+            <Link className="hover:text-text-muted transition-colors" to="/contact">Security</Link>
           </div>
         </div>
       </div>
-
-      {/* Universal Direct Mailer Modal */}
-      <DirectDispatchModal
-        isOpen={isDispatchModalOpen}
-        onClose={() => setIsDispatchModalOpen(false)}
-        subject="Direct Dispatch | PsyCodes Studio"
-      />
     </footer>
   );
 };
-
+export default Footer;

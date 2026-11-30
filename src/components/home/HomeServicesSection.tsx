@@ -1,144 +1,338 @@
-import React from 'react';
+import React, { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Sparkles, ArrowRight } from 'lucide-react';
-import { SectionHeading } from '../common/SectionHeading';
-
-export interface UnifiedServiceCard {
-  title: string;
-  tag: string;
-  description: string;
-  tech: string[];
-  cta: string;
-  color: string;
-  bg: string;
-}
-
-export const UNIFIED_SERVICES: UnifiedServiceCard[] = [
-  {
-    title: 'AI Commercials & Product Ads',
-    tag: 'Video & Motion',
-    description: 'Eye-catching AI video ads and product commercials tailored for TikTok, Instagram Reels, YouTube Shorts, and websites. Photorealistic visuals, lifelike voiceovers, and dynamic motion delivered in 24–48 hours.',
-    tech: ['Runway Gen-3 & Sora', 'Midjourney v6', 'AI Voiceovers', '4K Up rendu & Premiere'],
-    cta: 'Create Video Ad →',
-    color: 'text-cyan-400',
-    bg: 'bg-cyan-400/10',
-  },
-  {
-    title: 'Mobile App Development',
-    tag: 'iOS & Android Apps',
-    description: 'Fast, beautiful mobile apps for iPhone and Android. From simple MVP concepts to full production releases with offline access, push notifications, and seamless app store rollout.',
-    tech: ['Flutter & Dart', 'Kotlin & Swift', 'Offline Sync', 'Firebase & Supabase'],
-    cta: 'Build Mobile App →',
-    color: 'text-tertiary',
-    bg: 'bg-tertiary/10',
-  },
-  {
-    title: 'Web Platforms & SaaS',
-    tag: 'Modern Websites & Portals',
-    description: 'High-speed websites, web applications, customer portals, and web stores. Built for lightning-fast loading, great Google SEO visibility, and smooth user logins.',
-    tech: ['React & Next.js', 'Node.js & Python', 'PostgreSQL', 'Secure Cloud Hosting'],
-    cta: 'Launch Web Platform →',
-    color: 'text-primary',
-    bg: 'bg-primary/10',
-  },
-  {
-    title: 'AI Assistants & Automation',
-    tag: 'Custom AI & Chatbots',
-    description: 'Custom AI chatbots trained on your business guides, smart document search, and automated workflows that handle routine tasks and answer customer questions 24/7.',
-    tech: ['OpenAI & Claude', 'Custom Knowledge Bases', 'Smart Workflows', 'Private Data Controls'],
-    cta: 'Integrate AI Solutions →',
-    color: 'text-secondary',
-    bg: 'bg-secondary/10',
-  },
-  {
-    title: 'Game Development & Interactive',
-    tag: '2D & 3D Interactive Games',
-    description: 'Fun, engaging games and interactive 3D simulations playable directly in web browsers or on mobile and desktop. Smooth controls, physics, and custom visual art.',
-    tech: ['Unity Engine', 'C# Scripting', 'Web Browser Play', 'Custom Game Audio'],
-    cta: 'Build Game Experience →',
-    color: 'text-cyan-400',
-    bg: 'bg-cyan-400/10',
-  },
-  {
-    title: 'UI / UX Design & Prototypes',
-    tag: 'Design Systems & Wireframes',
-    description: 'Polished interactive Figma prototypes, logo design, clean mobile and web user interfaces, and consistent visual branding that makes your product look premium from day one.',
-    tech: ['Figma Prototypes', 'Clickable Mockups', 'Modern Dark & Light UI', 'Design Kits'],
-    cta: 'Design Your Product →',
-    color: 'text-primary',
-    bg: 'bg-primary/10',
-  },
-];
+import {
+  motion,
+  useScroll,
+  useSpring,
+  useTransform,
+  useMotionValueEvent,
+  useReducedMotion,
+  MotionValue,
+} from 'framer-motion';
+import { ArrowRight } from 'lucide-react';
+import { SERVICE_PILLARS, ServicePillar } from '../../data/servicesData';
 
 /**
- * HomeServicesSection - Unified 6-card studio service offering showcase.
- * Single Responsibility: Presenting the 6 core capability disciplines with technical tags and commission CTAs.
+ * Individual Motion Card in the Scroll-Pinned Stacking Deck.
+ * Dynamically supports any number of pillars (currently 5) with smooth GPU transforms.
+ * Memoized so active-pill state updates never re-render cards mid-transition.
  */
-export const HomeServicesSection: React.FC = () => {
-  return (
-    <section className="w-full px-gutter lg:px-margin py-24 relative text-left" id="services">
-      <div className="max-w-7xl mx-auto flex flex-col gap-16">
-        <SectionHeading
-          eyebrow="STUDIO SERVICES"
-          title="Everything You Need To Build What's Next."
-          description="From high-impact AI video ads to full mobile apps, websites, games, and custom AI tools — explore our services and let's bring your project to life."
-        />
+const MotionServiceCard = React.memo<{
+  pillar: ServicePillar;
+  index: number;
+  total: number;
+  scrollYProgress: MotionValue<number>;
+  onExplorePillar?: (pillarId: string) => void;
+}>(({ pillar, index, total, scrollYProgress, onExplorePillar }) => {
+  const transitions = Math.max(1, total - 1);
+  const step = 0.84 / transitions;
+  const enterDuration = step * 0.65;
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {UNIFIED_SERVICES.map((service, idx) => (
-            <div
-              key={idx}
-              className="bg-surface-deep/90 rounded-2xl p-6 shadow-xl flex flex-col justify-between group hover:bg-surface-container-high/90 transition-all border border-border-glass"
-            >
-              <div className="flex flex-col gap-4">
-                <div className={`w-12 h-12 rounded-xl ${service.bg} ${service.color} flex items-center justify-center border border-border-glass`}>
-                  <Sparkles className="w-6 h-6" />
-                </div>
-                <div>
-                  <span className={`font-label-badge text-[11px] ${service.color} uppercase tracking-wider font-mono`}>
-                    {service.tag}
-                  </span>
-                  <h3 className="font-headline-sm text-lg font-bold text-text-primary mt-1">
-                    {service.title}
-                  </h3>
-                </div>
-                <p className="font-body-sm text-body-sm text-text-muted leading-relaxed">
-                  {service.description}
-                </p>
-                <div className="flex flex-wrap gap-1.5 pt-2 border-t border-border-glass/40">
-                  {service.tech.map((t, tIdx) => (
-                    <span
-                      key={tIdx}
-                      className="px-2.5 py-1 rounded bg-surface-container-lowest text-[11px] font-mono text-text-muted border border-border-glass/50"
-                    >
-                      {t}
-                    </span>
-                  ))}
-                </div>
-              </div>
-              <div className="pt-6">
-                <Link
-                  to={`/contact?service=${encodeURIComponent(service.title)}`}
-                  className={`inline-flex items-center gap-2 font-button-text text-sm ${service.color} hover:underline font-semibold`}
+  // Build smooth keyframe stops dynamically for N cards
+  const yInputs: number[] = [0];
+  const yOutputs: string[] = [index === 0 ? '0%' : '112%'];
+  const scaleInputs: number[] = [0];
+  const scaleOutputs: number[] = [index === 0 ? 1.0 : 0.98];
+  const dimInputs: number[] = [0];
+  const dimOutputs: number[] = [0];
+
+  if (index > 0) {
+    const enterStart = (index - 1) * step + step * 0.35;
+    const enterEnd = enterStart + enterDuration;
+    yInputs.push(enterStart, enterEnd);
+    yOutputs.push('112%', '0%');
+    scaleInputs.push(enterStart, enterEnd);
+    scaleOutputs.push(0.98, 1.0);
+    dimInputs.push(enterEnd);
+    dimOutputs.push(0);
+  }
+
+  // Push-back stops as subsequent cards cover this one
+  let depth = 0;
+  for (let next = index + 1; next < total; next++) {
+    depth += 1;
+    const coverStart = (next - 1) * step + step * 0.35;
+    const coverEnd = coverStart + enterDuration;
+    const yOffset = `${-(depth * 2.6).toFixed(1)}%`;
+    const scaleVal = Math.max(0.84, Number((1 - depth * 0.045).toFixed(3)));
+    const dimVal = Math.min(0.72, Number((depth * 0.32).toFixed(2)));
+
+    yInputs.push(coverStart, coverEnd);
+    yOutputs.push(yOutputs[yOutputs.length - 1], yOffset);
+    scaleInputs.push(coverStart, coverEnd);
+    scaleOutputs.push(scaleOutputs[scaleOutputs.length - 1], scaleVal);
+    dimInputs.push(coverStart, coverEnd);
+    dimOutputs.push(dimOutputs[dimOutputs.length - 1], dimVal);
+  }
+
+  // Ensure strictly monotonic inputs ending at 1.0
+  if (yInputs[yInputs.length - 1] < 1) {
+    yInputs.push(1);
+    yOutputs.push(yOutputs[yOutputs.length - 1]);
+  }
+  if (scaleInputs[scaleInputs.length - 1] < 1) {
+    scaleInputs.push(1);
+    scaleOutputs.push(scaleOutputs[scaleOutputs.length - 1]);
+  }
+  if (dimInputs[dimInputs.length - 1] < 1) {
+    dimInputs.push(1);
+    dimOutputs.push(dimOutputs[dimOutputs.length - 1]);
+  }
+
+  const y = useTransform(scrollYProgress, yInputs, yOutputs);
+  const scale = useTransform(scrollYProgress, scaleInputs, scaleOutputs);
+  const dimOpacity = useTransform(scrollYProgress, dimInputs, dimOutputs);
+
+  const fadeStart = index === 0 ? 0 : Math.max(0, (index - 1) * step + step * 0.28);
+  const fadeEnd = index === 0 ? 1 : Math.min(1, fadeStart + enterDuration * 0.55);
+  const cardOpacity = useTransform(
+    scrollYProgress,
+    [fadeStart, fadeEnd],
+    index === 0 ? [1, 1] : [0.5, 1]
+  );
+
+  return (
+    <motion.div
+      style={{
+        y,
+        scale,
+        opacity: cardOpacity,
+        zIndex: 10 + index * 10,
+        transformOrigin: 'top center',
+        willChange: 'transform',
+        backfaceVisibility: 'hidden',
+        contain: 'layout paint',
+      }}
+      className={`absolute inset-0 w-full h-full rounded-[24px] sm:rounded-[32px] border ${pillar.accent.border} bg-gradient-to-br ${pillar.accent.cardGradient} overflow-hidden shadow-[0_24px_60px_-15px_rgba(0,0,0,0.85)]`}
+    >
+      {/* Subtle Top Accent Light Hairline */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute top-0 inset-x-10 h-px opacity-75"
+        style={{
+          background: `linear-gradient(90deg, transparent, ${pillar.accent.hex}, transparent)`,
+        }}
+      />
+
+      {/* Push-back dimmer overlay when a newer card covers this one */}
+      <motion.div
+        style={{ opacity: dimOpacity }}
+        className="absolute inset-0 bg-[#080C18] rounded-[24px] sm:rounded-[32px] pointer-events-none z-30"
+      />
+
+      {/* Card Content Grid */}
+      <div className="relative z-10 w-full h-full grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center p-6 sm:p-8 lg:p-11">
+        {/* Left Column: Pillar Details & Navigation */}
+        <div className="lg:col-span-7 flex flex-col justify-between h-full py-0.5">
+          <div>
+            {/* Top Row: Pillar Number */}
+            <div className="flex items-center justify-between mb-4">
+              <div className="flex items-center gap-3">
+                <span
+                  className={`text-2xl sm:text-3xl font-mono font-bold tracking-tight ${pillar.accent.text}`}
                 >
-                  <span>{service.cta}</span>
-                </Link>
+                  {pillar.number}
+                </span>
+                <span className="h-px w-8 bg-white/15" />
+                <span className="text-xs font-mono text-slate-400">
+                  {pillar.subcategories.length} Specialties
+                </span>
               </div>
+              <span className={`w-2 h-2 rounded-full ${pillar.accent.dot}`} />
             </div>
-          ))}
+
+            {/* Pillar Title */}
+            <h3 className="font-display text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-white mb-3 leading-[1.12]">
+              {pillar.title}
+            </h3>
+
+            {/* Introductory Description */}
+            <p className="text-sm sm:text-base leading-relaxed text-slate-300 max-w-xl font-normal">
+              {pillar.intro}
+            </p>
+          </div>
+
+          {/* Subcategory Pills — click any service to jump straight to Contact with Subject pre-filled */}
+          <div className="flex flex-wrap gap-2 my-4">
+            {pillar.subcategories.map((sub) => (
+              <Link
+                key={sub.id}
+                to={`/contact?subject=${encodeURIComponent(sub.name)}`}
+                state={{ subject: sub.name }}
+                className="text-[11px] sm:text-xs font-mono px-3 py-1 rounded-full bg-white/[0.04] border border-white/10 text-slate-200 hover:bg-white/[0.1] hover:border-[#00DDEB]/50 hover:text-white transition-colors"
+              >
+                {sub.name}
+              </Link>
+            ))}
+          </div>
+
+          {/* Bottom Row: Positioning Statement & Link to Services Pillar */}
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-4 border-t border-white/10">
+            <p className="text-xs sm:text-sm font-sans text-slate-400 italic max-w-md">
+              &ldquo;{pillar.positioning}&rdquo;
+            </p>
+
+            {onExplorePillar ? (
+              <button
+                type="button"
+                onClick={() => onExplorePillar(pillar.id)}
+                className={`shrink-0 inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-xs font-mono uppercase tracking-wider transition-all duration-200 group cursor-pointer ${pillar.accent.buttonBg}`}
+              >
+                <span>Explore Pillar</span>
+                <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
+              </button>
+            ) : (
+              <Link
+                to={`/services/${pillar.id}`}
+                className={`shrink-0 inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-xs font-mono uppercase tracking-wider transition-all duration-200 group ${pillar.accent.buttonBg}`}
+              >
+                <span>Explore Pillar</span>
+                <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
+              </Link>
+            )}
+          </div>
         </div>
 
-        {/* View All Services Button */}
-        <div className="flex items-center justify-center pt-2">
-          <Link
-            to="/services"
-            className="inline-flex items-center justify-center gap-2.5 px-8 py-3.5 rounded-xl bg-gradient-to-r from-cyan-400 to-cyan-500 hover:from-cyan-300 hover:to-cyan-400 text-slate-950 font-button-text font-bold text-sm shadow-lg shadow-cyan-400/25 hover:shadow-cyan-400/40 hover:-translate-y-0.5 transition-all group"
+        {/* Right Column: Bespoke 3D Category Visual (Desktop) */}
+        <div className="hidden lg:flex lg:col-span-5 h-full items-center justify-center relative">
+          <div
+            className={`group/img relative w-full h-full max-h-[390px] rounded-[20px] overflow-hidden border ${pillar.accent.border} bg-[#080C18] shadow-[0_20px_50px_-15px_rgba(0,0,0,0.85)]`}
           >
-            <span>View All Services</span>
-            <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-          </Link>
+            <img
+              src={pillar.heroImage}
+              alt={pillar.heroImageAlt}
+              loading={index === 0 ? 'eager' : 'lazy'}
+              decoding="async"
+              className="w-full h-full object-cover object-center group-hover/img:scale-[1.04] transition-transform duration-700 ease-out motion-reduce:transition-none"
+            />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#080C18]/75 via-transparent to-[#080C18]/15"
+            />
+          </div>
+        </div>
+      </div>
+    </motion.div>
+  );
+});
+
+MotionServiceCard.displayName = 'MotionServiceCard';
+
+/**
+ * HomeServicesSection - Scroll-Pinned 4-Pillar Stacking Deck (shared by Homepage & ServicesPage).
+ * Uses spring-damped scroll progress + GPU-composited memoized cards for butter-smooth transitions.
+ */
+export interface HomeServicesSectionProps {
+  sectionId?: string;
+  onExplorePillar?: (pillarId: string) => void;
+}
+
+export const HomeServicesSection: React.FC<HomeServicesSectionProps> = ({
+  sectionId = 'services',
+  onExplorePillar,
+}) => {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const [activeCardIndex, setActiveCardIndex] = useState(0);
+  const shouldReduceMotion = useReducedMotion();
+
+  const { scrollYProgress } = useScroll({
+    target: containerRef,
+    offset: ['start start', 'end end'],
+  });
+
+  // Fluid physical spring turns discrete mouse-wheel ticks into silky 60/120fps card glides
+  const smoothProgress = useSpring(scrollYProgress, {
+    stiffness: 135,
+    damping: 26,
+    mass: 0.35,
+    restDelta: 0.0005,
+  });
+
+  const activeProgress = shouldReduceMotion ? scrollYProgress : smoothProgress;
+
+  const totalCards = SERVICE_PILLARS.length;
+  const step = 0.84 / Math.max(1, totalCards - 1);
+
+  useMotionValueEvent(activeProgress, 'change', (latest) => {
+    let next = 0;
+    for (let i = 1; i < totalCards; i++) {
+      const midpoint = (i - 1) * step + step * 0.65;
+      if (latest >= midpoint) {
+        next = i;
+      }
+    }
+    setActiveCardIndex((prev) => (prev === next ? prev : next));
+  });
+
+  const handleJumpToCard = (targetIndex: number) => {
+    if (!containerRef.current) return;
+    const rect = containerRef.current.getBoundingClientRect();
+    const containerTop = rect.top + window.scrollY;
+    const totalScroll = containerRef.current.offsetHeight - window.innerHeight;
+    const fraction =
+      targetIndex === 0
+        ? 0.03
+        : targetIndex === totalCards - 1
+          ? 0.94
+          : Math.min(0.92, targetIndex * step + step * 0.12);
+    const targetScrollY = containerTop + totalScroll * fraction;
+
+    window.scrollTo({
+      top: targetScrollY,
+      behavior: 'smooth',
+    });
+  };
+
+  return (
+    <section
+      ref={containerRef}
+      id={sectionId}
+      className="relative w-full h-[450vh] bg-[#080C18]"
+    >
+      {/* Sticky Full-Viewport Stage */}
+      <div className="sticky top-0 h-screen w-full flex flex-col justify-between items-center overflow-hidden px-4 sm:px-6 lg:px-8 pt-16 sm:pt-20 lg:pt-24 pb-8 sm:pb-12">
+        {/* Interactive 01-05 Card Stack Navigator */}
+        <div className="max-w-[1440px] w-full mx-auto flex flex-col items-center text-center mb-6 sm:mb-8 z-50 shrink-0">
+          <div className="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 bg-[#101426]/95 border border-white/10 rounded-full p-1.5 shadow-xl">
+            {SERVICE_PILLARS.map((pillar, idx) => {
+              const isActive = activeCardIndex === idx;
+              return (
+                <button
+                  key={pillar.id}
+                  type="button"
+                  onClick={() => handleJumpToCard(idx)}
+                  className={`px-3.5 py-1.5 rounded-full text-xs font-mono transition-colors duration-200 flex items-center gap-1.5 cursor-pointer ${
+                    isActive
+                      ? 'bg-[#00DDEB] text-[#080C18] font-bold shadow-[0_0_20px_rgba(0,221,235,0.3)]'
+                      : 'text-slate-400 hover:text-white hover:bg-white/[0.06]'
+                  }`}
+                >
+                  <span>{pillar.number}</span>
+                  <span className="hidden sm:inline text-[11px] opacity-90">
+                    {pillar.shortName}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Center Card Stacking Viewport */}
+        <div className="relative w-full max-w-[1240px] mx-auto h-[450px] sm:h-[490px] lg:h-[520px] my-auto shrink-0">
+          {SERVICE_PILLARS.map((pillar, index) => (
+            <MotionServiceCard
+              key={pillar.id}
+              pillar={pillar}
+              index={index}
+              total={totalCards}
+              scrollYProgress={activeProgress}
+              onExplorePillar={onExplorePillar}
+            />
+          ))}
         </div>
       </div>
     </section>
   );
 };
+
+export default HomeServicesSection;

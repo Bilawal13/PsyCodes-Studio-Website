@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Balloon Popper — PsyCodes Arcade</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #080C18;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      color: #fff;
+      touch-action: none;
+    }
+    canvas { display: block; width: 100%; height: 100%; cursor: crosshair; }
+    .hud {
+      position: fixed;
+      top: 16px;
+      left: 20px;
+      right: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      pointer-events: none;
+      z-index: 10;
+    }
+    .pill {
+      background: rgba(16, 20, 38, 0.82);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      backdrop-filter: blur(10px);
+      border-radius: 999px;
+      padding: 8px 16px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+    }
+    .stat-label { color: #94a3b8; font-size: 10px; text-transform: uppercase; letter-spacing: 0.12em; display: block; }
+    .stat-val { color: #fff; font-size: 16px; font-variant-numeric: tabular-nums; }
+    .cyan { color: #00DDEB; }
+    .violet { color: #A78BFA; }
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(8, 12, 24, 0.78);
+      backdrop-filter: blur(10px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      z-index: 20;
+      transition: opacity 0.25s ease;
+    }
+    .overlay.hidden { opacity: 0; pointer-events: none; }
+    .title {
+      font-size: clamp(32px, 5vw, 52px);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      background: linear-gradient(135deg, #fff 20%, #00DDEB 70%, #7957D5 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 10px;
+    }
+    .subtitle {
+      color: #94a3b8;
+      font-size: 14px;
+      max-width: 420px;
+      line-height: 1.6;
+      margin-bottom: 24px;
+    }
+    .btn {
+      background: #00DDEB;
+      color: #080C18;
+      border: none;
+      border-radius: 999px;
+      padding: 13px 32px;
+      font-size: 13px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      cursor: pointer;
+      box-shadow: 0 0 28px rgba(0, 221, 235, 0.35);
+      transition: transform 0.18s ease, background 0.18s ease;
+    }
+    .btn:hover { transform: scale(1.04); background: #33E5F0; }
+    .btn:active { transform: scale(0.97); }
+    .score-summary {
+      display: flex;
+      gap: 24px;
+      margin-bottom: 22px;
+      background: rgba(16, 20, 38, 0.9);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 14px 26px;
+      border-radius: 16px;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="game"></canvas>
+
+  <div class="hud">
+    <div class="pill">
+      <div><span class="stat-label">Score</span><span id="score" class="stat-val">0</span></div>
+      <div><span class="stat-label">Combo</span><span id="combo" class="stat-val cyan">x1</span></div>
+      <div><span class="stat-label">Best</span><span id="best" class="stat-val violet">0</span></div>
+    </div>
+    <div class="pill">
+      <div><span class="stat-label">Time</span><span id="timer" class="stat-val">45s</span></div>
+    </div>
+  </div>
+
+  <div id="startOverlay" class="overlay">
+    <div class="title">Balloon Popper</div>
+    <p class="subtitle">
+      Pop rising pressurized balloons to build your combo multiplier. Watch out for crimson spike hazards—they reset your streak!
+    </p>
+    <button id="startBtn" class="btn" type="button">Play Now</button>
+  </div>
+
+  <div id="endOverlay" class="overlay hidden">
+    <div class="title">Round Complete</div>
+    <div class="score-summary">
+      <div><span class="stat-label">Final Score</span><span id="finalScore" class="stat-val cyan">0</span></div>
+      <div><span class="stat-label">Max Combo</span><span id="maxCombo" class="stat-val">x1</span></div>
+      <div><span class="stat-label">Best</span><span id="finalBest" class="stat-val violet">0</span></div>
+    </div>
+    <button id="restartBtn" class="btn" type="button">Play Again</button>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('game');
+    const ctx = canvas.getContext('2d');
+    const scoreEl = document.getElementById('score');
+    const comboEl = document.getElementById('combo');
+    const bestEl = document.getElementById('best');
+    const timerEl = document.getElementById('timer');
+    const startOverlay = document.getElementById('startOverlay');
+    const endOverlay = document.getElementById('endOverlay');
+    const finalScoreEl = document.getElementById('finalScore');
+    const maxComboEl = document.getElementById('maxCombo');
+    const finalBestEl = document.getElementById('finalBest');
+
+    const COLORS = ['#00DDEB', '#4263EB', '#7957D5', '#EC4899', '#F59E0B'];
+    const STORAGE_KEY = 'psycodes_balloon_popper_best';
+
+    let width = 0, height = 0, dpr = 1;
+    let balloons = [];
+    let particles = [];
+    let floaters = [];
+    let running = false;
+    let muted = false;
+    let score = 0;
+    let combo = 1;
+    let maxCombo = 1;
+    let bestScore = Number(localStorage.getItem(STORAGE_KEY) || 0);
+    let timeLeft = 45;
+    let lastTime = 0;
+    let spawnTimer = 0;
+    let audioCtx = null;
+
+    bestEl.textContent = bestScore;
+
+    function resize() {
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      width = window.innerWidth;
+      height = window.innerHeight;
+      canvas.width = width * dpr;
+      canvas.height = height * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    function playTone(freq, type, duration, gainVal) {
+      if (muted) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(freq * 1.6, audioCtx.currentTime + duration);
+        gain.gain.setValueAtTime(gainVal, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (_) {}
+    }
+
+    function spawnBalloon() {
+      const isHazard = Math.random() < 0.16;
+      const isBonus = !isHazard && Math.random() < 0.12;
+      const radius = isBonus ? 24 : isHazard ? 28 : 28 + Math.random() * 14;
+      const speedBase = 90 + (45 - timeLeft) * 2.2;
+      balloons.push({
+        x: radius + 24 + Math.random() * Math.max(40, width - (radius + 24) * 2),
+        y: height + radius + 10,
+        r: radius,
+        vy: speedBase + Math.random() * 85 + (isBonus ? 50 : 0),
+        swayAmp: 12 + Math.random() * 20,
+        swayFreq: 1.2 + Math.random() * 1.4,
+        phase: Math.random() * Math.PI * 2,
+        color: isHazard ? '#EF4444' : isBonus ? '#00DDEB' : COLORS[Math.floor(Math.random() * COLORS.length)],
+        isHazard,
+        isBonus,
+      });
+    }
+
+    function burst(x, y, color, count) {
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count + Math.random() * 0.4;
+        const speed = 70 + Math.random() * 180;
+        particles.push({
+          x, y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          r: 2 + Math.random() * 3.5,
+          life: 1,
+          color,
+        });
+      }
+    }
+
+    function addFloater(x, y, text, color) {
+      floaters.push({ x, y, text, color, life: 1 });
+    }
+
+    function startGame() {
+      balloons = [];
+      particles = [];
+      floaters = [];
+      score = 0;
+      combo = 1;
+      maxCombo = 1;
+      timeLeft = 45;
+      spawnTimer = 0;
+      running = true;
+      scoreEl.textContent = '0';
+      comboEl.textContent = 'x1';
+      timerEl.textContent = '45s';
+      startOverlay.classList.add('hidden');
+      endOverlay.classList.add('hidden');
+      lastTime = performance.now();
+      for (let i = 0; i < 4; i++) spawnBalloon();
+    }
+
+    function endGame() {
+      running = false;
+      if (score > bestScore) {
+        bestScore = score;
+        localStorage.setItem(STORAGE_KEY, String(bestScore));
+        bestEl.textContent = bestScore;
+      }
+      finalScoreEl.textContent = score;
+      maxComboEl.textContent = 'x' + maxCombo;
+      finalBestEl.textContent = bestScore;
+      endOverlay.classList.remove('hidden');
+    }
+
+    function handlePop(clientX, clientY) {
+      if (!running) return;
+      const rect = canvas.getBoundingClientRect();
+      const px = clientX - rect.left;
+      const py = clientY - rect.top;
+
+      for (let i = balloons.length - 1; i >= 0; i--) {
+        const b = balloons[i];
+        const dx = px - b.x;
+        const dy = py - b.y;
+        if (dx * dx + dy * dy <= (b.r + 8) * (b.r + 8)) {
+          balloons.splice(i, 1);
+          if (b.isHazard) {
+            combo = 1;
+            score = Math.max(0, score - 50);
+            burst(b.x, b.y, '#EF4444', 18);
+            addFloater(b.x, b.y, 'HAZARD -50', '#F87171');
+            playTone(150, 'sawtooth', 0.16, 0.14);
+          } else {
+            const pts = (b.isBonus ? 30 : 10) * combo;
+            score += pts;
+            combo = Math.min(12, combo + 1);
+            maxCombo = Math.max(maxCombo, combo);
+            if (b.isBonus) {
+              timeLeft = Math.min(60, timeLeft + 2);
+              addFloater(b.x, b.y, `+${pts} · +2s`, '#00DDEB');
+              playTone(620 + combo * 24, 'triangle', 0.12, 0.12);
+            } else {
+              addFloater(b.x, b.y, `+${pts}`, '#fff');
+              playTone(360 + combo * 28, 'sine', 0.09, 0.11);
+            }
+            burst(b.x, b.y, b.color, 14);
+          }
+          scoreEl.textContent = score;
+          comboEl.textContent = 'x' + combo;
+          return;
+        }
+      }
+      // Missed tap resets combo gently
+      combo = 1;
+      comboEl.textContent = 'x1';
+    }
+
+    canvas.addEventListener('pointerdown', (e) => {
+      handlePop(e.clientX, e.clientY);
+    });
+
+    document.getElementById('startBtn').addEventListener('click', startGame);
+    document.getElementById('restartBtn').addEventListener('click', startGame);
+
+    // Keyboard shortcut: R to restart
+    window.addEventListener('keydown', (e) => {
+      if (e.key.toLowerCase() === 'r' && !startOverlay.classList.contains('hidden')) return;
+      if (e.key.toLowerCase() === 'r') startGame();
+    });
+
+    // Listen for PsyCodes Arcade Player toolbar commands (Restart & Mute)
+    window.addEventListener('message', (event) => {
+      if (!event.data || typeof event.data !== 'object') return;
+      if (event.data.type === 'PSY_RESTART') {
+        startGame();
+      } else if (event.data.type === 'PSY_SET_MUTE') {
+        muted = Boolean(event.data.muted);
+      }
+    });
+
+    function drawBalloon(b) {
+      ctx.save();
+      ctx.translate(b.x, b.y);
+
+      // String
+      ctx.beginPath();
+      ctx.moveTo(0, b.r);
+      ctx.quadraticCurveTo(6, b.r + 16, -4, b.r + 32);
+      ctx.strokeStyle = 'rgba(255,255,255,0.22)';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      // Body
+      const grad = ctx.createRadialGradient(-b.r * 0.3, -b.r * 0.35, b.r * 0.1, 0, 0, b.r * 1.15);
+      grad.addColorStop(0, '#ffffff');
+      grad.addColorStop(0.28, b.color);
+      grad.addColorStop(1, '#080C18');
+
+      ctx.beginPath();
+      ctx.ellipse(0, 0, b.r * 0.92, b.r * 1.04, 0, 0, Math.PI * 2);
+      ctx.fillStyle = grad;
+      ctx.shadowColor = b.color;
+      ctx.shadowBlur = b.isBonus ? 22 : 12;
+      ctx.fill();
+
+      // Hazard spikes
+      if (b.isHazard) {
+        ctx.shadowBlur = 0;
+        ctx.strokeStyle = '#FCA5A5';
+        ctx.lineWidth = 2;
+        for (let a = 0; a < 8; a++) {
+          const ang = (Math.PI * 2 * a) / 8;
+          ctx.beginPath();
+          ctx.moveTo(Math.cos(ang) * (b.r - 2), Math.sin(ang) * (b.r - 2));
+          ctx.lineTo(Math.cos(ang) * (b.r + 8), Math.sin(ang) * (b.r + 8));
+          ctx.stroke();
+        }
+      }
+
+      // Bonus ring
+      if (b.isBonus) {
+        ctx.strokeStyle = 'rgba(255,255,255,0.8)';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.arc(0, 0, b.r + 5, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function loop(now) {
+      const dt = Math.min(0.05, (now - lastTime) / 1000 || 0.016);
+      lastTime = now;
+
+      // Deep midnight background
+      const bg = ctx.createLinearGradient(0, 0, 0, height);
+      bg.addColorStop(0, '#080C18');
+      bg.addColorStop(1, '#101426');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, width, height);
+
+      if (running) {
+        timeLeft -= dt;
+        if (timeLeft <= 0) {
+          timeLeft = 0;
+          timerEl.textContent = '0s';
+          endGame();
+        } else {
+          timerEl.textContent = Math.ceil(timeLeft) + 's';
+          spawnTimer -= dt;
+          const interval = Math.max(0.28, 0.72 - (45 - timeLeft) * 0.009);
+          if (spawnTimer <= 0) {
+            spawnBalloon();
+            spawnTimer = interval;
+          }
+        }
+      }
+
+      // Update & draw balloons
+      for (let i = balloons.length - 1; i >= 0; i--) {
+        const b = balloons[i];
+        b.y -= b.vy * dt;
+        b.x += Math.sin(now * 0.002 * b.swayFreq + b.phase) * b.swayAmp * dt;
+        drawBalloon(b);
+        if (b.y < -b.r - 40) {
+          balloons.splice(i, 1);
+        }
+      }
+
+      // Update & draw particles
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.vy += 260 * dt;
+        p.life -= dt * 2.2;
+        if (p.life <= 0) {
+          particles.splice(i, 1);
+          continue;
+        }
+        ctx.globalAlpha = p.life;
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.globalAlpha = 1;
+      }
+
+      // Update & draw floating score text
+      for (let i = floaters.length - 1; i >= 0; i--) {
+        const f = floaters[i];
+        f.y -= 48 * dt;
+        f.life -= dt * 1.4;
+        if (f.life <= 0) {
+          floaters.splice(i, 1);
+          continue;
+        }
+        ctx.globalAlpha = f.life;
+        ctx.fillStyle = f.color;
+        ctx.font = '700 15px Inter, system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(f.text, f.x, f.y);
+        ctx.globalAlpha = 1;
+      }
+
+      requestAnimationFrame(loop);
+    }
+
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>

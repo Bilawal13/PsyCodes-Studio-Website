@@ -1,142 +1,62 @@
-import React, { useState } from 'react';
-import { motion } from 'framer-motion';
-import { Link } from 'react-router-dom';
-import { ArrowRight } from 'lucide-react';
-import { HomeIntroLoader } from '../../components/home/HomeIntroLoader';
+import React from 'react';
 import { HomeHero } from '../../components/home/HomeHero';
-import { KineticMarquee } from '../../components/home/KineticMarquee';
-import { FitLyfeShowcase } from '../../components/home/FitLyfeShowcase';
-import { HotCocoaRunShowcase } from '../../components/home/HotCocoaRunShowcase';
+import { HomeManifestoSection } from '../../components/home/HomeManifestoSection';
 import { HomeServicesSection } from '../../components/home/HomeServicesSection';
-import { HomeEthosSection } from '../../components/home/HomeEthosSection';
+import { HomeLabSection } from '../../components/home/HomeLabSection';
+import { HomeImpactSection } from '../../components/home/HomeImpactSection';
+import { HomeWhyUsSection } from '../../components/home/HomeWhyUsSection';
 import { HomeProcessSection } from '../../components/home/HomeProcessSection';
-import { HomeOrderSection } from '../../components/home/HomeOrderSection';
-import { SectionHeading } from '../../components/common/SectionHeading';
+import { HomePsychoSection } from '../../components/home/HomePsychoSection';
+import { HomeCTASection } from '../../components/home/HomeCTASection';
 import { ScrollReveal } from '../../components/common/ScrollReveal';
-import { ProjectModal } from '../../components/modals/ProjectModal';
-import { GameSpecModal } from '../../components/modals/GameSpecModal';
-import { PROJECTS, GAMES } from '../../data/mockData';
-import { Project, Game } from '../../types';
 
 /**
- * HomePage - High-level orchestrator composing modular home sections.
- * Strictly adheres to:
- * - Single Responsibility Principle (SRP): Only orchestrates view layout and modal visibility state.
- * - Open/Closed Principle (OCP): New sections or showcases can be added without modifying existing section implementations.
- * - Dependency Inversion Principle (DIP): Relies on extracted presentation components and typed domain entities.
+ * HomePage - Primary landing experience for PsyCodes Studio.
+ * Faithfully redesigned to strictly match the Obsidian Engineering minimal redesign specifications.
  */
 export const HomePage: React.FC = () => {
-  const [selectedProject, setSelectedProject] = useState<Project | null>(null);
-  const [isProjectModalOpen, setIsProjectModalOpen] = useState(false);
-
-  const [selectedGame, setSelectedGame] = useState<Game | null>(null);
-  const [isGameModalOpen, setIsGameModalOpen] = useState(false);
-
-  const handleOpenProjectModal = (slugOrProject: string | Project) => {
-    if (typeof slugOrProject === 'string') {
-      const proj = PROJECTS.find((p) => p.slug === slugOrProject) || null;
-      setSelectedProject(proj);
-    } else {
-      setSelectedProject(slugOrProject);
-    }
-    setIsProjectModalOpen(true);
-  };
-
-  const handleOpenGameModal = (gameSlug: string) => {
-    const game = GAMES.find((g) => g.slug === gameSlug) || null;
-    setSelectedGame(game);
-    setIsGameModalOpen(true);
-  };
-
   return (
-    <>
-      {/* Starting Loading Screen: Logo smoothly lifts up once to reveal the page */}
-      <HomeIntroLoader />
-
-      {/* Main Home Page Content: Rock-solid, zero-shift layout revealed as shutter lifts */}
-      <div className="flex flex-col w-full relative">
-      {/* Ambient Backdrop Glows - Contained strictly within an inset wrapper so they never cause document scroll */}
-      <div className="absolute inset-0 overflow-hidden pointer-events-none -z-10">
-        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[400px] bg-cyan-400/15 blur-[140px] rounded-full" />
-        <div className="absolute top-[800px] -left-20 w-96 h-96 bg-cyan-400/10 blur-[120px]" />
-        <div className="absolute top-[1600px] -right-20 w-96 h-96 bg-cyan-400/10 blur-[120px]" />
-      </div>
-
-      {/* SECTION A: HERO */}
+    <div className="flex flex-col w-full text-text-main bg-background">
+      {/* SECTION 1: REFINED MINIMALIST HERO */}
       <HomeHero />
 
-      {/* INFINITE KINETIC MARQUEE BANNER (FarTechDev inspired) */}
-      <KineticMarquee />
-
-      {/* SECTION B: PROPRIETARY IP (FITLYFE & HOT COCOA RUN) */}
-      <section className="w-full px-gutter lg:px-margin py-24 relative" id="products">
-        <div className="max-w-7xl mx-auto flex flex-col gap-16">
-          <ScrollReveal>
-            <SectionHeading
-              eyebrow="PROPRIETARY IP"
-              title="Built By Us. Designed For The World."
-              description="We don't just build client visions—we invent and deploy our own software products, testing and polishing real-world solutions directly."
-            />
-          </ScrollReveal>
-
-          {/* Product 1: FitLyfe */}
-          <ScrollReveal delay={0.08}>
-            <FitLyfeShowcase onOpenModal={handleOpenProjectModal} />
-          </ScrollReveal>
-
-          {/* Product 2: Hot Cocoa Run */}
-          <ScrollReveal delay={0.12}>
-            <HotCocoaRunShowcase onOpenModal={handleOpenGameModal} />
-          </ScrollReveal>
-
-          {/* View All Products Button */}
-          <ScrollReveal delay={0.15}>
-            <div className="flex items-center justify-center pt-2">
-              <Link
-                to="/projects"
-                className="inline-flex items-center justify-center gap-2.5 px-8 py-3.5 rounded-xl bg-gradient-to-r from-cyan-400 to-cyan-500 hover:from-cyan-300 hover:to-cyan-400 text-slate-950 font-button-text font-bold text-sm shadow-lg shadow-cyan-400/25 hover:shadow-cyan-400/40 hover:-translate-y-0.5 transition-all group"
-              >
-                <span>View All Products</span>
-                <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-              </Link>
-            </div>
-          </ScrollReveal>
-        </div>
-      </section>
-
-      {/* SECTION C: SERVICES (UNIFIED 6-CARD SHOWCASE) */}
-      <ScrollReveal>
-        <HomeServicesSection />
+      {/* SECTION 2: STUDIO MANIFESTO & CLIENT VALUE */}
+      <ScrollReveal amount={0.05}>
+        <HomeManifestoSection />
       </ScrollReveal>
 
-      {/* SECTION E: ETHOS (MANIFESTO & ARCHITECT DOSSIER) */}
-      <ScrollReveal>
-        <HomeEthosSection />
+      {/* SECTION 3: ENGINEERING CAPABILITIES & PRACTICE PILLARS (Sticky Deck - no transform ancestor) */}
+      <HomeServicesSection />
+
+      {/* SECTION 4: PSYCODES LAB & R&D SHOWCASE (Sticky Title - cards reveal individually) */}
+      <HomeLabSection />
+
+      {/* SECTION 5: CLIENT IMPACT & TRACK RECORD */}
+      <ScrollReveal amount={0.05}>
+        <HomeImpactSection />
       </ScrollReveal>
 
-      {/* SECTION F: PROCESS (4 PHASES) */}
-      <ScrollReveal>
+      {/* SECTION 6: WHY PSYCODES & TEAM OF BRILLIANCE */}
+      <ScrollReveal amount={0.05}>
+        <HomeWhyUsSection />
+      </ScrollReveal>
+
+      {/* SECTION 7: FIVE-STAGE DELIVERY METHODOLOGY */}
+      <ScrollReveal amount={0.05}>
         <HomeProcessSection />
       </ScrollReveal>
 
-      {/* SECTION G: CALL TO ACTION & DIRECT ORDER FORM */}
-      <ScrollReveal>
-        <HomeOrderSection />
+      {/* SECTION 7.5: MEET PSYCHO - MASCOT INTRODUCTION & LIQUID GLASS TYPOGRAPHY */}
+      <ScrollReveal amount={0.05}>
+        <HomePsychoSection />
       </ScrollReveal>
 
-      {/* Interactive Architecture Modals */}
-      <ProjectModal
-        project={selectedProject}
-        isOpen={isProjectModalOpen}
-        onClose={() => setIsProjectModalOpen(false)}
-      />
-
-      <GameSpecModal
-        game={selectedGame}
-        isOpen={isGameModalOpen}
-        onClose={() => setIsGameModalOpen(false)}
-      />
+      {/* SECTION 8: FINAL CALL TO ACTION */}
+      <ScrollReveal amount={0.05}>
+        <HomeCTASection />
+      </ScrollReveal>
     </div>
-    </>
   );
 };
+
+export default HomePage;

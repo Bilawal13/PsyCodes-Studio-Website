@@ -1,0 +1,693 @@
+<!DOCTYPE html><html class="dark" lang="en"><head><meta charset="utf-8"><meta content="width=device-width, initial-scale=1.0" name="viewport"><meta content="web_standard" name="shell-type"><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"><link href="https://fonts.googleapis.com" rel="preconnect"><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"><link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;background-color:#0b0f17;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { "colors": { "on-primary": "#00344d", "inverse-surface": "#dfe2ee", "on-tertiary-container": "#293446", "surface-container-high": "#262a33", "on-primary-fixed-variant": "#004c6e", "error": "#ffb4ab", "on-primary-container": "#003751", "on-secondary-fixed-variant": "#004c69", "secondary-fixed-dim": "#7bd0ff", "on-surface-variant": "#bec8d2", "on-tertiary": "#263143", "on-primary-fixed": "#001e2f", "on-error": "#690005", "tertiary-fixed-dim": "#bcc7de", "on-background": "#dfe2ee", "inverse-on-surface": "#2c3039", "on-secondary-container": "#00374d", "surface-container": "#1c2028", "surface-tint": "#89ceff", "outline-variant": "#3e4850", "outline": "#88929b", "background": "#0b0f17", "secondary-fixed": "#c4e7ff", "secondary-container": "#00a6e0", "surface-container-lowest": "#0a0e16", "surface-container-highest": "#31353e", "surface-dim": "#0f131c", "inverse-primary": "#006591", "on-secondary-fixed": "#001e2c", "on-error-container": "#ffdad6", "primary-fixed": "#c9e6ff", "surface-variant": "#31353e", "secondary": "#7bd0ff", "surface-container-low": "#181c24", "on-surface": "#dfe2ee", "primary-fixed-dim": "#89ceff", "tertiary-container": "#919cb2", "on-secondary": "#00354a", "primary-container": "#0ea5e9", "primary": "#89ceff", "surface-bright": "#353942", "error-container": "#93000a", "surface": "#0f131c", "tertiary": "#bcc7de", "tertiary-fixed": "#d8e3fb", "on-tertiary-fixed-variant": "#3c475a", "on-tertiary-fixed": "#111c2d", "surface-card": "#111827", "surface-border": "#1e293b", "surface-border-subtle": "rgba(255,255,255,0.08)", "text-main": "#f8fafc", "text-muted": "#94a3b8", "text-subtle": "#64748b" }, "borderRadius": { "DEFAULT": "0.125rem", "lg": "0.25rem", "xl": "0.5rem", "full": "0.75rem" }, "fontFamily": { "display": [ "Space Grotesk", "sans-serif" ], "sans": [ "Geist", "sans-serif" ], "mono": [ "JetBrains Mono", "monospace" ] } } } };</script></head><body class="bg-background font-sans text-on-surface antialiased selection:bg-primary-container/20 selection:text-primary"><header class="fixed top-0 w-full z-50 bg-[#0b0f17]/85 backdrop-blur-md border-b border-surface-border-subtle"><div class="h-20 max-w-7xl mx-auto px-6 lg:px-12 flex items-center justify-between gap-6"><a class="flex items-center gap-3 group" href="#"><img alt="PsyCodes Studio" class="w-8 h-8 rounded object-contain" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBQMca89W0RYZMyzX8UJMxlJMCBbq84brwFe9JOXJ3KNfBsxJcG-eGRclmvGPglnZp5CI4R-PBSwN6CAxiWsyrKQuhzqrnFkwLsNlEh8OONJ8WiKl2Us1RlcxUAjIWWA58g0eYOqpcwCJUhBvQtV2kKvR8MC4o8A7QGLIcofobUCjtN7lAHYG7JsEjhlsCNhNQ1iYOcvzbIE1D6HKLwk1320Tr4_wvuHOK9zGSNuiFOxFdjvsLWqs6X"><div class="flex items-center gap-1.5"><span class="font-display font-semibold text-lg text-white tracking-tight">PsyCodes</span><span class="text-xs uppercase px-2 py-0.5 rounded bg-surface-container border border-surface-border text-on-surface-variant font-mono tracking-wider">Studio</span></div></a><nav class="hidden lg:flex items-center gap-6 xl:gap-8" data-active-classes="text-white border-b-2 border-primary pb-0.5 font-semibold"><a class="text-sm font-medium text-on-surface-variant hover:text-white transition-colors" data-path="home" href="#">Home</a><a class="text-sm font-medium text-on-surface-variant hover:text-white transition-colors" data-path="manifesto" href="#manifesto">Manifesto</a><a class="text-sm font-medium text-on-surface-variant hover:text-white transition-colors" data-path="services" href="#services">Services</a><a class="text-sm font-medium text-on-surface-variant hover:text-white transition-colors" data-path="lab" href="#psycode-lab">Lab &amp; Projects</a><a aria-current="page" class="transition-colors text-white border-b-2 border-primary pb-0.5 font-semibold" data-path="play-arcade" href="#arcade">Play Arcade</a><a class="text-sm font-medium text-on-surface-variant hover:text-white transition-colors" data-path="team" href="#team">Team</a><a class="text-sm font-medium text-on-surface-variant hover:text-white transition-colors" data-path="process" href="#process">Process</a><a class="text-sm font-medium text-on-surface-variant hover:text-white transition-colors" data-path="contact" href="#contact-studio">Contact</a></nav><div class="flex items-center gap-4"><a class="inline-flex items-center justify-center px-4 py-2 rounded bg-white text-slate-900 font-sans text-sm font-medium hover:bg-slate-100 transition-colors shadow-sm" data-path="start-a-project" href="#contact-studio">Start a Project</a></div></div></header><main class="relative z-10 w-full pt-20 bg-background min-h-screen"><div class="flex flex-col w-full relative overflow-hidden bg-background text-on-surface">
+<!-- Subtle Spatial Glows & Architectural Backdrop Lines -->
+<div class="pointer-events-none absolute inset-0 z-0 overflow-hidden">
+<div class="absolute -top-40 left-1/2 -translate-x-1/2 w-[1100px] h-[480px] bg-primary-container/10 blur-[140px] rounded-full"></div>
+<div class="absolute top-[1800px] -left-48 w-[640px] h-[640px] bg-secondary-container/5 blur-[160px] rounded-full"></div>
+<div class="absolute top-[3600px] -right-48 w-[720px] h-[720px] bg-primary/5 blur-[180px] rounded-full"></div>
+<!-- Huge Typographic Architectural Watermark that tracks vertically -->
+<div class="select-none fixed top-28 left-0 right-0 flex justify-center opacity-[0.025] z-0 overflow-hidden font-display text-[15vw] font-bold leading-none tracking-tighter text-on-surface uppercase whitespace-nowrap">
+      PSYCODES ARCADE
+    </div>
+</div>
+<div class="relative z-10 max-w-7xl mx-auto w-full px-6 lg:px-12 py-12 flex flex-col gap-14">
+<!-- Header Section -->
+<section class="flex flex-col gap-8">
+<div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+<div class="inline-flex items-center gap-2.5 px-3 py-1 rounded bg-surface-container border border-surface-border w-fit">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary-fixed-dim animate-ping"></span>
+<span class="w-1.5 h-1.5 rounded-full bg-primary-container -ml-4"></span>
+<span class="font-label-md text-label-md text-on-surface-variant uppercase tracking-widest">
+            • INTERACTIVE LAB &amp; EXPERIMENTAL BUILDS / 2024–2025
+          </span>
+</div>
+<!-- Telemetry Pill -->
+<div class="inline-flex items-center gap-3 px-3.5 py-1.5 rounded bg-surface-container-low border border-surface-border text-on-surface-variant font-label-sm text-label-sm">
+<span class="flex h-2 w-2 relative">
+<span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-secondary-fixed-dim opacity-75"></span>
+<span class="relative inline-flex rounded-full h-2 w-2 bg-primary"></span>
+</span>
+<span class="font-mono text-outline">SYS // RUNTIME:</span>
+<span class="text-on-surface font-mono">WebGL 2.0 / WebGPU [60-120 FPS Active]</span>
+</div>
+</div>
+<div class="flex flex-col gap-4 max-w-4xl"><h1 class="font-display text-4xl md:text-5xl font-bold text-white tracking-tight leading-tight">PsyCodes Arcade</h1><p class="font-sans text-base md:text-lg text-slate-400 max-w-3xl leading-relaxed">A collection of high-performance in-browser WebGL experiments, deterministic physics engines, custom HLSL shader sandboxes, and interactive mini-games engineered by PsyCodes Studio. Zero installation. Native frame pacing.</p></div>
+<!-- Filter Controls & Segmented Badges -->
+<div class="flex flex-wrap items-center justify-between gap-4 pt-2 border-b border-surface-border pb-6" id="filter-container">
+<div class="flex flex-wrap items-center gap-2">
+<button class="arcade-filter-btn px-3.5 py-1.5 rounded font-label-md text-label-md font-mono transition-all bg-primary-container text-white border border-primary-container" data-filter="all">
+            All Experiences [05]
+          </button>
+<button class="arcade-filter-btn px-3.5 py-1.5 rounded font-label-md text-label-md font-mono transition-all bg-surface-container text-on-surface-variant hover:text-white border border-surface-border hover:border-outline-variant" data-filter="sim">
+            3D Simulators [02]
+          </button>
+<button class="arcade-filter-btn px-3.5 py-1.5 rounded font-label-md text-label-md font-mono transition-all bg-surface-container text-on-surface-variant hover:text-white border border-surface-border hover:border-outline-variant" data-filter="action">
+            Arcade &amp; Action [01]
+          </button>
+<button class="arcade-filter-btn px-3.5 py-1.5 rounded font-label-md text-label-md font-mono transition-all bg-surface-container text-on-surface-variant hover:text-white border border-surface-border hover:border-outline-variant" data-filter="audio">
+            Shader Toys &amp; Audio [01]
+          </button>
+<button class="arcade-filter-btn px-3.5 py-1.5 rounded font-label-md text-label-md font-mono transition-all bg-surface-container text-on-surface-variant hover:text-white border border-surface-border hover:border-outline-variant" data-filter="p2p">
+            Multiplayer / P2P [01]
+          </button>
+</div>
+<div class="flex items-center gap-3 text-on-surface-variant font-label-sm text-label-sm font-mono">
+<span class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-sm text-primary">sports_esports</span>
+            Direct Gamepad Native
+          </span>
+<span class="text-outline-variant">/</span>
+<span class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-sm text-primary">speed</span>
+            Wasm Compiled
+          </span>
+</div>
+</div>
+</section>
+<!-- Interactive Playable Cards -->
+<div class="flex flex-col gap-12 w-full" id="arcade-deck">
+<!-- CARD 1: Aetheria: Chronicle Protocol -->
+<article class="arcade-card group relative bg-surface-container-low border border-surface-border hover:border-outline-variant transition-all duration-300 rounded-xl overflow-hidden p-6 lg:p-8" data-category="sim">
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+<!-- Text & Meta Column -->
+<div class="lg:col-span-5 flex flex-col justify-between gap-6 order-2 lg:order-1">
+<div class="flex flex-col gap-4">
+<div class="flex flex-wrap items-center gap-2">
+<span class="font-label-sm text-label-sm font-mono text-outline uppercase tracking-wider">
+                  ARCADE 01 // REAL-TIME 3D SIMULATION
+                </span>
+<span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-surface-container border border-surface-border text-secondary font-label-sm text-label-sm font-mono">
+<span class="w-1.5 h-1.5 rounded-full bg-primary animate-pulse"></span>
+                  DEMO READY
+                </span>
+</div>
+<h2 class="font-display text-headline-lg text-white font-medium tracking-tight">
+                Aetheria: Sovereign Void
+              </h2>
+<p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+                Explore a zero-gravity spatial environment with dynamic voxel terrain destruction, deterministic Newtonian physics, and volumetric nebulae powered by custom HLSL raymarching.
+              </p>
+<!-- Technical Metric Grid -->
+<div class="grid grid-cols-2 gap-3 pt-2">
+<div class="bg-surface-container p-3 rounded border border-surface-border/60">
+<span class="font-label-sm text-label-sm text-outline block font-mono">TARGET FRAMERATE</span>
+<span class="font-display text-headline-sm text-white font-semibold">120 FPS</span>
+<span class="font-label-sm text-label-sm text-primary block font-mono">Uncapped V-Sync</span>
+</div>
+<div class="bg-surface-container p-3 rounded border border-surface-border/60">
+<span class="font-label-sm text-label-sm text-outline block font-mono">ENGINE RUNTIME</span>
+<span class="font-display text-headline-sm text-white font-semibold">Unity 6</span>
+<span class="font-label-sm text-label-sm text-secondary block font-mono">WebGL / DOTS ECS</span>
+</div>
+<div class="bg-surface-container p-3 rounded border border-surface-border/60">
+<span class="font-label-sm text-label-sm text-outline block font-mono">SHADER PIPELINE</span>
+<span class="font-body-md text-body-md text-on-surface font-medium block">HLSL Raymarching</span>
+<span class="font-label-sm text-label-sm text-outline-variant block font-mono">Signed Distance Fields</span>
+</div>
+<div class="bg-surface-container p-3 rounded border border-surface-border/60">
+<span class="font-label-sm text-label-sm text-outline block font-mono">INPUT SUPPORT</span>
+<span class="font-body-md text-body-md text-on-surface font-medium block">DualSense / KB</span>
+<span class="font-label-sm text-label-sm text-outline-variant block font-mono">Analog Haptics</span>
+</div>
+</div>
+<!-- Tech Stack Badges -->
+<div class="flex flex-wrap gap-1.5 pt-1">
+<span class="px-2 py-0.5 rounded bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm font-mono">Unity 6</span>
+<span class="px-2 py-0.5 rounded bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm font-mono">C# DOTS</span>
+<span class="px-2 py-0.5 rounded bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm font-mono">HLSL Shaders</span>
+<span class="px-2 py-0.5 rounded bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm font-mono">WebAudio API</span>
+<span class="px-2 py-0.5 rounded bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm font-mono">WebSockets</span>
+</div>
+</div>
+<!-- Action Controls -->
+<div class="flex flex-wrap items-center gap-3 pt-3">
+<button class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded bg-primary-container text-white font-sans text-sm font-medium hover:bg-secondary-container transition-colors shadow-sm cursor-pointer" onclick="toggleSim(this, 'sim-aetheria')">
+<span class="material-symbols-outlined text-base">play_arrow</span>
+                Play Experience In-Browser →
+              </button>
+<a class="inline-flex items-center gap-2 px-4 py-2.5 rounded bg-transparent border border-surface-border text-on-surface font-sans text-sm font-medium hover:border-outline hover:bg-surface-container transition-colors" href="#">
+<span class="material-symbols-outlined text-base text-outline">code</span>
+                View GitHub Repo
+              </a>
+</div>
+</div>
+<!-- Interactive Viewport Canvas Preview -->
+<div class="lg:col-span-7 relative min-h-[360px] lg:min-h-[460px] rounded-lg overflow-hidden bg-surface-container-lowest border border-surface-border flex flex-col justify-between p-4 order-1 lg:order-2">
+<!-- Simulated Rich Canvas Visualizer -->
+<div class="absolute inset-0 z-0 bg-cover bg-center transition-transform duration-700 group-hover:scale-[1.02]" data-alt="Dark dramatic 3D space scene showing low-poly fractured monolith crystals orbiting a glowing teal singularity with deep navy cyan volumetric nebula clouds and geometric vector HUD grids in crisp high technical fidelity." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuAm-IJrWcmKvUvIiTkLVAv-9nSGHd8FBVTJVVYTKC-ozP9ldjrXJhDIAXoj6v75CPyzoOWF-qcwTpOuAONy5bpjd1yMP8AzbYqI3Sq4_x10q8S3UqRmoj_yPkj5_U5OScjmXTt-0Ne3gz2_awchgsXNqymtYknXLKNSb5NnIwac0YWLq6xHmtvj3oDV4u9BgjLMHrbgPremIZqNT1HX1FbPSy11KmIAgnYB7xqoKBw')">
+<!-- Dark overlay to ensure contrast and HUD integration -->
+<div class="absolute inset-0 bg-gradient-to-t from-surface-container-lowest via-surface-container-lowest/60 to-surface-container-lowest/40"></div>
+</div>
+<!-- Top Viewport Telemetry Bar -->
+<div class="relative z-10 flex items-center justify-between gap-2 bg-surface-dim/80 backdrop-blur-md px-3.5 py-2 rounded border border-surface-border">
+<div class="flex items-center gap-3 font-mono text-label-sm">
+<span class="text-secondary font-semibold">VIEWPORT: RUNTIME_01</span>
+<span class="text-outline">|</span>
+<span class="text-on-surface">GPU: <span class="text-primary font-bold">8.2ms</span></span>
+<span class="text-on-surface hidden sm:inline">DRAWS: <span class="text-white">142</span></span>
+</div>
+<div class="flex items-center gap-2 font-mono text-label-sm text-outline">
+<span class="hidden md:inline">TRIS: 1.2M</span>
+<span class="text-outline-variant">•</span>
+<span class="text-secondary">PARTICLES: 45K</span>
+</div>
+</div>
+<!-- Interactive Viewport Center / Play overlay target -->
+<div class="relative z-10 self-center text-center my-auto flex flex-col items-center gap-3">
+<button class="w-16 h-16 rounded-full bg-surface-container/90 border border-primary/40 text-primary flex items-center justify-center hover:scale-110 hover:border-primary transition-all duration-200 group-hover:shadow-[0_0_24px_rgba(14,165,233,0.35)] cursor-pointer" onclick="toggleSim(this, 'sim-aetheria')" title="Launch Runtime">
+<span class="material-symbols-outlined text-3xl">play_circle</span>
+</button>
+<div class="px-3 py-1 rounded-full bg-surface-dim/85 backdrop-blur border border-surface-border text-on-surface-variant font-mono text-label-sm tracking-wider uppercase">
+                Click to Initialize WebGL Context [Press F for Fullscreen]
+              </div>
+</div>
+<!-- Bottom Viewport Info -->
+<div class="relative z-10 flex items-center justify-between text-label-sm font-mono text-outline pt-2">
+<span>SHADER // HLSL_RAYMARCH_V3.HLSL</span>
+<span class="flex items-center gap-1.5 text-secondary">
+<span class="w-2 h-2 rounded-full bg-secondary"></span>
+                BUFFER: ALLOCATED 128MB
+              </span>
+</div>
+</div>
+</div>
+</article>
+<!-- CARD 2: Quantum Drift: Zero-G Racing -->
+<article class="arcade-card group relative bg-surface-container-low border border-surface-border hover:border-outline-variant transition-all duration-300 rounded-xl overflow-hidden p-6 lg:p-8" data-category="action">
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+<!-- Interactive Viewport Canvas Preview (Alternating Left) -->
+<div class="lg:col-span-7 relative min-h-[360px] lg:min-h-[460px] rounded-lg overflow-hidden bg-surface-container-lowest border border-surface-border flex flex-col justify-between p-4 order-1">
+<div class="absolute inset-0 z-0 bg-cover bg-center transition-transform duration-700 group-hover:scale-[1.02]" data-alt="High speed futuristic antigravity racer craft drifting horizontally across a glowing neon cyan vector magnetic track suspended over an obsidian midnight cyberpunk metropolis with motion streaks and precision technical speed HUD." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuD13XN8McImKEMBtAHbnbFduQw2rGMPLTEu5qWZPik8xrcmV4HoL5H3rGUNb20OSTMIacr-WUlRDdt7SzJfl0IOmn0vqo0_hL7Asr8dSVUgDOvozHGfiTorTwaJdwgRqMFTemanU1VSTBagqRz97oBGOYGtv_EvcGI0A79iyVN_0lvdst6YPAcKA2yM7ZOnwJe1DE5vYYz9G1izvwwrUEfJLjOs5xtKCNJbp5uU5ok')">
+<div class="absolute inset-0 bg-gradient-to-t from-surface-container-lowest via-surface-container-lowest/60 to-surface-container-lowest/40"></div>
+</div>
+<!-- Top Viewport Telemetry Bar -->
+<div class="relative z-10 flex items-center justify-between gap-2 bg-surface-dim/80 backdrop-blur-md px-3.5 py-2 rounded border border-surface-border">
+<div class="flex items-center gap-3 font-mono text-label-sm">
+<span class="text-secondary font-semibold">RACER_TELEMETRY</span>
+<span class="text-outline">|</span>
+<span class="text-on-surface">SPEED: <span class="text-primary font-bold">842 KM/H</span></span>
+</div>
+<div class="flex items-center gap-2 font-mono text-label-sm text-outline">
+<span>BOOST: 94%</span>
+<span class="text-outline-variant">•</span>
+<span class="text-secondary">TICK: RK4 1000Hz</span>
+</div>
+</div>
+<!-- Viewport Overlay Target -->
+<div class="relative z-10 self-center text-center my-auto flex flex-col items-center gap-3">
+<button class="w-16 h-16 rounded-full bg-surface-container/90 border border-primary/40 text-primary flex items-center justify-center hover:scale-110 hover:border-primary transition-all duration-200 group-hover:shadow-[0_0_24px_rgba(14,165,233,0.35)] cursor-pointer" onclick="toggleSim(this, 'sim-racer')">
+<span class="material-symbols-outlined text-3xl">sports_motorsports</span>
+</button>
+<div class="px-3 py-1 rounded-full bg-surface-dim/85 backdrop-blur border border-surface-border text-on-surface-variant font-mono text-label-sm tracking-wider uppercase">
+                Launch Magnetic Track Simulator
+              </div>
+</div>
+<div class="relative z-10 flex items-center justify-between text-label-sm font-mono text-outline pt-2">
+<span>PHYSICS // DETERMINISTIC_RK4</span>
+<span class="text-on-surface">ASSET FOOTPRINT: 8.4MB BROTLI</span>
+</div>
+</div>
+<!-- Text & Meta Column -->
+<div class="lg:col-span-5 flex flex-col justify-between gap-6 order-2">
+<div class="flex flex-col gap-4">
+<div class="flex flex-wrap items-center gap-2">
+<span class="font-label-sm text-label-sm font-mono text-outline uppercase tracking-wider">
+                  ARCADE 02 // VEHICULAR COMBAT
+                </span>
+<span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-surface-container border border-surface-border text-on-surface-variant font-label-sm text-label-sm font-mono">
+                  INSTANT PLAY • &lt; 12MB CACHE
+                </span>
+</div>
+<h2 class="font-display text-headline-lg text-white font-medium tracking-tight">
+                Quantum Drift: Neon Velocity
+              </h2>
+<p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+                Sub-millisecond latency arcade antigravity racer featuring magnetic track adhesion physics, procedural track generation, and reactive synthwave audio synthesis.
+              </p>
+<!-- Technical Metric Grid -->
+<div class="grid grid-cols-2 gap-3 pt-2">
+<div class="bg-surface-container p-3 rounded border border-surface-border/60">
+<span class="font-label-sm text-label-sm text-outline block font-mono">LATENCY SLA</span>
+<span class="font-display text-headline-sm text-white font-semibold">&lt; 16ms</span>
+<span class="font-label-sm text-label-sm text-primary block font-mono">Input-to-Photon</span>
+</div>
+<div class="bg-surface-container p-3 rounded border border-surface-border/60">
+<span class="font-label-sm text-label-sm text-outline block font-mono">PHYSICS ENGINE</span>
+<span class="font-display text-headline-sm text-white font-semibold">RK4 Solver</span>
+<span class="font-label-sm text-label-sm text-secondary block font-mono">Deterministic State</span>
+</div>
+<div class="bg-surface-container p-3 rounded border border-surface-border/60">
+<span class="font-label-sm text-label-sm text-outline block font-mono">ASSET SIZE</span>
+<span class="font-body-md text-body-md text-on-surface font-medium block">8.4 MB Compressed</span>
+<span class="font-label-sm text-label-sm text-outline-variant block font-mono">Brotli Streaming</span>
+</div>
+<div class="bg-surface-container p-3 rounded border border-surface-border/60">
+<span class="font-label-sm text-label-sm text-outline block font-mono">SOUND ENGINE</span>
+<span class="font-body-md text-body-md text-on-surface font-medium block">Procedural Synth</span>
+<span class="font-label-sm text-label-sm text-outline-variant block font-mono">Dynamic WebAudio</span>
+</div>
+</div>
+<!-- Tech Stack Badges -->
+<div class="flex flex-wrap gap-1.5 pt-1">
+<span class="px-2 py-0.5 rounded bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm font-mono">Three.js</span>
+<span class="px-2 py-0.5 rounded bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm font-mono">WebGPU</span>
+<span class="px-2 py-0.5 rounded bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm font-mono">TypeScript</span>
+<span class="px-2 py-0.5 rounded bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm font-mono">Howler.js</span>
+<span class="px-2 py-0.5 rounded bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm font-mono">Vite</span>
+</div>
+</div>
+<!-- Action Controls -->
+<div class="flex flex-wrap items-center gap-3 pt-3">
+<button class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded bg-primary-container text-white font-sans text-sm font-medium hover:bg-secondary-container transition-colors shadow-sm cursor-pointer" onclick="toggleSim(this, 'sim-racer')">
+<span class="material-symbols-outlined text-base">rocket_launch</span>
+                Launch Racer →
+              </button>
+<button class="inline-flex items-center gap-2 px-4 py-2.5 rounded bg-transparent border border-surface-border text-on-surface font-sans text-sm font-medium hover:border-outline hover:bg-surface-container transition-colors">
+<span class="material-symbols-outlined text-base text-outline">tune</span>
+                Controller Setup
+              </button>
+</div>
+</div>
+</div>
+</article>
+<!-- CARD 3: Neural Labyrinth: Agent AI Arena -->
+<article class="arcade-card group relative bg-surface-container-low border border-surface-border hover:border-outline-variant transition-all duration-300 rounded-xl overflow-hidden p-6 lg:p-8" data-category="sim">
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+<!-- Text & Meta Column -->
+<div class="lg:col-span-5 flex flex-col justify-between gap-6 order-2 lg:order-1">
+<div class="flex flex-col gap-4">
+<div class="flex flex-wrap items-center gap-2">
+<span class="font-label-sm text-label-sm font-mono text-outline uppercase tracking-wider">
+                  ARCADE 03 // REINFORCEMENT LEARNING
+                </span>
+<span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-surface-container border border-surface-border text-secondary font-label-sm text-label-sm font-mono">
+<span class="w-1.5 h-1.5 rounded-full bg-primary"></span>
+                  LIVE AI INFERENCE
+                </span>
+</div>
+<h2 class="font-display text-headline-lg text-white font-medium tracking-tight">
+                Neural Labyrinth: Micro-Agents
+              </h2>
+<p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+                Watch 200 autonomous reinforcement-learning agents compete in real-time procedural mazes. Interactively place obstacles, drop energy nodes, and tweak neural weights on the fly.
+              </p>
+<!-- Technical Metric Grid -->
+<div class="grid grid-cols-2 gap-3 pt-2">
+<div class="bg-surface-container p-3 rounded border border-surface-border/60">
+<span class="font-label-sm text-label-sm text-outline block font-mono">AGENT POPULATION</span>
+<span class="font-display text-headline-sm text-white font-semibold">200 Nodes</span>
+<span class="font-label-sm text-label-sm text-primary block font-mono">Concurrent Swarm</span>
+</div>
+<div class="bg-surface-container p-3 rounded border border-surface-border/60">
+<span class="font-label-sm text-label-sm text-outline block font-mono">INFERENCE ENGINE</span>
+<span class="font-display text-headline-sm text-white font-semibold">ONNX Web</span>
+<span class="font-label-sm text-label-sm text-secondary block font-mono">WASM SIMD Acceleration</span>
+</div>
+<div class="bg-surface-container p-3 rounded border border-surface-border/60">
+<span class="font-label-sm text-label-sm text-outline block font-mono">COMPUTE BACKEND</span>
+<span class="font-body-md text-body-md text-on-surface font-medium block">WebGPU Compute</span>
+<span class="font-label-sm text-label-sm text-outline-variant block font-mono">Parallel Tensor Eval</span>
+</div>
+<div class="bg-surface-container p-3 rounded border border-surface-border/60">
+<span class="font-label-sm text-label-sm text-outline block font-mono">TICK RATE</span>
+<span class="font-body-md text-body-md text-on-surface font-medium block">60 Hz Lock</span>
+<span class="font-label-sm text-label-sm text-outline-variant block font-mono">Zero Drift Sync</span>
+</div>
+</div>
+<!-- Tech Stack Badges -->
+<div class="flex flex-wrap gap-1.5 pt-1">
+<span class="px-2 py-0.5 rounded bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm font-mono">WebGPU Compute</span>
+<span class="px-2 py-0.5 rounded bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm font-mono">ONNX Web</span>
+<span class="px-2 py-0.5 rounded bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm font-mono">Rust / Wasm</span>
+<span class="px-2 py-0.5 rounded bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm font-mono">Canvas 2D</span>
+</div>
+</div>
+<!-- Action Controls -->
+<div class="flex flex-wrap items-center gap-3 pt-3">
+<button class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded bg-primary-container text-white font-sans text-sm font-medium hover:bg-secondary-container transition-colors shadow-sm cursor-pointer" onclick="toggleSim(this, 'sim-ai')">
+<span class="material-symbols-outlined text-base">hub</span>
+                Enter Arena Sandbox →
+              </button>
+<button class="inline-flex items-center gap-2 px-4 py-2.5 rounded bg-transparent border border-surface-border text-on-surface font-sans text-sm font-medium hover:border-outline hover:bg-surface-container transition-colors">
+<span class="material-symbols-outlined text-base text-outline">query_stats</span>
+                Inspect Model Weights
+              </button>
+</div>
+</div>
+<!-- Interactive Viewport Canvas Preview -->
+<div class="lg:col-span-7 relative min-h-[360px] lg:min-h-[460px] rounded-lg overflow-hidden bg-surface-container-lowest border border-surface-border flex flex-col justify-between p-4 order-1 lg:order-2">
+<div class="absolute inset-0 z-0 bg-cover bg-center transition-transform duration-700 group-hover:scale-[1.02]" data-alt="Top-down tactical dark isometric grid displaying glowing cyan and amber agent vectors navigating complex labyrinth paths with glowing neural tensor nodes and pathfinding heatmap trails in deep contrast." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuCao9UVsuxZZHYxFmGMf47mbjTwzpEkw6kmr3teOOciuSRENhGnLrF7UFYcua7oXavaVaPqMG1e1fo_XOlvhaI7DohPBpdWFpP90NJrrmLBx1bDQsiR4ty6CkLxAR9WwSlYjTztVDAnmQX8GRWaUoLLrYGaDIjOHWB9H1f9lVHYZGr-7j0CmgjURp1maTKpPOhounBRShZmzvoPryZL6DAvQXTqsPcGl_cjk629DTc')">
+<div class="absolute inset-0 bg-gradient-to-t from-surface-container-lowest via-surface-container-lowest/60 to-surface-container-lowest/40"></div>
+</div>
+<!-- Top Viewport Telemetry Bar -->
+<div class="relative z-10 flex items-center justify-between gap-2 bg-surface-dim/80 backdrop-blur-md px-3.5 py-2 rounded border border-surface-border">
+<div class="flex items-center gap-3 font-mono text-label-sm">
+<span class="text-secondary font-semibold">SWARM // AGENT_ORCHESTRATOR</span>
+<span class="text-outline">|</span>
+<span class="text-on-surface">NODES: <span class="text-primary font-bold">200/200</span></span>
+</div>
+<div class="flex items-center gap-2 font-mono text-label-sm text-outline">
+<span>EPOCH: 1,420</span>
+<span class="text-outline-variant">•</span>
+<span class="text-secondary">LOSS: 0.0028</span>
+</div>
+</div>
+<!-- Viewport Overlay Target -->
+<div class="relative z-10 self-center text-center my-auto flex flex-col items-center gap-3">
+<button class="w-16 h-16 rounded-full bg-surface-container/90 border border-primary/40 text-primary flex items-center justify-center hover:scale-110 hover:border-primary transition-all duration-200 group-hover:shadow-[0_0_24px_rgba(14,165,233,0.35)] cursor-pointer" onclick="toggleSim(this, 'sim-ai')">
+<span class="material-symbols-outlined text-3xl">psychology</span>
+</button>
+<div class="px-3 py-1 rounded-full bg-surface-dim/85 backdrop-blur border border-surface-border text-on-surface-variant font-mono text-label-sm tracking-wider uppercase">
+                Initialize RL Agent Swarm Simulation
+              </div>
+</div>
+<div class="relative z-10 flex items-center justify-between text-label-sm font-mono text-outline pt-2">
+<span>MODEL // ACTOR_CRITIC_V4.ONNX</span>
+<span class="text-on-surface">DISPATCH: 16 COMPUTE WORKGROUPS</span>
+</div>
+</div>
+</div>
+</article>
+<!-- CARD 4: ChronoEcho: Cyberpunk Audio Synthesizer & Visualizer -->
+<article class="arcade-card group relative bg-surface-container-low border border-surface-border hover:border-outline-variant transition-all duration-300 rounded-xl overflow-hidden p-6 lg:p-8" data-category="audio">
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+<!-- Interactive Viewport Canvas Preview (Alternating Left) -->
+<div class="lg:col-span-7 relative min-h-[360px] lg:min-h-[460px] rounded-lg overflow-hidden bg-surface-container-lowest border border-surface-border flex flex-col justify-between p-4 order-1">
+<div class="absolute inset-0 z-0 bg-cover bg-center transition-transform duration-700 group-hover:scale-[1.02]" data-alt="Mesmerizing multifaceted crystalline 3D geometric shape vibrating and deforming inside an obsidian dark studio with neon blue audio frequency spectrum visualizer ribbons and glowing audio wave graphs." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuDLGLUiWKpGqc-ejTmV6IMrgSHihEzgo6ZgP-KHaGi0UpavukwxNnodDIN5LQQ4JdwbptJv60LXkIyHli9bHnqWMM9wmag_ELTL3EvOGPOEdUEE13zSVI9v2b5rqyf6RCfvL52LO5Z7XCiU4B4pxAn8mJPIMgvTEH-yz3HvZHXNdebMVcXlYLCrZDxlFSE8xxMqKnN9gtOB-beNbaPSMVBpxqBE9vjRGXjNXsrCiog')">
+<div class="absolute inset-0 bg-gradient-to-t from-surface-container-lowest via-surface-container-lowest/60 to-surface-container-lowest/40"></div>
+</div>
+<!-- Top Viewport Telemetry Bar -->
+<div class="relative z-10 flex items-center justify-between gap-2 bg-surface-dim/80 backdrop-blur-md px-3.5 py-2 rounded border border-surface-border">
+<div class="flex items-center gap-3 font-mono text-label-sm">
+<span class="text-secondary font-semibold">DSP // SPECTROGRAPH</span>
+<span class="text-outline">|</span>
+<span class="text-on-surface">SAMPLE: <span class="text-primary font-bold">48.0 kHz</span></span>
+</div>
+<div class="flex items-center gap-2 font-mono text-label-sm text-outline">
+<span>FFT BINS: 2048</span>
+<span class="text-outline-variant">•</span>
+<span class="text-secondary">POLYPHONY: 16</span>
+</div>
+</div>
+<!-- Viewport Overlay Target -->
+<div class="relative z-10 self-center text-center my-auto flex flex-col items-center gap-3">
+<button class="w-16 h-16 rounded-full bg-surface-container/90 border border-primary/40 text-primary flex items-center justify-center hover:scale-110 hover:border-primary transition-all duration-200 group-hover:shadow-[0_0_24px_rgba(14,165,233,0.35)] cursor-pointer" onclick="toggleSim(this, 'sim-audio')">
+<span class="material-symbols-outlined text-3xl">graphic_eq</span>
+</button>
+<div class="px-3 py-1 rounded-full bg-surface-dim/85 backdrop-blur border border-surface-border text-on-surface-variant font-mono text-label-sm tracking-wider uppercase">
+                Mount WebAudio Graph &amp; Shaders
+              </div>
+</div>
+<div class="relative z-10 flex items-center justify-between text-label-sm font-mono text-outline pt-2">
+<span>ENGINE // RAYMARCHED_CRYSTAL_FRAG</span>
+<span class="text-on-surface">MIDI READY: 0 JITTER</span>
+</div>
+</div>
+<!-- Text & Meta Column -->
+<div class="lg:col-span-5 flex flex-col justify-between gap-6 order-2">
+<div class="flex flex-col gap-4">
+<div class="flex flex-wrap items-center gap-2">
+<span class="font-label-sm text-label-sm font-mono text-outline uppercase tracking-wider">
+                  ARCADE 04 // AUDIO-REACTIVE 3D
+                </span>
+<span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-surface-container border border-surface-border text-on-surface-variant font-label-sm text-label-sm font-mono">
+                  MICROPHONE &amp; MIDI COMPATIBLE
+                </span>
+</div>
+<h2 class="font-display text-headline-lg text-white font-medium tracking-tight">
+                ChronoEcho: Spectral Core
+              </h2>
+<p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+                Interactive modular synthesizer and 3D frequency kaleidoscope. Sculpt sound waves and watch audio FFT buffers deform geometric crystal lattices in real-time.
+              </p>
+<!-- Technical Metric Grid -->
+<div class="grid grid-cols-2 gap-3 pt-2">
+<div class="bg-surface-container p-3 rounded border border-surface-border/60">
+<span class="font-label-sm text-label-sm text-outline block font-mono">AUDIO DSP</span>
+<span class="font-display text-headline-sm text-white font-semibold">WebAudio Nodes</span>
+<span class="font-label-sm text-label-sm text-primary block font-mono">Custom Oscillator Ring</span>
+</div>
+<div class="bg-surface-container p-3 rounded border border-surface-border/60">
+<span class="font-label-sm text-label-sm text-outline block font-mono">FFT RESOLUTION</span>
+<span class="font-display text-headline-sm text-white font-semibold">2048 Bins</span>
+<span class="font-label-sm text-label-sm text-secondary block font-mono">Low Latency Analysis</span>
+</div>
+<div class="bg-surface-container p-3 rounded border border-surface-border/60">
+<span class="font-label-sm text-label-sm text-outline block font-mono">RENDERING</span>
+<span class="font-body-md text-body-md text-on-surface font-medium block">Fragment Marching</span>
+<span class="font-label-sm text-label-sm text-outline-variant block font-mono">GLSL Shader Core</span>
+</div>
+<div class="bg-surface-container p-3 rounded border border-surface-border/60">
+<span class="font-label-sm text-label-sm text-outline block font-mono">EXPORT</span>
+<span class="font-body-md text-body-md text-on-surface font-medium block">WAV &amp; WebM</span>
+<span class="font-label-sm text-label-sm text-outline-variant block font-mono">Studio Master Quality</span>
+</div>
+</div>
+<!-- Tech Stack Badges -->
+<div class="flex flex-wrap gap-1.5 pt-1">
+<span class="px-2 py-0.5 rounded bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm font-mono">WebAudio API</span>
+<span class="px-2 py-0.5 rounded bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm font-mono">GLSL Shaders</span>
+<span class="px-2 py-0.5 rounded bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm font-mono">WebGL 2.0</span>
+<span class="px-2 py-0.5 rounded bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm font-mono">Web MIDI</span>
+</div>
+</div>
+<!-- Action Controls -->
+<div class="flex flex-wrap items-center gap-3 pt-3">
+<button class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded bg-primary-container text-white font-sans text-sm font-medium hover:bg-secondary-container transition-colors shadow-sm cursor-pointer" onclick="toggleSim(this, 'sim-audio')">
+<span class="material-symbols-outlined text-base">piano</span>
+                Start Audio Session →
+              </button>
+<button class="inline-flex items-center gap-2 px-4 py-2.5 rounded bg-transparent border border-surface-border text-on-surface font-sans text-sm font-medium hover:border-outline hover:bg-surface-container transition-colors">
+<span class="material-symbols-outlined text-base text-outline">library_music</span>
+                Preset Library
+              </button>
+</div>
+</div>
+</div>
+</article>
+<!-- CARD 5: BitStrike: Retro Tactical Multiplayer -->
+<article class="arcade-card group relative bg-surface-container-low border border-surface-border hover:border-outline-variant transition-all duration-300 rounded-xl overflow-hidden p-6 lg:p-8" data-category="p2p">
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+<!-- Text & Meta Column -->
+<div class="lg:col-span-5 flex flex-col justify-between gap-6 order-2 lg:order-1">
+<div class="flex flex-col gap-4">
+<div class="flex flex-wrap items-center gap-2">
+<span class="font-label-sm text-label-sm font-mono text-outline uppercase tracking-wider">
+                  ARCADE 05 // WEBRTC MULTIPLAYER
+                </span>
+<span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-surface-container border border-surface-border text-secondary font-label-sm text-label-sm font-mono">
+                  CROSS-DEVICE INSTANT ROOM
+                </span>
+</div>
+<h2 class="font-display text-headline-lg text-white font-medium tracking-tight">
+                BitStrike: Zero Protocol
+              </h2>
+<p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+                1v1 tactical arena shooter running entirely over peer-to-peer WebRTC data channels with zero server relay latency, rollback netcode, and dynamic illumination.
+              </p>
+<!-- Technical Metric Grid -->
+<div class="grid grid-cols-2 gap-3 pt-2">
+<div class="bg-surface-container p-3 rounded border border-surface-border/60">
+<span class="font-label-sm text-label-sm text-outline block font-mono">NETCODE</span>
+<span class="font-display text-headline-sm text-white font-semibold">Rollback P2P</span>
+<span class="font-label-sm text-label-sm text-primary block font-mono">Zero Central Server</span>
+</div>
+<div class="bg-surface-container p-3 rounded border border-surface-border/60">
+<span class="font-label-sm text-label-sm text-outline block font-mono">SERVER OVERHEAD</span>
+<span class="font-display text-headline-sm text-white font-semibold">0ms Relay</span>
+<span class="font-label-sm text-label-sm text-secondary block font-mono">Direct Browser-to-Browser</span>
+</div>
+<div class="bg-surface-container p-3 rounded border border-surface-border/60">
+<span class="font-label-sm text-label-sm text-outline block font-mono">COMPATIBILITY</span>
+<span class="font-body-md text-body-md text-on-surface font-medium block">Desktop &amp; Mobile</span>
+<span class="font-label-sm text-label-sm text-outline-variant block font-mono">Touch &amp; Gamepad</span>
+</div>
+<div class="bg-surface-container p-3 rounded border border-surface-border/60">
+<span class="font-label-sm text-label-sm text-outline block font-mono">FRAME LOCK</span>
+<span class="font-body-md text-body-md text-on-surface font-medium block">60 FPS Tick</span>
+<span class="font-label-sm text-label-sm text-outline-variant block font-mono">Sub-Frame Interpolation</span>
+</div>
+</div>
+<!-- Tech Stack Badges -->
+<div class="flex flex-wrap gap-1.5 pt-1">
+<span class="px-2 py-0.5 rounded bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm font-mono">WebRTC DataChannels</span>
+<span class="px-2 py-0.5 rounded bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm font-mono">PixiJS 8</span>
+<span class="px-2 py-0.5 rounded bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm font-mono">TypeScript</span>
+<span class="px-2 py-0.5 rounded bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm font-mono">PeerJS</span>
+</div>
+</div>
+<!-- Action Controls -->
+<div class="flex flex-wrap items-center gap-3 pt-3">
+<button class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded bg-primary-container text-white font-sans text-sm font-medium hover:bg-secondary-container transition-colors shadow-sm cursor-pointer" onclick="toggleSim(this, 'sim-p2p')">
+<span class="material-symbols-outlined text-base">wifi_tethering</span>
+                Create 1v1 Room →
+              </button>
+<button class="inline-flex items-center gap-2 px-4 py-2.5 rounded bg-transparent border border-surface-border text-on-surface font-sans text-sm font-medium hover:border-outline hover:bg-surface-container transition-colors">
+<span class="material-symbols-outlined text-base text-outline">group</span>
+                Quick Match
+              </button>
+</div>
+</div>
+<!-- Interactive Viewport Canvas Preview -->
+<div class="lg:col-span-7 relative min-h-[360px] lg:min-h-[460px] rounded-lg overflow-hidden bg-surface-container-lowest border border-surface-border flex flex-col justify-between p-4 order-1 lg:order-2">
+<div class="absolute inset-0 z-0 bg-cover bg-center transition-transform duration-700 group-hover:scale-[1.02]" data-alt="Retro-modern dark tactical pixel-art arena shooter environment with dynamic point lights, laser bounce ricochets, tactical crosshairs, and geometric walls on an obsidian floor." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuBKxZUvBjiprqhErFB2lMXhaswlCLsfWGfiKbzaGrT7aEVqVrsAV7o3FRk4Cts-yjo-HmCWd4T-HJh_jEPzh9gMFGdQTL9X9dDfhwhrBJXwC5wIwoBPoa__QzBlC2uVAPQg729QCtc4tLXhd5vrGFTkilqGfoKUBBmr7dPeVL0aSmgLZ3BqWTHpwv25P8QYYfZUzdhY8K5mp1O-dCsxppul6YUOrN5dfqmLKJusQ7w')">
+<div class="absolute inset-0 bg-gradient-to-t from-surface-container-lowest via-surface-container-lowest/60 to-surface-container-lowest/40"></div>
+</div>
+<!-- Top Viewport Telemetry Bar -->
+<div class="relative z-10 flex items-center justify-between gap-2 bg-surface-dim/80 backdrop-blur-md px-3.5 py-2 rounded border border-surface-border">
+<div class="flex items-center gap-3 font-mono text-label-sm">
+<span class="text-secondary font-semibold">P2P // DATACHANNEL</span>
+<span class="text-outline">|</span>
+<span class="text-on-surface">STATUS: <span class="text-primary font-bold">READY TO PAIR</span></span>
+</div>
+<div class="flex items-center gap-2 font-mono text-label-sm text-outline">
+<span>ICE: COMPLETED</span>
+<span class="text-outline-variant">•</span>
+<span class="text-secondary">PACKET LOSS: 0.0%</span>
+</div>
+</div>
+<!-- Viewport Overlay Target -->
+<div class="relative z-10 self-center text-center my-auto flex flex-col items-center gap-3">
+<button class="w-16 h-16 rounded-full bg-surface-container/90 border border-primary/40 text-primary flex items-center justify-center hover:scale-110 hover:border-primary transition-all duration-200 group-hover:shadow-[0_0_24px_rgba(14,165,233,0.35)] cursor-pointer" onclick="toggleSim(this, 'sim-p2p')">
+<span class="material-symbols-outlined text-3xl">swords</span>
+</button>
+<div class="px-3 py-1 rounded-full bg-surface-dim/85 backdrop-blur border border-surface-border text-on-surface-variant font-mono text-label-sm tracking-wider uppercase">
+                Initialize Direct WebRTC Host Session
+              </div>
+</div>
+<div class="relative z-10 flex items-center justify-between text-label-sm font-mono text-outline pt-2">
+<span>PROTOCOL // SCTP_UNORDERED_RELIABLE</span>
+<span class="text-on-surface">LATENCY: &lt; 4ms PEER-DIRECT</span>
+</div>
+</div>
+</div>
+</article>
+</div>
+<!-- Arcade Hardware & Architecture Section -->
+<section class="mt-8 pt-12 border-t border-surface-border flex flex-col gap-10">
+<div class="flex flex-col md:flex-row md:items-end justify-between gap-6">
+<div class="flex flex-col gap-2 max-w-2xl">
+<span class="font-label-sm text-label-sm font-mono text-primary uppercase tracking-wider">
+            ARCHITECTURE SPECIFICATION
+          </span>
+<h2 class="font-display text-headline-lg text-white font-medium tracking-tight">
+            Engineered for web runtimes. No installs required.
+          </h2>
+<p class="font-body-md text-body-md text-on-surface-variant">
+            All games and real-time simulations in the PsyCodes Arcade are compiled to WebAssembly, WebGL 2.0, or WebGPU for zero-barrier instant playback directly in modern web browsers.
+          </p>
+</div>
+<div class="flex items-center gap-4">
+<div class="flex items-center gap-2 font-mono text-label-sm text-on-surface-variant bg-surface-container px-3.5 py-2 rounded border border-surface-border">
+<span class="material-symbols-outlined text-primary text-base">verified</span>
+<span>W3C Standard Compliant</span>
+</div>
+</div>
+</div>
+<!-- 3 Key Architectural Highlights -->
+<div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+<div class="bg-surface-container-low border border-surface-border rounded-xl p-6 flex flex-col gap-3">
+<div class="w-10 h-10 rounded bg-surface-container flex items-center justify-center text-primary border border-surface-border">
+<span class="material-symbols-outlined text-2xl">bolt</span>
+</div>
+<h3 class="font-display text-headline-sm text-white font-medium">Zero Install Runtimes</h3>
+<p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+            Instant load via aggressively optimized streaming Brotli chunks. Every game boots under 3 seconds on standard fiber or 5G connections.
+          </p>
+</div>
+<div class="bg-surface-container-low border border-surface-border rounded-xl p-6 flex flex-col gap-3">
+<div class="w-10 h-10 rounded bg-surface-container flex items-center justify-center text-secondary border border-surface-border">
+<span class="material-symbols-outlined text-2xl">gamepad</span>
+</div>
+<h3 class="font-display text-headline-sm text-white font-medium">Controller &amp; Hotplug Ready</h3>
+<p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+            Native mapping for Xbox, PlayStation DualSense, Nintendo Switch Pro, and standard Bluetooth gamepads via the browser Gamepad API.
+          </p>
+</div>
+<div class="bg-surface-container-low border border-surface-border rounded-xl p-6 flex flex-col gap-3">
+<div class="w-10 h-10 rounded bg-surface-container flex items-center justify-center text-tertiary border border-surface-border">
+<span class="material-symbols-outlined text-2xl">code_blocks</span>
+</div>
+<h3 class="font-display text-headline-sm text-white font-medium">Open Architecture</h3>
+<p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+            Full source repositories, custom HLSL/WGSL shaders, and engine architectures are published openly in the PsyCodes Lab project ecosystem.
+          </p>
+</div>
+</div>
+<!-- Call to Action Box -->
+<div class="bg-surface-container border border-surface-border rounded-xl p-8 lg:p-12 relative overflow-hidden flex flex-col md:flex-row items-center justify-between gap-8 mt-4">
+<div class="absolute -right-20 -bottom-20 w-80 h-80 bg-primary/10 rounded-full blur-3xl pointer-events-none"></div>
+<div class="flex flex-col gap-2 max-w-xl z-10">
+<span class="font-label-sm text-label-sm font-mono text-secondary uppercase tracking-wider">COLLABORATE WITH PSYCODES</span>
+<h3 class="font-display text-headline-lg text-white font-medium">Have an interactive game or 3D concept in mind?</h3>
+<p class="font-body-md text-body-md text-on-surface-variant">
+            Whether you need a bespoke WebGL product showcase, a commercial 3D game prototype, or a high-throughput real-time simulation, let's architect it together.
+          </p>
+</div>
+<div class="flex flex-wrap items-center gap-4 z-10 w-full md:w-auto">
+<a class="w-full md:w-auto inline-flex items-center justify-center px-6 py-3 rounded bg-primary-container text-white font-sans text-sm font-medium hover:bg-secondary-container transition-colors shadow-sm text-center" href="#contact-studio">
+            Start a Project
+          </a>
+<a class="w-full md:w-auto inline-flex items-center justify-center px-5 py-3 rounded bg-transparent border border-surface-border text-on-surface font-sans text-sm font-medium hover:border-outline hover:bg-surface-container-high transition-colors text-center" href="#psycode-lab">
+            Explore Lab Blueprints
+          </a>
+</div>
+</div>
+</section>
+</div>
+</div>
+<script>
+  // Dynamic filter behavior for Arcade Experiences
+  (function initArcadeFilters() {
+    const filterButtons = document.querySelectorAll('.arcade-filter-btn');
+    const cards = document.querySelectorAll('.arcade-card');
+
+    filterButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const filter = btn.getAttribute('data-filter');
+
+        // Toggle active button style
+        filterButtons.forEach(b => {
+          b.classList.remove('bg-primary-container', 'text-white', 'border-primary-container');
+          b.classList.add('bg-surface-container', 'text-on-surface-variant', 'border-surface-border');
+        });
+        btn.classList.add('bg-primary-container', 'text-white', 'border-primary-container');
+        btn.classList.remove('bg-surface-container', 'text-on-surface-variant', 'border-surface-border');
+
+        // Filter cards
+        cards.forEach(card => {
+          const category = card.getAttribute('data-category');
+          if (filter === 'all' || category === filter) {
+            card.classList.remove('hidden');
+          } else {
+            card.classList.add('hidden');
+          }
+        });
+      });
+    });
+  })();
+
+  // Micro-interaction simulation launcher feedback
+  function toggleSim(buttonElement, simId) {
+    const parentContainer = buttonElement.closest('article');
+    const indicator = parentContainer ? parentContainer.querySelector('[data-category]') : null;
+    
+    // Provide tactile feedback on button
+    const originalText = buttonElement.innerHTML;
+    buttonElement.innerHTML = `<span class="material-symbols-outlined text-base animate-spin">refresh</span> Launching Engine...`;
+    buttonElement.disabled = true;
+
+    setTimeout(() => {
+      buttonElement.innerHTML = `<span class="material-symbols-outlined text-base">check_circle</span> Runtime Initialized`;
+      buttonElement.classList.replace('bg-primary-container', 'bg-surface-container-highest');
+      setTimeout(() => {
+        buttonElement.innerHTML = originalText;
+        buttonElement.classList.replace('bg-surface-container-highest', 'bg-primary-container');
+        buttonElement.disabled = false;
+      }, 2500);
+    }, 700);
+  }
+</script></main><footer class="relative z-10 w-full bg-surface-container-low/70 border-t border-surface-border-subtle py-16"><div class="max-w-7xl mx-auto px-6 lg:px-12"><div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10 mb-12"><div class="lg:col-span-4 flex flex-col gap-4"><div class="flex items-center gap-3"><img alt="PsyCodes Studio" class="w-7 h-7 rounded object-contain" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBQMca89W0RYZMyzX8UJMxlJMCBbq84brwFe9JOXJ3KNfBsxJcG-eGRclmvGPglnZp5CI4R-PBSwN6CAxiWsyrKQuhzqrnFkwLsNlEh8OONJ8WiKl2Us1RlcxUAjIWWA58g0eYOqpcwCJUhBvQtV2kKvR8MC4o8A7QGLIcofobUCjtN7lAHYG7JsEjhlsCNhNQ1iYOcvzbIE1D6HKLwk1320Tr4_wvuHOK9zGSNuiFOxFdjvsLWqs6X"><span class="font-display font-semibold text-base text-white">PsyCodes Studio</span></div><p class="text-xs font-mono text-outline tracking-wider uppercase">Code • Create • Automate</p><p class="text-sm text-on-surface-variant max-w-sm leading-relaxed">Digital engineering practice developing thoughtful intelligent systems, scalable cloud software, and interactive platforms.</p></div><div class="lg:col-span-3 flex flex-col gap-3"><span class="text-xs font-mono uppercase tracking-wider text-slate-300 font-medium">Services</span><div class="flex flex-col gap-2 text-sm text-on-surface-variant"><a class="hover:text-white transition-colors" href="#services">AI Solutions &amp; Automation</a><a class="hover:text-white transition-colors" href="#services">SaaS &amp; Software Engineering</a><a class="hover:text-white transition-colors" href="#services">Interactive 3D &amp; Games</a><a class="hover:text-white transition-colors" href="#services">Mobile &amp; Fluid Platforms</a></div></div><div class="lg:col-span-2 flex flex-col gap-3"><span class="text-xs font-mono uppercase tracking-wider text-slate-300 font-medium">Studio &amp; Lab</span><div class="flex flex-col gap-2 text-sm text-on-surface-variant"><a class="hover:text-white transition-colors" href="#manifesto">Manifesto</a><a class="hover:text-white transition-colors" href="#psycode-lab">Lab &amp; Projects</a><a class="hover:text-white transition-colors" href="#arcade">Play Arcade</a><a class="hover:text-white transition-colors" href="#team">Our Team</a><a class="hover:text-white transition-colors" href="#process">Our Process</a><a class="hover:text-white transition-colors" href="#contact-studio">Contact</a></div></div><div class="lg:col-span-3 flex flex-col gap-3"><span class="text-xs font-mono uppercase tracking-wider text-slate-300 font-medium">Connect</span><div class="flex flex-col gap-2 text-sm text-on-surface-variant"><a class="hover:text-white transition-colors" href="#">GitHub</a><a class="hover:text-white transition-colors" href="#">Discord</a><a class="hover:text-white transition-colors" href="#">LinkedIn</a><a class="hover:text-white transition-colors" href="#">X / Twitter</a></div></div></div><div class="pt-8 border-t border-surface-border-subtle flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-outline"><p>© 2025 PsyCodes Studio. All rights reserved.</p><div class="flex items-center gap-6"><a class="hover:text-on-surface transition-colors" href="#">Privacy Policy</a><a class="hover:text-on-surface transition-colors" href="#">Terms of Service</a><a class="hover:text-on-surface transition-colors" href="#">Security</a></div></div></div></footer>
+
+
+</body></html>

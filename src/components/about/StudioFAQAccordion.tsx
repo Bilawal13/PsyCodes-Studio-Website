@@ -64,9 +64,8 @@ export const StudioFAQAccordion: React.FC = () => {
                   {faq.question}
                 </span>
                 <ChevronDown
-                  className={`w-5 h-5 text-cyan-400 flex-shrink-0 transition-transform duration-300 ${
-                    isOpen ? 'rotate-180' : ''
-                  }`}
+                  className={`w-5 h-5 text-cyan-400 flex-shrink-0 transition-transform duration-300 ${isOpen ? 'rotate-180' : ''
+                    }`}
                 />
               </button>
 

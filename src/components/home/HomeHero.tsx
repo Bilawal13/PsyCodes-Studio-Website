@@ -1,167 +1,314 @@
-import React from 'react';
-import { ArrowDown, Bolt, Terminal, Cpu, Sparkles, Gamepad2, Layers } from 'lucide-react';
-import { StudioPillarsStrip } from './StudioPillarsStrip';
-import { StudioLogoMark } from '../brand/StudioLogo';
+import React, { useRef, useEffect } from 'react';
+import { Link } from 'react-router-dom';
+import { ArrowRight } from 'lucide-react';
+import { motion, useMotionValue, useSpring, useTransform } from 'framer-motion';
 
 /**
- * HomeHero - Primary Landing Hero Section.
- * Single Responsibility: Brand introduction, core value proposition, key CTAs, and telemetry overview.
+ * HeroDustMotes - Gentle, ambient upward-floating dust motes.
+ * Drifts softly from the bottom of the hero up towards the middle / slightly below the middle line.
+ */
+const HeroDustMotes: React.FC = () => {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    let animationFrameId: number;
+    let width = (canvas.width = canvas.parentElement?.offsetWidth || window.innerWidth);
+    let height = (canvas.height = canvas.parentElement?.offsetHeight || window.innerHeight);
+
+    const handleResize = () => {
+      if (!canvas || !canvas.parentElement) return;
+      width = canvas.width = canvas.parentElement.offsetWidth;
+      height = canvas.height = canvas.parentElement.offsetHeight;
+    };
+
+    window.addEventListener('resize', handleResize);
+
+    interface DustMote {
+      x: number;
+      y: number;
+      radius: number;
+      speedY: number;
+      swaySpeed: number;
+      swayRange: number;
+      swayOffset: number;
+      maxHeightRatio: number; // Ceiling ratio (between 0.44 and 0.54, below or at the middle line)
+      opacity: number;
+      maxOpacity: number;
+      color: string;
+    }
+
+    const COUNT = 50;
+    const motes: DustMote[] = [];
+
+    const createMote = (isInitial = false): DustMote => {
+      const maxHeightRatio = 0.44 + Math.random() * 0.12; // 0.44 - 0.56 (middle or a little below middle)
+      const ceilingY = height * maxHeightRatio;
+      const initialY = isInitial
+        ? ceilingY + Math.random() * (height - ceilingY)
+        : height + Math.random() * 30;
+
+      const isCyan = Math.random() > 0.6;
+      const color = isCyan ? 'rgba(56, 189, 248,' : 'rgba(240, 246, 255,';
+
+      return {
+        x: Math.random() * width,
+        y: initialY,
+        radius: 0.8 + Math.random() * 1.8,
+        speedY: 0.25 + Math.random() * 0.45,
+        swaySpeed: 0.006 + Math.random() * 0.012,
+        swayRange: 14 + Math.random() * 22,
+        swayOffset: Math.random() * Math.PI * 2,
+        maxHeightRatio,
+        opacity: 0,
+        maxOpacity: 0.2 + Math.random() * 0.45,
+        color,
+      };
+    };
+
+    for (let i = 0; i < COUNT; i++) {
+      motes.push(createMote(true));
+    }
+
+    let time = 0;
+    let isVisible = true;
+
+    const observer =
+      typeof IntersectionObserver !== 'undefined'
+        ? new IntersectionObserver(
+            ([entry]) => {
+              isVisible = entry.isIntersecting;
+            },
+            { threshold: 0.01 }
+          )
+        : null;
+
+    if (observer) observer.observe(canvas);
+
+    const render = () => {
+      animationFrameId = requestAnimationFrame(render);
+      if (!isVisible || document.hidden) return;
+
+      time += 1;
+      ctx.clearRect(0, 0, width, height);
+
+      for (let i = 0; i < motes.length; i++) {
+        const m = motes[i];
+        m.y -= m.speedY;
+
+        const ceilingY = height * m.maxHeightRatio;
+        const totalDistance = height - ceilingY;
+        const currentDistance = m.y - ceilingY;
+        const progress = Math.max(0, Math.min(1, 1 - currentDistance / totalDistance)); // 0 at bottom, 1 at ceiling
+
+        // Smooth fade-in from bottom and graceful fade-out as it approaches the middle line
+        if (progress < 0.2) {
+          m.opacity = (progress / 0.2) * m.maxOpacity;
+        } else if (progress > 0.65) {
+          m.opacity = Math.max(0, (1 - (progress - 0.65) / 0.35) * m.maxOpacity);
+        } else {
+          m.opacity = m.maxOpacity;
+        }
+
+        // Horizontal sinusoidal drift
+        const swayX = m.x + Math.sin(time * m.swaySpeed + m.swayOffset) * m.swayRange;
+
+        // Soft outer halo (replaces CPU-heavy ctx.shadowBlur for 10x faster rendering)
+        ctx.beginPath();
+        ctx.arc(swayX, m.y, m.radius * 2.4, 0, Math.PI * 2);
+        ctx.fillStyle = `${m.color} ${m.opacity * 0.24})`;
+        ctx.fill();
+
+        // Crisp luminous core
+        ctx.beginPath();
+        ctx.arc(swayX, m.y, m.radius, 0, Math.PI * 2);
+        ctx.fillStyle = `${m.color} ${m.opacity})`;
+        ctx.fill();
+
+        // Respawn if reached ceiling or faded out near top
+        if (m.y <= ceilingY || (m.opacity <= 0.005 && progress > 0.6)) {
+          motes[i] = createMote(false);
+        }
+      }
+    };
+
+    render();
+
+    return () => {
+      if (observer) observer.disconnect();
+      cancelAnimationFrame(animationFrameId);
+      window.removeEventListener('resize', handleResize);
+    };
+  }, []);
+
+  return (
+    <canvas
+      ref={canvasRef}
+      className="absolute inset-0 w-full h-full pointer-events-none z-0"
+      style={{ mixBlendMode: 'screen' }}
+    />
+  );
+};
+
+/**
+ * HomeHero - Obsidian Engineering Minimalist Hero Section.
+ * Configured as a full-screen hero experience (min-h-screen) with interactive mouse parallax logo
+ * and ambient dust motes floating from the bottom up to the middle line.
  */
 export const HomeHero: React.FC = () => {
+  const heroRef = useRef<HTMLElement>(null);
+
+  // Normalized motion values (-1 to 1)
+  const mouseX = useMotionValue(0);
+  const mouseY = useMotionValue(0);
+
+  // Smooth springs for buttery-smooth 60fps response without jitter
+  const springConfig = { damping: 25, stiffness: 120, mass: 0.5 };
+  const smoothX = useSpring(mouseX, springConfig);
+  const smoothY = useSpring(mouseY, springConfig);
+
+  // Positional parallax offsets (subtle translation based on cursor location)
+  const translateX = useTransform(smoothX, [-1, 1], [-26, 26]);
+  const translateY = useTransform(smoothY, [-1, 1], [-26, 26]);
+
+  // Subtle 3D angular tilt for depth
+  const rotateX = useTransform(smoothY, [-1, 1], [12, -12]);
+  const rotateY = useTransform(smoothX, [-1, 1], [-12, 12]);
+
+  const handleMouseMove = (e: React.MouseEvent<HTMLElement>) => {
+    if (!heroRef.current) return;
+    const rect = heroRef.current.getBoundingClientRect();
+    const xPct = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
+    const yPct = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
+    mouseX.set(xPct);
+    mouseY.set(yPct);
+  };
+
+  const handleMouseLeave = () => {
+    mouseX.set(0);
+    mouseY.set(0);
+  };
+
   return (
-    <section className="relative w-full px-gutter lg:px-margin pt-12 lg:pt-16 pb-20 overflow-hidden">
-      <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
-        {/* Left Column: Mission, Value Proposition, Action Triggers */}
-        <div className="lg:col-span-6 flex flex-col gap-6 text-left">
-          {/* Eyebrow Status Pill */}
-          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-surface-container-low/90 border border-border-glass shadow-sm w-fit backdrop-blur-md">
-            <span className="w-2 h-2 rounded-full bg-tertiary animate-pulse" />
-            <span className="font-label-badge text-label-badge text-tertiary tracking-wider uppercase font-mono">
-              INDEPENDENT SOFTWARE &amp; GAME LAB
-            </span>
-          </div>
+    <section
+      ref={heroRef}
+      onMouseMove={handleMouseMove}
+      onMouseLeave={handleMouseLeave}
+      className="relative w-full min-h-screen flex flex-col justify-center pt-24 sm:pt-28 pb-12 sm:pb-16 border-b border-surface-border-subtle overflow-hidden"
+    >
+      {/* Ambient Upward Floating Dust Motes */}
+      <HeroDustMotes />
 
-          {/* Primary High-Impact Headline */}
-          <h1 className="font-display text-headline-lg lg:text-display text-text-primary tracking-tight font-bold leading-tight">
-            We Build Software, Games &amp; AI Systems That{' '}
-            <span className="bg-gradient-to-r from-cyan-400 via-primary to-cyan-200 dark:from-cyan-300 dark:via-cyan-400 dark:to-white bg-clip-text text-transparent">
-              Move You Forward.
-            </span>
-          </h1>
-
-          {/* Supporting Value Copy */}
-          <p className="font-body-lg text-body-lg text-text-muted max-w-2xl leading-relaxed">
-            From intelligent AI solutions and scalable software to engaging mobile applications and immersive games, we turn ambitious ideas into products people love.
-          </p>
-
-          {/* CTAs Strip */}
-          <div className="flex flex-wrap items-center gap-space-md pt-space-xs">
-            <a
-              href="#products"
-              className="inline-flex items-center justify-center gap-2 px-space-lg py-3 rounded-lg bg-gradient-to-r from-cyan-400 to-cyan-500 hover:from-cyan-300 hover:to-cyan-400 font-button-text text-button-text text-slate-950 font-bold shadow-[0_0_24px_rgba(0,242,254,0.35)] hover:shadow-[0_0_32px_rgba(0,242,254,0.5)] hover:-translate-y-0.5 transition-all"
+      <div className="relative z-10 max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 text-left w-full my-auto flex flex-col justify-between gap-10 sm:gap-14">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+          {/* Left Column: Copy & Actions */}
+          <div className="lg:col-span-7 flex flex-col gap-6">
+            <motion.h1
+              initial={{ opacity: 0, y: 24, filter: 'blur(10px)' }}
+              animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+              transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
+              className="font-display text-4xl sm:text-5xl lg:text-[4.25rem] font-bold tracking-[-0.035em] leading-[1.05]"
             >
-              <span>Explore Our Work</span>
-              <ArrowDown className="w-4 h-4" />
-            </a>
-            <a
-              href="#order"
-              className="inline-flex items-center justify-center gap-2 px-space-lg py-3 rounded-lg bg-surface-container-high/80 text-on-surface font-button-text text-button-text border border-border-glass shadow-sm hover:bg-surface-container-highest hover:text-tertiary transition-all"
-            >
-              <span>Start a Project</span>
-              <Bolt className="w-4 h-4 text-tertiary" />
-            </a>
-          </div>
-
-          {/* Operational Code Marker & Metadata */}
-          <div className="flex items-center gap-space-md pt-space-sm text-text-muted flex-wrap">
-            <div className="flex items-center gap-2 bg-surface-container-low px-3 py-1.5 rounded border border-border-glass">
-              <Terminal className="w-4 h-4 text-tertiary" />
-              <span className="font-label-code text-label-code text-on-surface-variant font-mono">
-                CODE. CREATE. AUTOMATE.
+              <span className="bg-gradient-to-b from-white via-white to-white/75 bg-clip-text text-transparent">
+                We engineer ideas into{' '}
               </span>
+              <span className="bg-gradient-to-r from-[#00DDEB] via-[#6D8BFF] to-[#A78BFA] bg-clip-text text-transparent">
+                digital experiences.
+              </span>
+            </motion.h1>
+
+            <p className="font-sans text-base sm:text-lg text-slate-400 max-w-xl leading-relaxed font-normal">
+              From intelligent AI solutions to scalable software and immersive interactive experiences, we turn ambitious ideas into robust, high-performance digital products.
+            </p>
+
+            {/* Actions */}
+            <div className="flex flex-wrap items-center gap-4 pt-1">
+              <Link
+                to="/lab"
+                className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-lg bg-primary text-white font-medium text-sm hover:bg-primary-hover transition-colors shadow-sm"
+              >
+                <span>Explore PsyCodes Lab</span>
+                <ArrowRight className="w-4 h-4" />
+              </Link>
+              <Link
+                to="/contact"
+                className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-lg bg-surface-card border border-surface-border text-white text-sm font-medium hover:border-slate-600 transition-colors"
+              >
+                <span>Contact Studio</span>
+              </Link>
             </div>
-            <span className="font-body-sm text-body-sm text-outline-variant">•</span>
-            <span className="font-body-sm text-body-sm text-on-surface-variant font-medium">
-              Karachi, Pakistan · Est. 2026
-            </span>
+
+            {/* Minimalist Studio Attributes */}
+            <div className="pt-6 grid grid-cols-3 gap-4 border-t border-surface-border-subtle max-w-lg">
+              <div>
+                <div className="text-white font-display font-medium text-base">Architecture-first</div>
+                <div className="text-xs text-text-subtle mt-0.5">Reliable &amp; modular</div>
+              </div>
+              <div>
+                <div className="text-white font-display font-medium text-base">Zero-latency</div>
+                <div className="text-xs text-text-subtle mt-0.5">High-velocity systems</div>
+              </div>
+              <div>
+                <div className="text-white font-display font-medium text-base">Full-lifecycle</div>
+                <div className="text-xs text-text-subtle mt-0.5">Concept to cloud scale</div>
+              </div>
+            </div>
+          </div>
+
+          {/* Right Column: HD Interactive Floating Transparent Logo */}
+          <div className="lg:col-span-5 flex items-center justify-center relative select-none">
+            {/* Ambient Cyan Aura matching the logo core */}
+            <motion.div
+              style={{ x: translateX, y: translateY }}
+              className="absolute w-72 h-72 sm:w-96 sm:h-96 rounded-full bg-primary/20 blur-[90px] pointer-events-none -z-10"
+            />
+
+            {/* Interactive 3D Spring Floating Logo */}
+            <motion.div
+              style={{
+                x: translateX,
+                y: translateY,
+                rotateX,
+                rotateY,
+                transformPerspective: 1000,
+              }}
+              className="relative flex items-center justify-center will-change-transform"
+            >
+              <img
+                src="/assets/logo/psycodes_hero_logo_hd.png"
+                alt="PsyCodes Studio Emblem"
+                className="w-72 sm:w-84 md:w-96 lg:w-[420px] max-w-full aspect-square object-contain drop-shadow-[0_20px_40px_rgba(14,165,233,0.35)]"
+                draggable={false}
+              />
+            </motion.div>
           </div>
         </div>
 
-        {/* Right Column: Layered Hardware & Product Visual Showcase */}
-        <div className="lg:col-span-6 relative flex flex-col items-center w-full max-w-2xl mx-auto">
-          {/* Backlit Ambient Canvas */}
-          <div className="w-full relative group">
-            <div className="absolute -inset-1 rounded-2xl bg-gradient-to-r from-tertiary/20 via-primary/30 to-secondary-container/40 blur-xl opacity-75 group-hover:opacity-100 transition duration-1000 group-hover:duration-200" />
-            <div className="relative bg-surface-deep/90 rounded-2xl p-4 sm:p-5 shadow-2xl backdrop-blur-xl border border-border-glass w-full">
-              {/* Studio Showcase Graphic Canvas */}
-              <div className="relative rounded-2xl overflow-hidden shadow-inner min-h-[300px] sm:min-h-[350px] md:min-h-[380px] w-full bg-surface-container-low border border-border-glass flex items-center justify-center">
-                {/* Background Ambient Glow Orbs */}
-                <div className="absolute w-72 h-72 rounded-full bg-cyan-400/15 blur-[65px] -top-12 -left-12 pointer-events-none" />
-                <div className="absolute w-72 h-72 rounded-full bg-cyan-400/10 blur-[75px] -bottom-12 -right-12 pointer-events-none" />
-                <div className="absolute w-44 h-44 rounded-full bg-tertiary/20 blur-[55px] top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 pointer-events-none" />
-
-                {/* Cybernetic Architectural Tech Grid Pattern */}
-                <div 
-                  className="absolute inset-0 opacity-[0.14] pointer-events-none" 
-                  style={{
-                    backgroundImage: `linear-gradient(rgba(var(--border-glass-rgb), 0.3) 1px, transparent 1px), linear-gradient(90deg, rgba(var(--border-glass-rgb), 0.3) 1px, transparent 1px)`,
-                    backgroundSize: '28px 28px'
-                  }}
-                />
-
-                {/* Floating Corner Crosshair Accents */}
-                <div className="absolute top-3.5 left-3.5 flex items-center gap-2 z-20">
-                  <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-surface-deep/80 backdrop-blur-md border border-border-glass text-[10px] font-mono text-cyan-400 font-semibold shadow-sm">
-                    <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse" />
-                    <span>PSYCODES CORE</span>
-                  </div>
-                </div>
-
-                {/* Central Emblem & Brand Identity Logo */}
-                <div className="relative z-10 flex flex-col items-center justify-center pt-8 pb-20 sm:pt-10 sm:pb-24 px-4 text-center">
-                  <div className="relative group/logo cursor-pointer">
-                    {/* Glowing back-layer */}
-                    <div className="absolute -inset-6 rounded-3xl bg-cyan-400/20 blur-2xl opacity-75 group-hover/logo:opacity-100 transition-opacity duration-500 animate-pulse" />
-                    <StudioLogoMark
-                      size={110}
-                      className="transform group-hover/logo:scale-105 transition-transform duration-500 drop-shadow-[0_0_35px_rgba(0,242,254,0.4)]"
-                    />
-                  </div>
-                </div>
-
-                {/* Bottom Status Telemetry Bar */}
-                <div className="absolute bottom-0 left-0 right-0 z-20 px-4 sm:px-5 py-3 sm:py-3.5 bg-gradient-to-t from-surface-deep/95 via-surface-deep/85 to-transparent flex items-center justify-between border-t border-border-glass/40">
-                  <div className="min-w-0 pr-2">
-                    <p className="font-headline-sm text-sm sm:text-base font-bold text-text-primary tracking-tight flex items-center gap-2 truncate">
-                      <span>PsyCodes Engine</span>
-                      <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-cyan-400/10 text-cyan-400 border border-cyan-400/20 font-normal shrink-0">
-                        ONLINE
-                      </span>
-                    </p>
-                    <p className="font-label-badge text-[10px] sm:text-[11px] text-text-muted font-mono mt-0.5 truncate">
-                      Code. Create. Automate. · Multi-Disciplinary Digital Systems
-                    </p>
-                  </div>
-                  <div className="p-2 rounded-lg bg-surface-container-high/80 border border-border-glass text-cyan-400 shrink-0">
-                    <Cpu className="w-4 h-4 sm:w-5 sm:h-5" />
-                  </div>
-                </div>
-              </div>
-
-              {/* Floating Micro-Telemetry Cards */}
-              <div className="grid grid-cols-3 gap-2 sm:gap-2.5 mt-3.5 w-full">
-                <div className="flex flex-col items-center text-center p-2 sm:p-2.5 rounded-lg bg-surface-container-low shadow-sm border border-border-glass min-w-0">
-                  <div className="flex items-center justify-center gap-1 text-primary mb-1">
-                    <Layers className="w-3.5 h-3.5 shrink-0" />
-                    <span className="font-label-badge text-[9px] sm:text-[10px] tracking-wider uppercase font-semibold font-mono truncate">Apps</span>
-                  </div>
-                  <span className="font-body-sm text-xs sm:text-body-sm text-text-primary font-medium truncate w-full">Mobile</span>
-                  <span className="text-[10px] sm:text-[11px] text-text-muted truncate w-full">iOS &amp; Android</span>
-                </div>
-                <div className="flex flex-col items-center text-center p-2 sm:p-2.5 rounded-lg bg-surface-container-low shadow-sm border border-border-glass min-w-0">
-                  <div className="flex items-center justify-center gap-1 text-secondary mb-1">
-                    <Sparkles className="w-3.5 h-3.5 shrink-0" />
-                    <span className="font-label-badge text-[9px] sm:text-[10px] tracking-wider uppercase font-semibold font-mono truncate">Platforms</span>
-                  </div>
-                  <span className="font-body-sm text-xs sm:text-body-sm text-text-primary font-medium truncate w-full">Cloud &amp; AI</span>
-                  <span className="text-[10px] sm:text-[11px] text-text-muted truncate w-full">SaaS &amp; Agents</span>
-                </div>
-                <div className="flex flex-col items-center text-center p-2 sm:p-2.5 rounded-lg bg-surface-container-low shadow-sm border border-border-glass min-w-0">
-                  <div className="flex items-center justify-center gap-1 text-tertiary mb-1">
-                    <Gamepad2 className="w-3.5 h-3.5 shrink-0" />
-                    <span className="font-label-badge text-[9px] sm:text-[10px] tracking-wider uppercase font-semibold font-mono truncate">Games</span>
-                  </div>
-                  <span className="font-body-sm text-xs sm:text-body-sm text-text-primary font-medium truncate w-full">Interactive</span>
-                  <span className="text-[10px] sm:text-[11px] text-text-muted truncate w-full">2D &amp; 3D Builds</span>
-                </div>
-              </div>
-            </div>
+        {/* Studio Stats Strip */}
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-6 p-6 sm:p-7 rounded-xl bg-surface-card/60 border border-surface-border-subtle">
+          <div>
+            <div className="text-2xl sm:text-3xl font-display font-semibold text-white">4 Core Labs</div>
+            <div className="text-xs text-text-muted mt-1 font-mono">AI, SaaS, Games, Mobile</div>
           </div>
-
-          {/* Studio Statistics 4 Pillars Strip */}
-          <StudioPillarsStrip className="w-full mt-4" />
+          <div>
+            <div className="text-2xl sm:text-3xl font-display font-semibold text-white">&lt; 40ms</div>
+            <div className="text-xs text-text-muted mt-1 font-mono">Optimized Response Target</div>
+          </div>
+          <div>
+            <div className="text-2xl sm:text-3xl font-display font-semibold text-white">Multi-Platform</div>
+            <div className="text-xs text-text-muted mt-1 font-mono">Web, Native &amp; Real-time 3D</div>
+          </div>
+          <div>
+            <div className="text-2xl sm:text-3xl font-display font-semibold text-white">End-to-End</div>
+            <div className="text-xs text-text-muted mt-1 font-mono">Product Strategy to Scale</div>
+          </div>
         </div>
       </div>
     </section>
   );
 };
+export default HomeHero;

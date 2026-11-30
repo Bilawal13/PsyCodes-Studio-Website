@@ -17,6 +17,9 @@ const ProjectDetailsPage = React.lazy(() =>
 const ServicesPage = React.lazy(() =>
   import('./pages/Services/ServicesPage').then((m) => ({ default: m.ServicesPage }))
 );
+const ServicePillarPage = React.lazy(() =>
+  import('./pages/Services/ServicePillarPage').then((m) => ({ default: m.ServicePillarPage }))
+);
 const ArcadePage = React.lazy(() =>
   import('./pages/Arcade/ArcadePage').then((m) => ({ default: m.ArcadePage }))
 );
@@ -71,9 +74,12 @@ export const App: React.FC = () => {
             <Suspense fallback={<RouteLoadingFallback />}>
               <Routes>
                 <Route path="/" element={<HomePage />} />
-                <Route path="/projects" element={<ProjectsPage />} />
+                <Route path="/lab" element={<ProjectsPage />} />
+                <Route path="/lab/:slug" element={<ProjectDetailsPage />} />
+                <Route path="/projects" element={<Navigate to="/lab" replace />} />
                 <Route path="/projects/:slug" element={<ProjectDetailsPage />} />
                 <Route path="/services" element={<ServicesPage />} />
+                <Route path="/services/:pillarId" element={<ServicePillarPage />} />
                 <Route path="/arcade" element={<ArcadePage />} />
                 <Route path="/arcade/:slug" element={<GameDetailsPage />} />
                 <Route path="/about" element={<AboutPage />} />

@@ -48,11 +48,11 @@ export const NotFoundPage: React.FC = () => {
               </Link>
 
               <Link
-                to="/projects"
+                to="/lab"
                 className="p-3 rounded-xl bg-surface-deep border border-border-glass hover:border-blue-400 text-xs font-mono text-text-muted hover:text-white flex flex-col items-center gap-1.5 transition-all"
               >
                 <Briefcase className="w-4 h-4 text-blue-400" />
-                <span>PROJECTS</span>
+                <span>LAB</span>
               </Link>
 
               <Link

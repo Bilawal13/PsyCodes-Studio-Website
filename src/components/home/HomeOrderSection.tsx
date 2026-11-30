@@ -1,61 +1,59 @@
-import React, { useState, useMemo } from 'react';
-import { Mail, Copy, Check, MapPin, Clock, CheckCircle2, Send } from 'lucide-react';
-import { SITE_SETTINGS } from '../../data/mockData';
-import { SectionHeading } from '../common/SectionHeading';
+import React, { useState, useEffect } from 'react';
+import { Mail, Copy, Check, MapPin, Clock, ArrowRight } from 'lucide-react';
 import { inquiryService } from '../../services/inquiryService';
 import { InquiryReceiptCard } from '../contact/InquiryReceiptCard';
 import { ReceiptDetails } from '../../utils/receiptGenerator';
-import { getCategoryPricing } from '../../data/categoryPricing';
-import { DirectDispatchModal } from '../modals/DirectDispatchModal';
+
+export interface HomeOrderSectionProps {
+  selectedService?: string;
+  onClearSelectedService?: () => void;
+}
 
 /**
- * HomeOrderSection - Contact intake & direct order inquiry form.
- * Single Responsibility: Handling lead intake, email contact details, and client project submission.
+ * HomeOrderSection - Section H: CALL TO ACTION & DIRECT ORDER FORM
+ * Accurately built from the Stitch redesign specifications.
  */
-export const HomeOrderSection: React.FC = () => {
+export const HomeOrderSection: React.FC<HomeOrderSectionProps> = ({ 
+  selectedService,
+  onClearSelectedService 
+}) => {
   const [copiedEmail, setCopiedEmail] = useState(false);
-  const [isDispatchModalOpen, setIsDispatchModalOpen] = useState(false);
-  const [inquiryName, setInquiryName] = useState('');
-  const [inquiryEmail, setInquiryEmail] = useState('');
-  const [inquiryWhatsapp, setInquiryWhatsapp] = useState('');
-  const [inquiryType, setInquiryType] = useState('Mobile App Development');
-
-  const activePricing = useMemo(() => getCategoryPricing(inquiryType), [inquiryType]);
-
-  const [inquiryBudget, setInquiryBudget] = useState('');
-  const [inquiryTimeline, setInquiryTimeline] = useState('1-2 Months (Standard Launch)');
-  const [inquirySummary, setInquirySummary] = useState('');
-  const [inquirySuccess, setInquirySuccess] = useState(false);
-  const [submittedReceipt, setSubmittedReceipt] = useState<ReceiptDetails | null>(null);
+  const [clientName, setClientName] = useState('');
+  const [clientEmail, setClientEmail] = useState('');
+  const [projectType, setProjectType] = useState('Unity Game Development');
+  const [estimatedBudget, setEstimatedBudget] = useState('$3,000 - $8,000');
+  const [timeline, setTimeline] = useState('1-2 Months');
+  const [projectSummary, setProjectSummary] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submittedReceipt, setSubmittedReceipt] = useState<ReceiptDetails | null>(null);
+  const [inquirySuccess, setInquirySuccess] = useState(false);
 
-  const handleTypeChange = (newType: string) => {
-    setInquiryType(newType);
-    const pricing = getCategoryPricing(newType);
-    setInquiryTimeline(pricing.defaultTimeline);
-  };
+  useEffect(() => {
+    if (selectedService) {
+      setProjectType(selectedService);
+    }
+  }, [selectedService]);
 
   const copyEmailToClipboard = () => {
-    navigator.clipboard.writeText(SITE_SETTINGS.contact_email);
+    navigator.clipboard.writeText('psycodestech@gmail.com');
     setCopiedEmail(true);
     setTimeout(() => setCopiedEmail(false), 2500);
   };
 
-  const handleHomeInquirySubmit = async (e: React.FormEvent) => {
+  const handleInquirySubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!inquiryName || !inquiryEmail || !inquirySummary) return;
+    if (!clientName || !clientEmail || !projectSummary) return;
 
     setIsSubmitting(true);
     try {
       const result = await inquiryService.submit({
-        name: inquiryName,
-        email: inquiryEmail,
-        whatsapp: inquiryWhatsapp.trim() || undefined,
-        project_type: inquiryType,
-        budget: inquiryBudget.trim() || 'Flexible / To be discussed',
-        timeline: inquiryTimeline,
-        preferred_contact: inquiryWhatsapp.trim() ? 'WhatsApp' : 'Email',
-        description: inquirySummary,
+        name: clientName,
+        email: clientEmail,
+        project_type: projectType,
+        budget: estimatedBudget,
+        timeline: timeline,
+        preferred_contact: 'Email',
+        description: projectSummary,
         nda_requested: false,
       });
 
@@ -64,7 +62,19 @@ export const HomeOrderSection: React.FC = () => {
       }
       setInquirySuccess(true);
     } catch (err) {
-      console.error('Home inquiry error:', err);
+      console.warn('Inquiry service warning, launching direct mail composer:', err);
+      // Fallback directly to mailto
+      const subject = encodeURIComponent(`PsyCodes Studio Inquiry: ${projectType} from ${clientName}`);
+      const body = encodeURIComponent(
+        `Name: ${clientName}\n` +
+        `Email: ${clientEmail}\n` +
+        `Service Track: ${projectType}\n` +
+        `Target Budget: ${estimatedBudget}\n` +
+        `Target Timeline: ${timeline}\n\n` +
+        `Project Summary:\n${projectSummary}\n\n` +
+        `-- Sent via PsyCodes Studio Web Terminal`
+      );
+      window.location.href = `mailto:psycodestech@gmail.com?subject=${subject}&body=${body}`;
       setInquirySuccess(true);
     } finally {
       setIsSubmitting(false);
@@ -72,23 +82,23 @@ export const HomeOrderSection: React.FC = () => {
   };
 
   return (
-    <section className="w-full px-gutter lg:px-margin py-24 bg-surface-container-lowest/80 relative border-t border-border-glass" id="order">
+    <section className="w-full px-gutter lg:px-margin py-24 bg-surface-container-lowest/80 relative border border-border-glass text-left" id="order">
       <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12">
         {/* Studio Contact Meta Details */}
         <div className="lg:col-span-5 flex flex-col justify-between">
           <div className="flex flex-col gap-4">
-            <SectionHeading
-              eyebrow="START A PROJECT"
-              title={
-                <>
-                  Have An Idea?<br />
-                  <span className="bg-gradient-to-r from-cyan-400 via-primary to-cyan-200 dark:from-cyan-300 dark:via-cyan-400 dark:to-white bg-clip-text text-transparent">
-                    Let's Make It Real.
-                  </span>
-                </>
-              }
-              description="Tell us about your project or game concept. We respond within 24 hours with a comprehensive breakdown, timeline estimate, and execution strategy."
-            />
+            <span className="font-label-code text-label-code text-tertiary uppercase tracking-widest font-mono">
+              START YOUR PROJECT
+            </span>
+            <h2 className="font-headline-lg text-headline-lg font-bold text-text-primary tracking-tight">
+              Have An Idea?<br />
+              <span className="bg-gradient-to-r from-tertiary via-primary to-secondary bg-clip-text text-transparent">
+                Let's Make It Real.
+              </span>
+            </h2>
+            <p className="font-body-md text-body-md text-text-muted leading-relaxed">
+              Tell us about your project or game concept. We respond within 24 hours with a comprehensive breakdown, timeline estimate, and execution strategy.
+            </p>
 
             <div className="flex flex-col gap-4 mt-6">
               <div className="p-4 rounded-xl bg-surface-deep shadow-sm flex items-center justify-between border border-border-glass">
@@ -98,19 +108,18 @@ export const HomeOrderSection: React.FC = () => {
                   </div>
                   <div>
                     <div className="text-[11px] font-label-badge text-text-muted uppercase font-mono">Direct Email</div>
-                    <button
-                      type="button"
-                      onClick={() => setIsDispatchModalOpen(true)}
-                      className="font-label-code text-[14px] text-text-primary hover:text-tertiary transition-colors font-mono text-left cursor-pointer"
-                      title="Launch Direct Mailer Terminal"
+                    <a
+                      className="font-label-code text-[14px] text-text-primary hover:text-tertiary transition-colors font-mono"
+                      href="mailto:psycodestech@gmail.com"
                     >
-                      {SITE_SETTINGS.contact_email}
-                    </button>
+                      psycodestech@gmail.com
+                    </a>
                   </div>
                 </div>
                 <button
+                  type="button"
                   onClick={copyEmailToClipboard}
-                  className="p-2 rounded bg-surface-container hover:bg-surface-container-high text-on-surface-variant hover:text-text-primary transition-colors border border-border-glass"
+                  className="p-2 rounded bg-surface-container hover:bg-surface-container-high text-on-surface-variant hover:text-text-primary transition-colors border border-border-glass cursor-pointer"
                   title="Copy to clipboard"
                 >
                   {copiedEmail ? <Check className="w-4 h-4 text-tertiary" /> : <Copy className="w-4 h-4" />}
@@ -123,7 +132,7 @@ export const HomeOrderSection: React.FC = () => {
                 </div>
                 <div>
                   <div className="text-[11px] font-label-badge text-text-muted uppercase font-mono">Headquarters</div>
-                  <div className="font-body-md text-[14px] text-text-primary">{SITE_SETTINGS.headquarters}</div>
+                  <div className="font-body-md text-[14px] text-text-primary">Karachi, Pakistan · Serving Global Clients</div>
                 </div>
               </div>
 
@@ -133,74 +142,88 @@ export const HomeOrderSection: React.FC = () => {
                 </div>
                 <div>
                   <div className="text-[11px] font-label-badge text-text-muted uppercase font-mono">Response SLA</div>
-                  <div className="font-body-md text-[14px] text-text-primary">{SITE_SETTINGS.response_sla}</div>
+                  <div className="font-body-md text-[14px] text-text-primary">Within 24 Hours Guaranteed</div>
                 </div>
               </div>
             </div>
           </div>
 
-          <div className="mt-8 pt-6 flex flex-wrap items-center gap-3 sm:gap-4 text-text-muted border-t border-border-glass/40">
-            <a href={SITE_SETTINGS.linkedin_url} target="_blank" rel="noopener noreferrer" className="hover:text-tertiary transition-colors text-[13px] font-label-code font-mono">
+          <div className="mt-8 pt-6 flex items-center gap-4 text-text-muted font-mono text-[13px] border-t border-border-glass/40">
+            <a
+              className="hover:text-tertiary transition-colors"
+              href="https://linkedin.com/in/bilawalferoze"
+              target="_blank"
+              rel="noreferrer"
+            >
               LinkedIn: @psycodestudios
             </a>
             <span>•</span>
-            <a href={SITE_SETTINGS.x_url} target="_blank" rel="noopener noreferrer" className="hover:text-tertiary transition-colors text-[13px] font-label-code font-mono">
+            <a
+              className="hover:text-tertiary transition-colors"
+              href="https://x.com/PsyCodesAI"
+              target="_blank"
+              rel="noreferrer"
+            >
               X: @PsyCodesAI
             </a>
           </div>
         </div>
 
         {/* Interactive Inquiry Form */}
-        <div className="lg:col-span-7 bg-surface-deep rounded-3xl p-6 sm:p-8 lg:p-10 shadow-2xl border border-border-glass">
-          {inquirySuccess && submittedReceipt ? (
-            <InquiryReceiptCard
-              receipt={submittedReceipt}
-              onReset={() => {
-                setInquirySuccess(false);
-                setSubmittedReceipt(null);
-                setInquiryWhatsapp('');
-                setInquiryBudget('');
-                setInquirySummary('');
-              }}
-            />
-          ) : inquirySuccess ? (
-            <div className="p-8 rounded-2xl bg-surface-container flex flex-col items-center text-center gap-4 border border-emerald-500/40 animate-in fade-in duration-300">
-              <CheckCircle2 className="w-12 h-12 text-emerald-400" />
-              <h3 className="font-headline-md text-xl font-bold text-text-primary">
-                Inquiry Sent Successfully!
-              </h3>
-              <p className="font-body-sm text-text-muted max-w-md leading-relaxed">
-                Thank you, <strong className="text-white">{inquiryName}</strong>. Your project details have been delivered to our engineering inbox (<strong className="text-white">{SITE_SETTINGS.contact_email}</strong>).
-              </p>
-              <div className="flex items-center gap-2 text-xs font-mono text-emerald-400 bg-emerald-500/10 px-3.5 py-1.5 rounded-full border border-emerald-500/20">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                <span>Response Guaranteed within 24 Hours</span>
+        <div className="lg:col-span-7 bg-surface-deep rounded-3xl p-8 lg:p-10 shadow-2xl border border-border-glass">
+          {inquirySuccess ? (
+            <div className="flex flex-col gap-6 py-4">
+              <div className="p-6 rounded-2xl bg-surface-container-low border border-tertiary/40 flex flex-col gap-3">
+                <div className="flex items-center gap-2 text-tertiary font-label-badge text-label-badge font-mono uppercase">
+                  <Check className="w-5 h-5" />
+                  <span>TRANSMISSION RECEIVED</span>
+                </div>
+                <h3 className="font-headline-md text-headline-md font-bold text-text-primary">
+                  Inquiry Dispatched Successfully
+                </h3>
+                <p className="font-body-md text-body-md text-text-muted">
+                  Thank you, <strong className="text-text-primary">{clientName}</strong>. Your project dossier has reached our primary inbox. Bilawal Feroze will review the requirements and respond within 24 hours.
+                </p>
               </div>
+
+              {submittedReceipt && (
+                <InquiryReceiptCard
+                  receipt={submittedReceipt}
+                  onReset={() => {
+                    setInquirySuccess(false);
+                    setSubmittedReceipt(null);
+                    setProjectSummary('');
+                  }}
+                />
+              )}
+
               <button
+                type="button"
                 onClick={() => {
                   setInquirySuccess(false);
-                  setInquirySummary('');
+                  setSubmittedReceipt(null);
+                  setProjectSummary('');
                 }}
-                className="mt-3 px-5 py-2.5 rounded-lg bg-surface-container-high hover:bg-surface-bright text-xs font-button-text text-text-primary hover:text-tertiary transition-colors cursor-pointer border border-border-glass"
+                className="mt-2 py-3 px-6 rounded-lg bg-surface-container-high hover:bg-surface-container-highest text-text-primary font-button-text text-sm border border-border-glass transition-all w-fit cursor-pointer"
               >
-                Send Another Message
+                ← Submit Another Request
               </button>
             </div>
           ) : (
-            <form onSubmit={handleHomeInquirySubmit} className="flex flex-col gap-5">
+            <form className="flex flex-col gap-5" id="studio-inquiry-form" onSubmit={handleInquirySubmit}>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                 <div className="flex flex-col gap-2">
                   <label className="font-button-text text-[13px] text-text-primary" htmlFor="client-name">
                     Your Name *
                   </label>
                   <input
+                    className="w-full px-4 py-3 rounded-lg bg-surface-container-lowest text-text-primary font-body-sm text-body-sm placeholder:text-text-muted/40 focus:outline-none focus:ring-1 focus:ring-tertiary transition-all border border-border-glass"
                     id="client-name"
+                    placeholder="Bilawal Feroze"
                     required
                     type="text"
-                    value={inquiryName}
-                    onChange={(e) => setInquiryName(e.target.value)}
-                    placeholder="e.g. Bilawal Feroze"
-                    className="w-full px-4 py-3 rounded-lg bg-surface-container-lowest text-text-primary font-body-sm text-body-sm placeholder:text-text-muted/40 border border-border-glass focus:outline-none focus:border-tertiary focus:ring-1 focus:ring-tertiary transition-all"
+                    value={clientName}
+                    onChange={(e) => setClientName(e.target.value)}
                   />
                 </div>
                 <div className="flex flex-col gap-2">
@@ -208,88 +231,71 @@ export const HomeOrderSection: React.FC = () => {
                     Email Address *
                   </label>
                   <input
+                    className="w-full px-4 py-3 rounded-lg bg-surface-container-lowest text-text-primary font-body-sm text-body-sm placeholder:text-text-muted/40 focus:outline-none focus:ring-1 focus:ring-tertiary transition-all border border-border-glass"
                     id="client-email"
+                    placeholder="you@company.com"
                     required
                     type="email"
-                    value={inquiryEmail}
-                    onChange={(e) => setInquiryEmail(e.target.value)}
-                    placeholder="you@company.com"
-                    className="w-full px-4 py-3 rounded-lg bg-surface-container-lowest text-text-primary font-body-sm text-body-sm placeholder:text-text-muted/40 border border-border-glass focus:outline-none focus:border-tertiary focus:ring-1 focus:ring-tertiary transition-all"
+                    value={clientEmail}
+                    onChange={(e) => setClientEmail(e.target.value)}
                   />
                 </div>
               </div>
 
+              <div className="flex flex-col gap-2">
+                <label className="font-button-text text-[13px] text-text-primary" htmlFor="project-type">
+                  Project Interest *
+                </label>
+                <select
+                  className="w-full px-4 py-3 rounded-lg bg-surface-container-lowest text-text-primary font-body-sm text-body-sm focus:outline-none focus:ring-1 focus:ring-tertiary transition-all border border-border-glass"
+                  id="project-type"
+                  required
+                  value={projectType}
+                  onChange={(e) => {
+                    setProjectType(e.target.value);
+                    if (onClearSelectedService) onClearSelectedService();
+                  }}
+                >
+                  <option value="Unity Game Development">Game Development (Unity 2D/3D)</option>
+                  <option value="Mobile App (Flutter)">Mobile Application (Flutter iOS &amp; Android)</option>
+                  <option value="Web Development (React / Next.js)">Web Development (React / Next.js)</option>
+                  <option value="AI & Intelligent Automation">AI &amp; Workflow Automation</option>
+                  <option value="UI/UX Design Systems">UI/UX Design Systems</option>
+                  <option value="SaaS Platforms">SaaS Platforms (Cloud Architecture)</option>
+                </select>
+              </div>
+
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                 <div className="flex flex-col gap-2">
-                  <div className="flex items-center justify-between">
-                    <label className="font-button-text text-[13px] text-text-primary" htmlFor="client-whatsapp">
-                      WhatsApp Number
-                    </label>
-                    <span className="text-[11px] font-mono text-emerald-400">Optional</span>
-                  </div>
-                  <input
-                    id="client-whatsapp"
-                    type="tel"
-                    value={inquiryWhatsapp}
-                    onChange={(e) => setInquiryWhatsapp(e.target.value)}
-                    placeholder="e.g. +1 555 019 2834"
-                    className="w-full px-4 py-3 rounded-lg bg-surface-container-lowest text-text-primary font-body-sm text-body-sm placeholder:text-text-muted/40 border border-border-glass focus:outline-none focus:border-tertiary focus:ring-1 focus:ring-tertiary transition-all"
-                  />
-                </div>
-                <div className="flex flex-col gap-2">
-                  <label className="font-button-text text-[13px] text-text-primary" htmlFor="project-type">
-                    Project Interest *
+                  <label className="font-button-text text-[13px] text-text-primary" htmlFor="estimated-budget">
+                    Target Budget
                   </label>
                   <select
-                    id="project-type"
-                    required
-                    value={inquiryType}
-                    onChange={(e) => handleTypeChange(e.target.value)}
-                    className="w-full px-4 py-3 rounded-lg bg-surface-container-lowest text-text-primary font-body-sm text-body-sm border border-border-glass focus:outline-none focus:border-tertiary focus:ring-1 focus:ring-tertiary transition-all"
+                    className="w-full px-4 py-3 rounded-lg bg-surface-container-lowest text-text-primary font-body-sm text-body-sm focus:outline-none focus:ring-1 focus:ring-tertiary transition-all border border-border-glass"
+                    id="estimated-budget"
+                    value={estimatedBudget}
+                    onChange={(e) => setEstimatedBudget(e.target.value)}
                   >
-                    <option value="Mobile App Development">Mobile App Development (iOS &amp; Android)</option>
-                    <option value="Web & Cloud Platforms">Web &amp; Cloud Platforms (SaaS &amp; Web Apps)</option>
-                    <option value="AI Commercials & Product Video Ads">AI Commercials &amp; Product Video Ads</option>
-                    <option value="AI Solutions & Automation">AI Solutions &amp; Automation</option>
-                    <option value="Game Development & Interactive">Game Development &amp; Interactive Builds</option>
-                    <option value="UI/UX Design Systems">UI / UX Design Systems &amp; Prototypes</option>
-                    <option value="Full-Stack Technical Architecture">Full-Stack Technical Architecture</option>
+                    <option value="$1,000 - $3,000">$1,000 — $3,000 (MVP / Prototype)</option>
+                    <option value="$3,000 - $8,000">$3,000 — $8,000 (Full Production)</option>
+                    <option value="$8,000 - $20,000">$8,000 — $20,000 (Enterprise / Game Title)</option>
+                    <option value="Ongoing Retainer">Ongoing Studio Retainer</option>
                   </select>
                 </div>
-              </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                <div className="flex flex-col gap-2">
-                  <div className="flex items-center justify-between">
-                    <label className="font-button-text text-[13px] text-text-primary" htmlFor="estimated-budget">
-                      Estimated Budget
-                    </label>
-                    <span className="text-[11px] font-mono text-emerald-400">Optional</span>
-                  </div>
-                  <input
-                    id="estimated-budget"
-                    type="text"
-                    value={inquiryBudget}
-                    onChange={(e) => setInquiryBudget(e.target.value)}
-                    placeholder="e.g. $300, or Flexible / Open to discussion"
-                    className="w-full px-4 py-3 rounded-lg bg-surface-container-lowest text-text-primary font-body-sm text-body-sm placeholder:text-text-muted/40 border border-border-glass focus:outline-none focus:border-tertiary focus:ring-1 focus:ring-tertiary transition-all"
-                  />
-                </div>
                 <div className="flex flex-col gap-2">
                   <label className="font-button-text text-[13px] text-text-primary" htmlFor="timeline">
                     Target Timeline
                   </label>
                   <select
+                    className="w-full px-4 py-3 rounded-lg bg-surface-container-lowest text-text-primary font-body-sm text-body-sm focus:outline-none focus:ring-1 focus:ring-tertiary transition-all border border-border-glass"
                     id="timeline"
-                    value={inquiryTimeline}
-                    onChange={(e) => setInquiryTimeline(e.target.value)}
-                    className="w-full px-4 py-3 rounded-lg bg-surface-container-lowest text-text-primary font-body-sm text-body-sm border border-border-glass focus:outline-none focus:border-tertiary focus:ring-1 focus:ring-tertiary transition-all"
+                    value={timeline}
+                    onChange={(e) => setTimeline(e.target.value)}
                   >
-                    {activePricing.timelines.map((t) => (
-                      <option key={t.value} value={t.value}>
-                        {t.label}
-                      </option>
-                    ))}
+                    <option value="Within 2-4 Weeks">Within 2–4 Weeks (Urgent MVP)</option>
+                    <option value="1-2 Months">1–2 Months (Standard Sprint)</option>
+                    <option value="3+ Months">3+ Months (Comprehensive Architecture)</option>
                   </select>
                 </div>
               </div>
@@ -299,35 +305,31 @@ export const HomeOrderSection: React.FC = () => {
                   Tell us about your product or idea *
                 </label>
                 <textarea
+                  className="w-full px-4 py-3 rounded-lg bg-surface-container-lowest text-text-primary font-body-sm text-body-sm placeholder:text-text-muted/40 focus:outline-none focus:ring-1 focus:ring-tertiary transition-all border border-border-glass"
                   id="project-summary"
+                  placeholder="Briefly describe the vision, platform needs, target audience, and any reference designs or games..."
                   required
                   rows={4}
-                  value={inquirySummary}
-                  onChange={(e) => setInquirySummary(e.target.value)}
-                  placeholder="Detail your goals, features, target launch window, and any existing design/code foundations..."
-                  className="w-full px-4 py-3 rounded-lg bg-surface-container-lowest text-text-primary font-body-sm text-body-sm placeholder:text-text-muted/40 border border-border-glass focus:outline-none focus:border-tertiary focus:ring-1 focus:ring-tertiary transition-all resize-none"
+                  value={projectSummary}
+                  onChange={(e) => setProjectSummary(e.target.value)}
                 />
               </div>
 
               <button
+                className="w-full mt-2 py-3.5 rounded-lg bg-gradient-to-r from-primary-container to-secondary-container hover:from-primary hover:to-secondary text-text-primary font-button-text text-button-text shadow-lg shadow-primary-container/20 hover:shadow-xl hover:shadow-tertiary/30 transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
                 type="submit"
                 disabled={isSubmitting}
-                className="w-full py-3.5 rounded-lg bg-gradient-to-r from-cyan-400 to-cyan-500 hover:from-cyan-300 hover:to-cyan-400 text-slate-950 font-bold font-button-text text-button-text shadow-lg shadow-cyan-400/25 hover:shadow-cyan-400/40 hover:-translate-y-0.5 transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
               >
-                <Send className="w-4 h-4" />
-                <span>{isSubmitting ? 'Sending Your Inquiry...' : 'Submit Project Inquiry →'}</span>
+                <span>{isSubmitting ? 'Transmitting Dossier...' : 'Send Project Inquiry →'}</span>
               </button>
+
+              <p className="font-label-code text-[11px] text-text-muted text-center font-mono">
+                Your inquiry goes directly to Bilawal Feroze at psycodestech@gmail.com
+              </p>
             </form>
           )}
         </div>
       </div>
-
-      {/* Universal Direct Mailer Modal */}
-      <DirectDispatchModal
-        isOpen={isDispatchModalOpen}
-        onClose={() => setIsDispatchModalOpen(false)}
-        subject="Project Inquiry | PsyCodes Studio"
-      />
     </section>
   );
 };

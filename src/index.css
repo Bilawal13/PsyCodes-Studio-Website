@@ -60,56 +60,52 @@
   body[data-theme='dark'] {
     color-scheme: dark;
 
-    /* Pitch Black + Pure Neon Laser-Cyan (from Banner 1) */
-    --surface-rgb: 0, 0, 0;                    /* Pure Pitch Black #000000 */
-    --surface-dim-rgb: 2, 3, 6;
-    --surface-bright-rgb: 15, 20, 30;
-    --surface-container-lowest-rgb: 0, 0, 0;    /* Pure Black #000000 */
-    --surface-container-low-rgb: 4, 7, 12;      /* Deep obsidian #04070C */
-    --surface-container-rgb: 7, 11, 18;         /* High-contrast dark card #070B12 */
-    --surface-container-high-rgb: 12, 17, 26;   /* Elevated card #0C111A */
-    --surface-container-highest-rgb: 18, 24, 36;
-    --surface-deep-rgb: 3, 5, 8;               /* Deep obsidian background #030508 */
-    --surface-glass: rgba(0, 0, 0, 0.92);
-    --border-glass-rgb: 0, 242, 254;           /* Pure Neon Laser-Cyan edge */
-    --on-surface-rgb: 255, 255, 255;
-    --on-surface-variant-rgb: 148, 163, 184;
-    --inverse-surface-rgb: 255, 255, 255;
-    --inverse-on-surface-rgb: 0, 0, 0;
-    --outline-rgb: 0, 242, 254;
-    --outline-variant-rgb: 20, 28, 42;
-    --surface-tint-rgb: 0, 242, 254;
-    --primary-rgb: 0, 242, 254;                /* Laser-Cyan #00F2FE from star orb */
-    --on-primary-rgb: 0, 0, 0;
-    --primary-container-rgb: 0, 242, 254;
-    --on-primary-container-rgb: 0, 0, 0;
-    --inverse-primary-rgb: 0, 242, 254;
-    --secondary-rgb: 24, 217, 246;             /* Electric Cyan #18D9F6 */
-    --on-secondary-rgb: 0, 0, 0;
-    --secondary-container-rgb: 0, 180, 216;    /* Vivid Cyan #00B4D8 */
-    --on-secondary-container-rgb: 0, 0, 0;
-    --tertiary-rgb: 0, 242, 254;               /* Pure Neon Cyan #00F2FE */
-    --on-tertiary-rgb: 0, 0, 0;
-    --tertiary-container-rgb: 0, 242, 254;
-    --on-tertiary-container-rgb: 0, 0, 0;
-    --accent-violet-rgb: 0, 242, 254;          /* All accents united to Neon Cyan */
-    --text-primary-rgb: 255, 255, 255;         /* Pure crisp white #FFFFFF */
-    --text-muted-rgb: 148, 163, 184;
-    --glow-cyan: rgba(0, 242, 254, 0.45);
-    --glow-purple: rgba(0, 242, 254, 0.25);
-    --scrollbar-track: #000000;
-    --scrollbar-thumb: #111827;
+    /* Obsidian Engineering Theme (from stitch_psycodes_studio_homepage_redesign/obsidian_engineering/DESIGN.md) */
+    --surface-rgb: 11, 15, 23;                 /* #0b0f17 Base ground */
+    --surface-dim-rgb: 11, 15, 23;
+    --surface-bright-rgb: 24, 32, 48;          /* #182030 Elevated container */
+    --surface-container-lowest-rgb: 11, 15, 23; /* #0b0f17 */
+    --surface-container-low-rgb: 15, 23, 42;    /* #0f172a */
+    --surface-container-rgb: 17, 24, 39;        /* #111827 Surface card */
+    --surface-container-high-rgb: 24, 32, 48;   /* #182030 */
+    --surface-container-highest-rgb: 30, 41, 59;/* #1e293b Border */
+    --surface-deep-rgb: 11, 15, 23;            /* #0b0f17 */
+    --surface-glass: rgba(11, 15, 23, 0.85);
+    --border-glass-rgb: 30, 41, 59;            /* #1e293b */
+    --on-surface-rgb: 248, 250, 252;           /* #f8fafc */
+    --on-surface-variant-rgb: 148, 163, 184;   /* #94a3b8 */
+    --inverse-surface-rgb: 248, 250, 252;
+    --inverse-on-surface-rgb: 11, 15, 23;
+    --outline-rgb: 30, 41, 59;                 /* #1e293b */
+    --outline-variant-rgb: 51, 65, 85;
+    --surface-tint-rgb: 14, 165, 233;          /* #0ea5e9 */
+    --primary-rgb: 14, 165, 233;               /* #0ea5e9 */
+    --on-primary-rgb: 255, 255, 255;
+    --primary-container-rgb: 14, 165, 233;     /* #0ea5e9 */
+    --on-primary-container-rgb: 255, 255, 255;
+    --inverse-primary-rgb: 2, 132, 199;        /* #0284c7 */
+    --secondary-rgb: 56, 189, 248;             /* #38bdf8 */
+    --on-secondary-rgb: 11, 15, 23;
+    --secondary-container-rgb: 17, 24, 39;     /* #111827 */
+    --on-secondary-container-rgb: 56, 189, 248;
+    --tertiary-rgb: 148, 163, 184;             /* #94a3b8 */
+    --on-tertiary-rgb: 11, 15, 23;
+    --tertiary-container-rgb: 30, 41, 59;
+    --on-tertiary-container-rgb: 248, 250, 252;
+    --accent-violet-rgb: 56, 189, 248;         /* #38bdf8 */
+    --text-primary-rgb: 255, 255, 255;         /* #ffffff */
+    --text-muted-rgb: 148, 163, 184;           /* #94a3b8 */
+    --glow-cyan: rgba(14, 165, 233, 0.2);
+    --glow-purple: rgba(14, 165, 233, 0.1);
+    --scrollbar-track: #0b0f17;
+    --scrollbar-thumb: #1e293b;
     scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
   }
 
-  /* Architectural Blueprint Grid Pattern matching Banner 1 & Banner 2 */
   body {
-    background-color: rgb(var(--surface-rgb));
-    background-image: 
-      linear-gradient(rgba(var(--border-glass-rgb), 0.045) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(var(--border-glass-rgb), 0.045) 1px, transparent 1px);
-    background-size: 48px 48px;
-    background-position: center top;
+    background-color: #0b0f17;
+    color: #f8fafc;
+    font-family: 'Geist', sans-serif;
   }
 
   html {
@@ -122,9 +118,9 @@
   html, body {
     margin: 0;
     padding: 0;
-    background-color: rgb(var(--surface-rgb));
-    color: rgb(var(--on-surface-rgb));
-    font-family: 'Manrope', sans-serif;
+    background-color: #0b0f17;
+    color: #f8fafc;
+    font-family: 'Geist', sans-serif;
   }
 
   /* Guarantee Lenis never clips or hides the scrollbar */
@@ -456,6 +452,128 @@ html.light .bg-glass-card {
     linear-gradient(rgba(var(--tertiary-rgb), 0.03) 1px, transparent 1px),
     linear-gradient(90deg, rgba(var(--tertiary-rgb), 0.03) 1px, transparent 1px);
   background-size: 28px 28px;
+}
+
+/* Glass Panel Spec */
+.glass-panel {
+  background: rgba(16, 20, 38, 0.55);
+  backdrop-filter: blur(24px) saturate(160%);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+}
+
+html.light .glass-panel,
+html[data-theme='light'] .glass-panel {
+  background: rgba(255, 255, 255, 0.75);
+  border: 1px solid rgba(15, 23, 42, 0.12);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.08);
+}
+
+/* Liquid Glass Spec - GPU-Optimized for Silky 60fps Over Video & Scrolling */
+.liquid-glass-card {
+  position: relative;
+  background: 
+    radial-gradient(circle at 35% 20%, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0.04) 100%),
+    rgba(16, 20, 38, 0.68);
+  backdrop-filter: blur(10px) saturate(135%);
+  -webkit-backdrop-filter: blur(10px) saturate(135%);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  box-shadow: 
+    inset 2px 1.5px 2px 0px rgba(255, 255, 255, 0.32),
+    0px 24px 60px 0px rgba(10, 14, 34, 0.45);
+  overflow: hidden;
+  contain: layout paint;
+  transform: translate3d(0, 0, 0);
+  transition: transform 0.32s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.32s ease, box-shadow 0.32s ease;
+}
+
+.liquid-glass-card:hover {
+  border-color: rgba(255, 255, 255, 0.3);
+  box-shadow: 
+    inset 2px 1.5px 3px 0px rgba(255, 255, 255, 0.48),
+    0px 28px 70px 0px rgba(54, 40, 135, 0.42);
+  transform: translate3d(0, -2px, 0);
+}
+
+.liquid-glass-sheen {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse 85% 60% at 22% 12%,
+    rgba(56, 189, 248, 0.11) 0%,
+    rgba(255, 255, 255, 0.04) 38%,
+    transparent 70%
+  );
+  pointer-events: none;
+}
+
+/* Pure GPU-Composited Gentle Vertical Float Animations */
+@keyframes float-y-gentle {
+  0%, 100% {
+    transform: translate3d(0, -4px, 0);
+  }
+  50% {
+    transform: translate3d(0, 4px, 0);
+  }
+}
+
+@keyframes float-y-reverse {
+  0%, 100% {
+    transform: translate3d(0, 4px, 0);
+  }
+  50% {
+    transform: translate3d(0, -4px, 0);
+  }
+}
+
+@keyframes float-y-slow {
+  0%, 100% {
+    transform: translate3d(0, -8px, 0);
+  }
+  50% {
+    transform: translate3d(0, 8px, 0);
+  }
+}
+
+.animate-float-gentle {
+  animation: float-y-gentle 4.5s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-float-reverse {
+  animation: float-y-reverse 5s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-float-slow {
+  animation: float-y-slow 5s ease-in-out infinite;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-float-gentle,
+  .animate-float-reverse,
+  .animate-float-slow {
+    animation: none;
+  }
+}
+
+.liquid-glass-lip {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.4) 30%,
+    rgba(56, 189, 248, 0.6) 50%,
+    rgba(255, 255, 255, 0.4) 70%,
+    transparent 100%
+  );
+  pointer-events: none;
 }
 
 /* Print Styles for Official Digital Project Receipts */
