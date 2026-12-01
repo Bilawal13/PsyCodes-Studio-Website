@@ -13,6 +13,9 @@ build/
 .env*.local
 !.env.example
 
+# Supabase CLI Local Temp State
+supabase/.temp/
+
 # Build & TypeScript Cache
 *.tsbuildinfo
 .vite/

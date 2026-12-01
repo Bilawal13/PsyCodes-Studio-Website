@@ -1,13 +1,23 @@
-export type ProjectCategory = 
-  | 'mobile' 
-  | 'web' 
-  | 'saas' 
-  | 'ai' 
-  | 'games' 
+import type { InquiryStatus } from '../lib/supabase/types';
+
+export type { InquiryStatus };
+
+export type ProjectCategory =
+  | 'mobile'
+  | 'web'
+  | 'saas'
+  | 'ai'
+  | 'games'
   | 'creative';
 
 export type GameStatus = 'coming_soon' | 'in_development' | 'available';
-export type ProjectStatus = 'Live System' | 'Active Beta' | 'In Production' | 'Alpha Ready' | 'Production Ready' | 'Prototyping';
+export type ProjectStatus =
+  | 'Live System'
+  | 'Active Beta'
+  | 'In Production'
+  | 'Alpha Ready'
+  | 'Production Ready'
+  | 'Prototyping';
 
 export interface Project {
   id: string;
@@ -35,6 +45,7 @@ export interface Project {
   state_paradigm?: string;
   storage_engine?: string;
   created_at?: string;
+  updated_at?: string;
 }
 
 export interface Game {
@@ -69,6 +80,7 @@ export interface Game {
     icon?: string;
   }[];
   created_at?: string;
+  updated_at?: string;
 }
 
 export interface Service {
@@ -98,10 +110,15 @@ export interface Service {
   };
   display_order: number;
   published: boolean;
+  created_at?: string;
+  updated_at?: string;
 }
 
 export interface Inquiry {
+  /** Database UUID primary key */
   id?: string;
+  /** Human-readable unique receipt identifier (e.g., PSC-2026-XXXXXX) */
+  receipt_uid?: string;
   name: string;
   email: string;
   whatsapp?: string;
@@ -112,8 +129,10 @@ export interface Inquiry {
   preferred_contact: string;
   description: string;
   nda_requested?: boolean;
-  status?: 'new' | 'reviewing' | 'in_progress' | 'completed' | 'archived';
+  status?: InquiryStatus;
+  notes?: string;
   created_at?: string;
+  updated_at?: string;
 }
 
 export interface SiteSettings {
@@ -125,4 +144,3 @@ export interface SiteSettings {
   instagram_url: string;
   play_store_url: string;
 }
-

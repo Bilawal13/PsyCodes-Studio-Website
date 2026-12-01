@@ -4,6 +4,7 @@
 User-agent: *
 Allow: /
 Disallow: /admin
+Disallow: /admin-vault
 
-# Host & Sitemap
+# Sitemap
 Sitemap: https://www.psycodestudio.tech/sitemap.xml

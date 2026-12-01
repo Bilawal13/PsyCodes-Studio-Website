@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Shield, Key, AlertCircle, Lock, ShieldAlert } from 'lucide-react';
 import { SEO } from '../common/SEO';
 import { isSupabaseConfigured, supabase } from '../../lib/supabase/client';
+import { verifyAdminSession } from '../../lib/supabase/auth';
 
 export interface AdminLoginGateProps {
   onSuccess: () => void;
@@ -50,7 +51,7 @@ export const AdminLoginGate: React.FC<AdminLoginGateProps> = ({ onSuccess }) => 
     setAuthError('');
     setIsAuthLoading(true);
 
-    // Strict Supabase Auth Authentication (No hardcoded or manual plain-text credentials)
+    // Strict Supabase Auth + verified `profiles.role === 'admin'` check
     if (isSupabaseConfigured()) {
       try {
         const { data, error } = await supabase.auth.signInWithPassword({
@@ -59,12 +60,24 @@ export const AdminLoginGate: React.FC<AdminLoginGateProps> = ({ onSuccess }) => 
         });
 
         if (!error && data?.session) {
-          sessionStorage.removeItem('psy_failed_attempts');
-          sessionStorage.removeItem('psy_gate_lockout');
-          sessionStorage.setItem('psy_admin_active_session', 'true');
-          localStorage.removeItem('psy_admin_auth');
+          const authCheck = await verifyAdminSession();
+          if (authCheck.isAdmin) {
+            sessionStorage.removeItem('psy_failed_attempts');
+            sessionStorage.removeItem('psy_gate_lockout');
+            localStorage.removeItem('psy_admin_auth');
+            setIsAuthLoading(false);
+            onSuccess();
+            return;
+          }
+
+          // Authenticated user is NOT an admin — revoke session immediately
+          await supabase.auth.signOut().catch(() => undefined);
+          setAuthError(
+            authCheck.error ||
+              'Access denied: this account does not have administrator privileges.'
+          );
+          setAuthPassword('');
           setIsAuthLoading(false);
-          onSuccess();
           return;
         } else if (error) {
           console.warn('Supabase auth failure:', error.message);

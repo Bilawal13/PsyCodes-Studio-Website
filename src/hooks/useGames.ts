@@ -1,11 +1,22 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { gameService } from '../services/gameService';
-import { Game } from '../types';
+import type { Database } from '../lib/supabase/types';
 
-export const useGames = () => {
+type GameInsert = Omit<Database['public']['Tables']['games']['Insert'], 'id'>;
+type GameUpdate = Database['public']['Tables']['games']['Update'];
+
+export const usePublishedGames = () => {
   return useQuery({
-    queryKey: ['games'],
+    queryKey: ['games', 'published'],
+    queryFn: () => gameService.getPublished(),
+  });
+};
+
+export const useGames = (enabled = true) => {
+  return useQuery({
+    queryKey: ['games', 'admin'],
     queryFn: () => gameService.getAll(),
+    enabled,
   });
 };
 
@@ -20,22 +31,26 @@ export const useGameBySlug = (slug: string) => {
 export const useGameMutations = () => {
   const queryClient = useQueryClient();
 
+  const invalidate = () => {
+    queryClient.invalidateQueries({ queryKey: ['games'] });
+    queryClient.invalidateQueries({ queryKey: ['arcade-games'] });
+  };
+
   const createMutation = useMutation({
-    mutationFn: (game: Partial<Game>) => gameService.create(game),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['games'] }),
+    mutationFn: (game: GameInsert) => gameService.create(game),
+    onSuccess: invalidate,
   });
 
   const updateMutation = useMutation({
-    mutationFn: ({ id, data }: { id: string; data: Partial<Game> }) =>
+    mutationFn: ({ id, data }: { id: string; data: GameUpdate }) =>
       gameService.update(id, data),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['games'] }),
+    onSuccess: invalidate,
   });
 
   const deleteMutation = useMutation({
     mutationFn: (id: string) => gameService.delete(id),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['games'] }),
+    onSuccess: invalidate,
   });
 
   return { createMutation, updateMutation, deleteMutation };
 };
-

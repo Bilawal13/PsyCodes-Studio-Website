@@ -86,21 +86,21 @@ export const AdminOverviewTab: React.FC<AdminOverviewTabProps> = ({
                           <span>{inq.company}</span>
                         </span>
                       )}
-                      {inq.id && (
+                      {(inq.receipt_uid || inq.id) && (
                         <span className="px-2 py-0.5 rounded bg-surface-deep text-cyan-400 text-[10px] font-mono border border-border-glass">
-                          {inq.id}
+                          {inq.receipt_uid || inq.id}
                         </span>
                       )}
                       <span
                         className={`px-2 py-0.5 rounded-full text-[10px] font-mono uppercase font-bold border ${
                           inq.status === 'new'
                             ? 'bg-cyan-500/15 border-cyan-400 text-cyan-400'
-                            : inq.status === 'completed'
+                            : inq.status === 'contracted'
                             ? 'bg-emerald-500/15 border-emerald-400 text-emerald-400'
                             : 'bg-surface-deep border-border-glass text-text-muted'
                         }`}
                       >
-                        {inq.status || 'new'}
+                        {(inq.status || 'new').replace('_', ' ')}
                       </span>
                     </div>
 

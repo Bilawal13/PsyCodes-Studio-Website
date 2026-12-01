@@ -1,225 +1,256 @@
-import { supabase, isSupabaseConfigured } from '../lib/supabase/client';
+import { z } from 'zod';
+import { supabase, isSupabaseConfigured, isDemoModeEnabled } from '../lib/supabase/client';
+import type { Database, InquiryStatus } from '../lib/supabase/types';
 import { Inquiry } from '../types';
 import { generateReceiptUID, ReceiptDetails } from '../utils/receiptGenerator';
 import { resendService } from './resendService';
 
+export const inquiryPayloadSchema = z.object({
+  name: z.string().trim().min(2, 'Please enter your full name (at least 2 characters).').max(120),
+  email: z.string().trim().email('Please enter a valid email address.').max(180),
+  project_type: z.string().trim().min(2, 'Please enter a subject or project type.').max(200),
+  budget: z.string().trim().max(120).optional().default('Flexible'),
+  timeline: z.string().trim().max(120).optional().default('Standard'),
+  preferred_contact: z.string().trim().max(80).optional().default('Email'),
+  description: z.string().trim().max(5000).optional().default(''),
+  company: z.string().trim().max(140).optional(),
+  whatsapp: z.string().trim().max(60).optional(),
+  nda_requested: z.boolean().optional().default(false),
+  honeypot: z.string().optional().default(''),
+});
+
+export type ValidatedInquiryInput = z.infer<typeof inquiryPayloadSchema>;
+
 export interface SubmitResult {
   success: boolean;
+  /** Database UUID when persisted in Supabase, or receipt UID in explicit demo mode */
   id: string;
   receipt: ReceiptDetails;
-  emailDispatched?: boolean;
-  clientReceiptSent?: boolean;
+  persisted: boolean;
+  emailDispatched: boolean;
+  clientReceiptSent: boolean;
   requiresDomainVerification?: boolean;
+  emailWarning?: string;
   error?: string;
+}
+
+type InquiryRow = Database['public']['Tables']['inquiries']['Row'];
+
+function mapRowToInquiry(row: InquiryRow): Inquiry {
+  return {
+    id: row.id,
+    receipt_uid: row.receipt_uid,
+    name: row.full_name,
+    email: row.email,
+    company: row.company ?? undefined,
+    whatsapp: row.whatsapp ?? undefined,
+    project_type: row.project_type,
+    budget: row.budget_range,
+    timeline: row.timeline ?? undefined,
+    preferred_contact: row.preferred_contact,
+    description: row.description,
+    nda_requested: row.nda_requested,
+    status: row.status,
+    notes: row.notes ?? undefined,
+    created_at: row.created_at,
+    updated_at: row.updated_at,
+  };
 }
 
 export const inquiryService = {
   /**
-   * Submits a client project inquiry through the synchronized multi-layer pipeline:
-   * 1. Generates or receives a verified single Receipt UID (synced across screen, client email & studio).
-   * 2. Resend API dispatch: sends client receipt + studio notification with identical UID.
-   * 3. FormSubmit backup dispatch.
-   * 4. Persistent cloud database record in Supabase (if configured).
-   * 5. Local storage persistence for instant studio management in /psycodespc313adminarea.
+   * Canonical single-pipeline inquiry submission:
+   * 1. Validates input via Zod schema.
+   * 2. Persists to Supabase `public.inquiries` with a separate DB UUID & unique `receipt_uid`.
+   * 3. Triggers server-side `send-inquiry-email` Edge Function (never browser Resend keys).
+   * 4. Returns an honest result distinguishing DB persistence from email delivery status.
    */
   async submit(
-    inquiry: Omit<Inquiry, 'id' | 'created_at' | 'status'> & { receiptUid?: string }
+    rawInquiry: Omit<Inquiry, 'id' | 'receipt_uid' | 'created_at' | 'updated_at' | 'status'> & {
+      receiptUid?: string;
+      honeypot?: string;
+    }
   ): Promise<SubmitResult> {
-    const uid = inquiry.receiptUid || generateReceiptUID();
+    const parsed = inquiryPayloadSchema.safeParse({
+      name: rawInquiry.name,
+      email: rawInquiry.email,
+      project_type: rawInquiry.project_type,
+      budget: rawInquiry.budget || 'Flexible',
+      timeline: rawInquiry.timeline || 'Standard',
+      preferred_contact: rawInquiry.preferred_contact || 'Email',
+      description: rawInquiry.description || `Subject: ${rawInquiry.project_type}`,
+      company: rawInquiry.company,
+      whatsapp: rawInquiry.whatsapp,
+      nda_requested: rawInquiry.nda_requested ?? false,
+      honeypot: rawInquiry.honeypot ?? '',
+    });
+
+    if (!parsed.success) {
+      const firstError = parsed.error.issues[0]?.message || 'Please check your form details.';
+      throw new Error(firstError);
+    }
+
+    const input = parsed.data;
+    const uid = rawInquiry.receiptUid || generateReceiptUID();
     const createdAt = new Date().toISOString();
 
     const receipt: ReceiptDetails = {
       uid,
-      name: inquiry.name,
-      email: inquiry.email,
-      whatsapp: inquiry.whatsapp,
-      company: inquiry.company,
-      project_type: inquiry.project_type,
-      budget: inquiry.budget,
-      timeline: inquiry.timeline || 'Standard',
-      nda_requested: inquiry.nda_requested,
-      description: inquiry.description,
+      name: input.name,
+      email: input.email,
+      whatsapp: input.whatsapp,
+      company: input.company,
+      project_type: input.project_type,
+      budget: input.budget,
+      timeline: input.timeline,
+      nda_requested: input.nda_requested,
+      description: input.description || `Subject: ${input.project_type}`,
       created_at: createdAt,
     };
 
-    let clientReceiptSent = false;
-    let studioEmailSent = false;
-    let requiresDomainVerification = false;
-
-    // A. Direct Resend / Supabase Edge dispatch
-    try {
-      const resendRes = await resendService.dispatchReceiptEmails(receipt);
-      if (resendRes.clientSent) clientReceiptSent = true;
-      if (resendRes.studioSent) studioEmailSent = true;
-      if (resendRes.requiresDomainVerification) requiresDomainVerification = true;
-    } catch (resendErr) {
-      console.warn('Resend pipeline notice:', resendErr);
-    }
-
-    // B. FormSubmit backup dispatch
-    try {
-      const formSubmitRes = await fetch('https://formsubmit.co/ajax/psycodestech@gmail.com', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Accept': 'application/json',
-        },
-        body: JSON.stringify({
-          'Receipt UID': uid,
-          name: inquiry.name,
-          email: inquiry.email,
-          whatsapp: inquiry.whatsapp || 'Not specified',
-          company: inquiry.company || 'Not specified',
-          project_type: inquiry.project_type,
-          budget_range: inquiry.budget,
-          timeline: inquiry.timeline || 'Standard',
-          nda_requested: inquiry.nda_requested ? 'YES — Mutual NDA Required' : 'No',
-          project_summary: inquiry.description,
-          _subject: `[PsyCodes Lead: ${uid}] ${inquiry.project_type} — ${inquiry.name}`,
-          _replyto: inquiry.email,
-          _template: 'table',
-          _captcha: 'false',
-        }),
-      });
-
-      if (formSubmitRes.ok) {
-        studioEmailSent = true;
-      }
-    } catch (err) {
-      console.warn('FormSubmit fallback notice:', err);
-    }
-
-    // C. Local Storage Persistence (guarantees studio admin can inspect receipt)
-    try {
-      const stored = JSON.parse(localStorage.getItem('psy_inquiries') || '[]');
-      const newRecord: Inquiry = {
-        ...inquiry,
+    // Silently short-circuit honeypot bot submissions
+    if (input.honeypot.trim().length > 0) {
+      return {
+        success: true,
         id: uid,
+        receipt,
+        persisted: false,
+        emailDispatched: false,
+        clientReceiptSent: false,
+      };
+    }
+
+    // Explicit local demo mode fallback ONLY when enabled in development
+    if (!isSupabaseConfigured()) {
+      if (!isDemoModeEnabled()) {
+        throw new Error(
+          'Inquiry service is currently unavailable. Please email psycodestech@gmail.com directly.'
+        );
+      }
+      const demoRecord: Inquiry = {
+        id: uid,
+        receipt_uid: uid,
+        name: input.name,
+        email: input.email,
+        company: input.company,
+        whatsapp: input.whatsapp,
+        project_type: input.project_type,
+        budget: input.budget,
+        timeline: input.timeline,
+        preferred_contact: input.preferred_contact,
+        description: receipt.description,
+        nda_requested: input.nda_requested,
         status: 'new',
         created_at: createdAt,
       };
-      stored.unshift(newRecord);
-      localStorage.setItem('psy_inquiries', JSON.stringify(stored.slice(0, 50)));
-    } catch (storageErr) {
-      console.warn('Local storage error:', storageErr);
-    }
-
-    // D. Supabase Cloud Persistence (if configured)
-    if (isSupabaseConfigured()) {
       try {
-        const payload: Record<string, any> = {
-          full_name: inquiry.name,
-          email: inquiry.email,
-          discipline: inquiry.project_type,
-          timeline: inquiry.timeline || 'Standard',
-          budget_tier: inquiry.budget,
-          comm_channel: inquiry.whatsapp ? `WhatsApp (${inquiry.whatsapp})` : (inquiry.preferred_contact || 'email'),
-          scope: `[Receipt UID: ${uid}]${inquiry.whatsapp ? `\nWhatsApp: ${inquiry.whatsapp}` : ''}\n${inquiry.description}`,
-          nda_requested: inquiry.nda_requested ?? false,
-          status: 'new',
-          notes: `Receipt UID: ${uid}${inquiry.whatsapp ? ` | WhatsApp: ${inquiry.whatsapp}` : ''}`,
-        };
-
-        if (inquiry.whatsapp) {
-          payload.whatsapp = inquiry.whatsapp;
-        }
-
-        const { error: dbErr } = await supabase.from('inquiries').insert(payload);
-        if (dbErr) {
-          console.warn('Supabase ingestion notice:', dbErr);
-          // If notes or whatsapp column doesn't exist, retry without them
-          if (dbErr.message && (dbErr.message.includes('notes') || dbErr.message.includes('whatsapp'))) {
-            delete payload.notes;
-            delete payload.whatsapp;
-            await supabase.from('inquiries').insert(payload);
-          }
-        }
-      } catch (dbErr) {
-        console.warn('Supabase ingestion exception:', dbErr);
+        const stored = JSON.parse(localStorage.getItem('psy_inquiries') || '[]');
+        stored.unshift(demoRecord);
+        localStorage.setItem('psy_inquiries', JSON.stringify(stored.slice(0, 50)));
+      } catch {
+        // ignore storage quota errors in demo mode
       }
+      return {
+        success: true,
+        id: uid,
+        receipt,
+        persisted: true,
+        emailDispatched: false,
+        clientReceiptSent: false,
+        emailWarning: 'Demo mode active — inquiry saved locally without sending email.',
+      };
     }
+
+    // 1. Persist to Supabase FIRST (anon INSERT policy; does not require SELECT permission)
+    const dbId = typeof crypto !== 'undefined' && 'randomUUID' in crypto
+      ? crypto.randomUUID()
+      : undefined;
+
+    const { error: dbError } = await supabase.from('inquiries').insert({
+      ...(dbId ? { id: dbId } : {}),
+      receipt_uid: uid,
+      full_name: input.name,
+      email: input.email,
+      company: input.company || null,
+      whatsapp: input.whatsapp || null,
+      project_type: input.project_type,
+      budget_range: input.budget,
+      timeline: input.timeline,
+      preferred_contact: input.preferred_contact,
+      description: receipt.description,
+      nda_requested: input.nda_requested,
+      status: 'new',
+    });
+
+    if (dbError) {
+      throw new Error(
+        `We could not save your inquiry right now (${dbError.message}). Please try again or email psycodestech@gmail.com.`
+      );
+    }
+
+    // 2. Trigger server-side Edge Function email dispatch (non-blocking failure: inquiry is already saved)
+    const emailRes = await resendService.dispatchReceiptEmails(receipt, input.honeypot);
 
     return {
       success: true,
-      id: uid,
+      id: dbId || uid,
       receipt,
-      emailDispatched: studioEmailSent,
-      clientReceiptSent,
-      requiresDomainVerification,
+      persisted: true,
+      emailDispatched: emailRes.studioSent,
+      clientReceiptSent: emailRes.clientSent,
+      requiresDomainVerification: emailRes.requiresDomainVerification,
+      emailWarning:
+        !emailRes.studioSent && !emailRes.clientSent
+          ? emailRes.error || 'Your inquiry was saved, but email notification is currently pending.'
+          : undefined,
     };
   },
 
   async getAll(): Promise<Inquiry[]> {
     if (!isSupabaseConfigured()) {
-      try {
-        const stored = JSON.parse(localStorage.getItem('psy_inquiries') || '[]');
-        return stored;
-      } catch {
-        return [];
+      if (!isDemoModeEnabled()) {
+        throw new Error('Supabase is not configured.');
       }
-    }
-
-    try {
-      const { data, error } = await supabase
-        .from('inquiries')
-        .select('*')
-        .order('created_at', { ascending: false });
-
-      if (error || !data) {
-        const stored = JSON.parse(localStorage.getItem('psy_inquiries') || '[]');
-        return stored;
-      }
-
-      return data.map((item: any) => {
-        const uidMatch = (item.notes || '').match(/PSC-\d{4}-[A-Z0-9]+/i) ||
-                         (item.scope || '').match(/PSC-\d{4}-[A-Z0-9]+/i);
-        const displayId = uidMatch ? uidMatch[0] : item.id;
-
-        return {
-          id: displayId,
-          name: item.full_name || item.name,
-          email: item.email,
-          company: item.company || '',
-          project_type: item.discipline || item.project_type,
-          timeline: item.timeline,
-          budget: item.budget_tier || item.budget,
-          preferred_contact: item.comm_channel || item.preferred_contact || 'email',
-          description: item.scope || item.description,
-          nda_requested: item.nda_requested,
-          status: item.status as any,
-          created_at: item.created_at,
-        };
-      });
-    } catch {
       try {
         return JSON.parse(localStorage.getItem('psy_inquiries') || '[]');
       } catch {
         return [];
       }
     }
+
+    const { data, error } = await supabase
+      .from('inquiries')
+      .select('*')
+      .order('created_at', { ascending: false });
+
+    if (error) {
+      throw new Error(`Failed to load inquiries: ${error.message}`);
+    }
+
+    return (data ?? []).map(mapRowToInquiry);
   },
 
-  async updateStatus(id: string, status: NonNullable<Inquiry['status']>): Promise<boolean> {
-    try {
+  async updateStatus(id: string, status: InquiryStatus): Promise<void> {
+    if (!isSupabaseConfigured()) {
+      if (!isDemoModeEnabled()) {
+        throw new Error('Supabase is not configured.');
+      }
       const stored = JSON.parse(localStorage.getItem('psy_inquiries') || '[]');
-      const updated = stored.map((item: any) =>
+      const updated = stored.map((item: Inquiry) =>
         item.id === id ? { ...item, status } : item
       );
       localStorage.setItem('psy_inquiries', JSON.stringify(updated));
-    } catch {
-      // ignore
+      return;
     }
 
-    if (isSupabaseConfigured()) {
-      const { error } = await supabase
-        .from('inquiries')
-        .update({ status: status as any })
-        .eq('id', id);
+    const { error } = await supabase
+      .from('inquiries')
+      .update({ status })
+      .eq('id', id);
 
-      return !error;
+    if (error) {
+      throw new Error(`Failed to update inquiry status: ${error.message}`);
     }
-
-    return true;
   },
 };
 

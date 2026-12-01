@@ -46,8 +46,8 @@ export const GameDetailsPage: React.FC = () => {
 
   const { data: rawGames = GAMES } = useQuery({
     queryKey: ['arcade-games'],
-    queryFn: () => gameService.getAll(),
-    initialData: GAMES,
+    queryFn: () => gameService.getPublished(),
+    initialData: GAMES.filter((g) => g.published),
   });
 
   const allGames = useMemo(

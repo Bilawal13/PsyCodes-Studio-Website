@@ -20,8 +20,8 @@ export const ProjectDetailsPage: React.FC = () => {
 
   const { data: rawProjects = PROJECTS } = useQuery({
     queryKey: ['lab-projects'],
-    queryFn: () => projectService.getAll(),
-    initialData: PROJECTS,
+    queryFn: () => projectService.getPublished(),
+    initialData: PROJECTS.filter((p) => p.published),
   });
 
   const publishedProjects = useMemo(

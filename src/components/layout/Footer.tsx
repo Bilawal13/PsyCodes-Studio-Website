@@ -52,20 +52,19 @@ export const Footer: React.FC = () => {
           <div className="lg:col-span-3 flex flex-col gap-3">
             <span className="text-xs font-mono uppercase tracking-wider text-slate-300 font-medium">Connect</span>
             <div className="flex flex-col gap-2 text-sm text-text-muted">
-              <a className="hover:text-white transition-colors" href="https://github.com" target="_blank" rel="noopener noreferrer">GitHub</a>
-              <a className="hover:text-white transition-colors" href="https://discord.com" target="_blank" rel="noopener noreferrer">Discord</a>
-              <a className="hover:text-white transition-colors" href="https://linkedin.com" target="_blank" rel="noopener noreferrer">LinkedIn</a>
-              <a className="hover:text-white transition-colors" href="https://twitter.com" target="_blank" rel="noopener noreferrer">X / Twitter</a>
+              <a className="hover:text-white transition-colors" href="https://github.com/Bilawal13" target="_blank" rel="noopener noreferrer">GitHub</a>
+              <a className="hover:text-white transition-colors" href="https://linkedin.com/in/bilawalferoze" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+              <a className="hover:text-white transition-colors" href="mailto:psycodestech@gmail.com">psycodestech@gmail.com</a>
             </div>
           </div>
         </div>
 
         <div className="pt-8 border-t border-surface-border-subtle flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-text-subtle">
-          <p>© 2025 PsyCodes Studio. All rights reserved.</p>
+          <p>© 2026 PsyCodes Studio. All rights reserved.</p>
           <div className="flex items-center gap-6">
-            <Link className="hover:text-text-muted transition-colors" to="/about">Privacy Policy</Link>
-            <Link className="hover:text-text-muted transition-colors" to="/about">Terms of Service</Link>
-            <Link className="hover:text-text-muted transition-colors" to="/contact">Security</Link>
+            <Link className="hover:text-text-muted transition-colors" to="/privacy">Privacy Policy</Link>
+            <Link className="hover:text-text-muted transition-colors" to="/terms">Terms of Service</Link>
+            <Link className="hover:text-text-muted transition-colors" to="/contact">Contact</Link>
           </div>
         </div>
       </div>

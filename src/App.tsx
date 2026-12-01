@@ -35,6 +35,12 @@ const ContactPage = React.lazy(() =>
 const AdminPage = React.lazy(() =>
   import('./pages/Admin/AdminPage').then((m) => ({ default: m.AdminPage }))
 );
+const PrivacyPolicyPage = React.lazy(() =>
+  import('./pages/Legal/PrivacyPolicyPage').then((m) => ({ default: m.PrivacyPolicyPage }))
+);
+const TermsOfServicePage = React.lazy(() =>
+  import('./pages/Legal/TermsOfServicePage').then((m) => ({ default: m.TermsOfServicePage }))
+);
 const NotFoundPage = React.lazy(() =>
   import('./pages/NotFound/NotFoundPage').then((m) => ({ default: m.NotFoundPage }))
 );
@@ -84,6 +90,8 @@ export const App: React.FC = () => {
                 <Route path="/arcade/:slug" element={<GameDetailsPage />} />
                 <Route path="/about" element={<AboutPage />} />
                 <Route path="/contact" element={<ContactPage />} />
+                <Route path="/privacy" element={<PrivacyPolicyPage />} />
+                <Route path="/terms" element={<TermsOfServicePage />} />
                 <Route path={ADMIN_ROUTE} element={<AdminPage />} />
                 <Route path="*" element={<NotFoundPage />} />
               </Routes>

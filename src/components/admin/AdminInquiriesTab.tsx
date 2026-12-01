@@ -52,6 +52,7 @@ export const AdminInquiriesTab: React.FC<AdminInquiriesTabProps> = ({
         inq.name.toLowerCase().includes(q) ||
         inq.email.toLowerCase().includes(q) ||
         (inq.whatsapp && inq.whatsapp.toLowerCase().includes(q)) ||
+        (inq.receipt_uid && inq.receipt_uid.toLowerCase().includes(q)) ||
         (inq.id && inq.id.toLowerCase().includes(q)) ||
         (inq.company && inq.company.toLowerCase().includes(q)) ||
         inq.project_type.toLowerCase().includes(q);
@@ -98,9 +99,9 @@ export const AdminInquiriesTab: React.FC<AdminInquiriesTabProps> = ({
           >
             <option value="all">All Statuses ({inquiries.length})</option>
             <option value="new">New ({inquiries.filter((i) => i.status === 'new').length})</option>
-            <option value="reviewing">Reviewing ({inquiries.filter((i) => i.status === 'reviewing').length})</option>
-            <option value="in_progress">In Progress ({inquiries.filter((i) => i.status === 'in_progress').length})</option>
-            <option value="completed">Completed ({inquiries.filter((i) => i.status === 'completed').length})</option>
+            <option value="reviewed">Reviewed ({inquiries.filter((i) => i.status === 'reviewed').length})</option>
+            <option value="in_discovery">In Discovery ({inquiries.filter((i) => i.status === 'in_discovery').length})</option>
+            <option value="contracted">Contracted ({inquiries.filter((i) => i.status === 'contracted').length})</option>
             <option value="archived">Archived ({inquiries.filter((i) => i.status === 'archived').length})</option>
           </select>
         </div>
@@ -179,18 +180,18 @@ export const AdminInquiriesTab: React.FC<AdminInquiriesTabProps> = ({
                       )}
                     </div>
 
-                    {/* UID Badge with Copy Button */}
-                    {inq.id && (
+                    {/* Receipt UID Badge with Copy Button */}
+                    {(inq.receipt_uid || inq.id) && (
                       <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-surface-deep border border-border-glass font-mono text-[11px]">
                         <span className="text-text-muted text-[9.5px] uppercase">UID:</span>
-                        <span className="font-bold text-cyan-400">{inq.id}</span>
+                        <span className="font-bold text-cyan-400">{inq.receipt_uid || inq.id}</span>
                         <button
                           type="button"
-                          onClick={() => handleCopyUid(inq.id)}
+                          onClick={() => handleCopyUid(inq.receipt_uid || inq.id)}
                           className="p-1 rounded hover:bg-surface-container text-text-muted hover:text-white transition-colors cursor-pointer"
                           title="Copy Receipt UID"
                         >
-                          {copiedUid === inq.id ? (
+                          {copiedUid === (inq.receipt_uid || inq.id) ? (
                             <Check className="w-3 h-3 text-emerald-400" />
                           ) : (
                             <Copy className="w-3 h-3" />
@@ -204,16 +205,16 @@ export const AdminInquiriesTab: React.FC<AdminInquiriesTabProps> = ({
                       className={`px-2.5 py-0.5 rounded-full text-[10px] font-mono uppercase font-bold border ${
                         inq.status === 'new'
                           ? 'bg-cyan-500/15 border-cyan-400 text-cyan-400'
-                          : inq.status === 'reviewing'
+                          : inq.status === 'reviewed'
                           ? 'bg-amber-500/15 border-amber-400 text-amber-400'
-                          : inq.status === 'in_progress'
+                          : inq.status === 'in_discovery'
                           ? 'bg-blue-500/15 border-blue-400 text-blue-400'
-                          : inq.status === 'completed'
+                          : inq.status === 'contracted'
                           ? 'bg-emerald-500/15 border-emerald-400 text-emerald-400'
                           : 'bg-surface-deep border-border-glass text-text-muted'
                       }`}
                     >
-                      {inq.status || 'new'}
+                      {(inq.status || 'new').replace('_', ' ')}
                     </span>
                   </div>
                 </div>
@@ -265,11 +266,11 @@ export const AdminInquiriesTab: React.FC<AdminInquiriesTabProps> = ({
                       }}
                       className="px-3 py-1.5 rounded-lg bg-surface-deep border border-border-glass text-xs font-mono text-white focus:outline-none focus:border-cyan-400 transition-colors cursor-pointer"
                     >
-                      <option value="new">new</option>
-                      <option value="reviewing">reviewing</option>
-                      <option value="in_progress">in_progress</option>
-                      <option value="completed">completed</option>
-                      <option value="archived">archived</option>
+                      <option value="new">New</option>
+                      <option value="reviewed">Reviewed</option>
+                      <option value="in_discovery">In Discovery</option>
+                      <option value="contracted">Contracted</option>
+                      <option value="archived">Archived</option>
                     </select>
                   </div>
 

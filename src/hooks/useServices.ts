@@ -1,11 +1,15 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { serviceOfferingsService } from '../services/serviceOfferingsService';
-import { Service } from '../types';
+import type { Database } from '../lib/supabase/types';
 
-export const useServices = () => {
+type ServiceInsert = Omit<Database['public']['Tables']['services']['Insert'], 'id'>;
+type ServiceUpdate = Database['public']['Tables']['services']['Update'];
+
+export const useServices = (enabled = true) => {
   return useQuery({
     queryKey: ['services'],
     queryFn: () => serviceOfferingsService.getAll(),
+    enabled,
   });
 };
 
@@ -13,12 +17,12 @@ export const useServiceMutations = () => {
   const queryClient = useQueryClient();
 
   const createMutation = useMutation({
-    mutationFn: (service: Partial<Service>) => serviceOfferingsService.create(service),
+    mutationFn: (service: ServiceInsert) => serviceOfferingsService.create(service),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['services'] }),
   });
 
   const updateMutation = useMutation({
-    mutationFn: ({ id, data }: { id: string; data: Partial<Service> }) =>
+    mutationFn: ({ id, data }: { id: string; data: ServiceUpdate }) =>
       serviceOfferingsService.update(id, data),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['services'] }),
   });
@@ -30,4 +34,3 @@ export const useServiceMutations = () => {
 
   return { createMutation, updateMutation, deleteMutation };
 };
-

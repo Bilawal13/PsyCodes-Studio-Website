@@ -1,73 +1,158 @@
-import { supabase, isSupabaseConfigured } from '../lib/supabase/client';
+import { supabase, isSupabaseConfigured, isDemoModeEnabled } from '../lib/supabase/client';
+import type { Database } from '../lib/supabase/types';
 import { PROJECTS } from '../data/mockData';
-import { Project } from '../types';
+import { Project, ProjectCategory, ProjectStatus } from '../types';
+
+type ProjectRow = Database['public']['Tables']['projects']['Row'];
+type ProjectInsert = Database['public']['Tables']['projects']['Insert'];
+type ProjectUpdate = Database['public']['Tables']['projects']['Update'];
+
+function mapRowToProject(row: ProjectRow): Project {
+  return {
+    id: row.id,
+    slug: row.slug,
+    title: row.title,
+    short_description: row.short_description,
+    description: row.description,
+    category: row.category as ProjectCategory,
+    category_label: row.category_label,
+    cover_image: row.cover_image,
+    logo: row.logo ?? undefined,
+    screenshots: row.screenshots ?? [],
+    technologies: row.technologies ?? [],
+    features: row.features ?? [],
+    project_url: row.project_url ?? undefined,
+    play_store_url: row.play_store_url ?? undefined,
+    github_url: row.github_url ?? undefined,
+    status: row.status as ProjectStatus,
+    featured: row.featured,
+    published: row.published,
+    display_order: row.display_order,
+    engineering_challenge: row.engineering_challenge ?? undefined,
+    core_architecture: row.core_architecture ?? undefined,
+    runtime_target: row.runtime_target ?? undefined,
+    state_paradigm: row.state_paradigm ?? undefined,
+    storage_engine: row.storage_engine ?? undefined,
+    created_at: row.created_at,
+    updated_at: row.updated_at,
+  };
+}
 
 export const projectService = {
+  /** Public query: returns only published projects ordered by display_order */
+  async getPublished(): Promise<Project[]> {
+    if (!isSupabaseConfigured()) {
+      if (isDemoModeEnabled()) {
+        return PROJECTS.filter((p) => p.published);
+      }
+      return PROJECTS.filter((p) => p.published);
+    }
+
+    const { data, error } = await supabase
+      .from('projects')
+      .select('*')
+      .eq('published', true)
+      .order('display_order', { ascending: true });
+
+    if (error) {
+      if (isDemoModeEnabled()) {
+        return PROJECTS.filter((p) => p.published);
+      }
+      throw new Error(`Failed to fetch published projects: ${error.message}`);
+    }
+
+    return (data ?? []).map(mapRowToProject);
+  },
+
+  /** Admin query: returns all projects including drafts (enforced by RLS) */
   async getAll(): Promise<Project[]> {
     if (!isSupabaseConfigured()) {
-      return PROJECTS;
+      if (isDemoModeEnabled()) return PROJECTS;
+      throw new Error('Supabase is not configured.');
     }
 
-    try {
-      const { data, error } = await supabase
-        .from('projects')
-        .select('*')
-        .order('display_order', { ascending: true });
+    const { data, error } = await supabase
+      .from('projects')
+      .select('*')
+      .order('display_order', { ascending: true });
 
-      if (error || !data || data.length === 0) {
-        return PROJECTS;
-      }
-
-      return data as unknown as Project[];
-    } catch {
-      return PROJECTS;
+    if (error) {
+      if (isDemoModeEnabled()) return PROJECTS;
+      throw new Error(`Failed to fetch projects: ${error.message}`);
     }
+
+    return (data ?? []).map(mapRowToProject);
   },
 
   async getBySlug(slug: string): Promise<Project | null> {
     if (!isSupabaseConfigured()) {
-      return PROJECTS.find((p) => p.slug === slug) || null;
+      return PROJECTS.find((p) => p.slug === slug && p.published) || null;
     }
 
-    try {
-      const { data, error } = await supabase
-        .from('projects')
-        .select('*')
-        .eq('slug', slug)
-        .single();
+    const { data, error } = await supabase
+      .from('projects')
+      .select('*')
+      .eq('slug', slug)
+      .eq('published', true)
+      .maybeSingle();
 
-      if (error || !data) {
-        return PROJECTS.find((p) => p.slug === slug) || null;
+    if (error) {
+      if (isDemoModeEnabled()) {
+        return PROJECTS.find((p) => p.slug === slug && p.published) || null;
       }
-
-      return data as unknown as Project;
-    } catch {
-      return PROJECTS.find((p) => p.slug === slug) || null;
+      throw new Error(`Failed to fetch project "${slug}": ${error.message}`);
     }
+
+    return data ? mapRowToProject(data) : null;
   },
 
-  async create(project: Partial<Project>): Promise<boolean> {
+  async create(project: Omit<ProjectInsert, 'id'>): Promise<Project> {
     if (!isSupabaseConfigured()) {
-      return false;
+      throw new Error('Supabase must be configured to create projects.');
     }
-    const { error } = await supabase.from('projects').insert(project as any);
-    return !error;
+
+    const { data, error } = await supabase
+      .from('projects')
+      .insert(project)
+      .select('*')
+      .single();
+
+    if (error || !data) {
+      throw new Error(error?.message || 'Failed to create project.');
+    }
+
+    return mapRowToProject(data);
   },
 
-  async update(id: string, project: Partial<Project>): Promise<boolean> {
+  async update(id: string, project: ProjectUpdate): Promise<Project> {
     if (!isSupabaseConfigured()) {
-      return false;
+      throw new Error('Supabase must be configured to update projects.');
     }
-    const { error } = await supabase.from('projects').update(project as any).eq('id', id);
-    return !error;
+
+    const { data, error } = await supabase
+      .from('projects')
+      .update(project)
+      .eq('id', id)
+      .select('*')
+      .single();
+
+    if (error || !data) {
+      throw new Error(error?.message || 'Failed to update project.');
+    }
+
+    return mapRowToProject(data);
   },
 
-  async delete(id: string): Promise<boolean> {
+  async delete(id: string): Promise<void> {
     if (!isSupabaseConfigured()) {
-      return false;
+      throw new Error('Supabase must be configured to delete projects.');
     }
+
     const { error } = await supabase.from('projects').delete().eq('id', id);
-    return !error;
-  }
+    if (error) {
+      throw new Error(error.message || 'Failed to delete project.');
+    }
+  },
 };
+
 export default projectService;

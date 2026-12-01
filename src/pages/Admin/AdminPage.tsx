@@ -23,7 +23,8 @@ import { useGames, useGameMutations } from '../../hooks/useGames';
 import { useServices, useServiceMutations } from '../../hooks/useServices';
 import { useInquiries, useInquiryMutations } from '../../hooks/useInquiries';
 import { isSupabaseConfigured, supabase } from '../../lib/supabase/client';
-import { Inquiry } from '../../types';
+import { verifyAdminSession } from '../../lib/supabase/auth';
+import { Inquiry, Project, ProjectCategory, ProjectStatus } from '../../types';
 
 type AdminTab = 'overview' | 'projects' | 'games' | 'services' | 'inquiries' | 'settings';
 
@@ -49,45 +50,34 @@ export const AdminPage: React.FC = () => {
 
   const [activeTab, setActiveTab] = useState<AdminTab>('overview');
   const [viewInquiry, setViewInquiry] = useState<Inquiry | null>(null);
+  const [statusFeedback, setStatusFeedback] = useState<{ type: 'ok' | 'error'; message: string } | null>(null);
 
-  // 1. Initial Session Handshake & Cleanup
+  const notify = (type: 'ok' | 'error', message: string) => {
+    setStatusFeedback({ type, message });
+    window.setTimeout(() => setStatusFeedback(null), 5000);
+  };
+
+  // 1. Verified Supabase Auth + Admin Role Handshake (never trusts sessionStorage flags)
   useEffect(() => {
-    // Purge any legacy localStorage flags immediately
     localStorage.removeItem('psy_admin_auth');
+    sessionStorage.removeItem('psy_admin_active_session');
 
     const checkSession = async () => {
-      const hasActiveSession = sessionStorage.getItem('psy_admin_active_session') === 'true';
-
-      if (hasActiveSession) {
-        setIsAuthenticated(true);
-      } else if (isSupabaseConfigured()) {
-        try {
-          const { data } = await supabase.auth.getSession();
-          if (data?.session) {
-            setIsAuthenticated(true);
-            sessionStorage.setItem('psy_admin_active_session', 'true');
-          } else {
-            setIsAuthenticated(false);
-          }
-        } catch {
-          setIsAuthenticated(false);
-        }
-      } else {
-        setIsAuthenticated(false);
-      }
-
+      const result = await verifyAdminSession();
+      setIsAuthenticated(result.isAdmin);
       setIsVerifyingSession(false);
     };
 
     checkSession();
 
-    // Listen for auth state changes
     if (isSupabaseConfigured()) {
-      const { data: authListener } = supabase.auth.onAuthStateChange((_event, session) => {
+      const { data: authListener } = supabase.auth.onAuthStateChange(async (_event, session) => {
         if (!session) {
           setIsAuthenticated(false);
-          sessionStorage.removeItem('psy_admin_active_session');
+          return;
         }
+        const result = await verifyAdminSession();
+        setIsAuthenticated(result.isAdmin);
       });
 
       return () => {
@@ -96,9 +86,7 @@ export const AdminPage: React.FC = () => {
     }
   }, []);
 
-  // 2. AUTO-LOCK ON NAVIGATION AWAY (ROUTE UNMOUNT)
-  // When leaving /psycodespc313adminarea, immediately revoke the session so Back/Forward history navigation
-  // cannot reopen the admin dashboard.
+  // 2. Clean up any legacy storage on unmount
   useEffect(() => {
     return () => {
       sessionStorage.removeItem('psy_admin_active_session');
@@ -110,10 +98,9 @@ export const AdminPage: React.FC = () => {
   useEffect(() => {
     if (!isAuthenticated) return;
 
-    let timeoutId: NodeJS.Timeout;
+    let timeoutId: ReturnType<typeof setTimeout>;
     const resetTimer = () => {
       clearTimeout(timeoutId);
-      // 10 minutes = 600,000 ms
       timeoutId = setTimeout(() => {
         handleLogout();
       }, 10 * 60 * 1000);
@@ -129,14 +116,18 @@ export const AdminPage: React.FC = () => {
     };
   }, [isAuthenticated]);
 
-  // Queries
-  const { data: projects = [] } = useProjects();
-  const { data: games = [] } = useGames();
-  const { data: services = [] } = useServices();
-  const { data: inquiries = [] } = useInquiries();
+  // Queries — enabled ONLY after verified admin authorization
+  const { data: projects = [] } = useProjects(isAuthenticated);
+  const { data: games = [] } = useGames(isAuthenticated);
+  const { data: services = [] } = useServices(isAuthenticated);
+  const { data: inquiries = [] } = useInquiries(isAuthenticated);
 
   // Mutations
-  const { createMutation: createProject, deleteMutation: deleteProject } = useProjectMutations();
+  const {
+    createMutation: createProject,
+    updateMutation: updateProject,
+    deleteMutation: deleteProject,
+  } = useProjectMutations();
   const { createMutation: createGame, deleteMutation: deleteGame } = useGameMutations();
   const { createMutation: createService, deleteMutation: deleteService } = useServiceMutations();
   const { updateStatusMutation: updateInquiryStatus } = useInquiryMutations();
@@ -154,30 +145,58 @@ export const AdminPage: React.FC = () => {
     setIsAuthenticated(false);
   };
 
-  const handleCreateProject = () => {
-    const title = prompt('Enter project title:');
-    if (!title) return;
-    const slug = title.toLowerCase().replace(/[^a-z0-9]+/g, '-');
-    createProject.mutate({
-      id: 'proj_' + Date.now(),
-      title,
-      slug,
-      short_description: 'High-performance engineering system',
-      description: 'Architected with modern paradigms.',
-      category: 'web',
-      category_label: 'Web & SaaS',
-      cover_image: '/assets/banner/banner_2.png',
-      technologies: ['TypeScript', 'Next.js', 'PostgreSQL'],
-      status: 'In Production',
-      featured: true,
-      published: true,
-      display_order: projects.length + 1,
+  const handleCreateProject = (payload: {
+    title: string;
+    slug: string;
+    short_description: string;
+    description: string;
+    category: ProjectCategory;
+    category_label: string;
+    cover_image: string;
+    technologies: string[];
+    status: ProjectStatus;
+    featured: boolean;
+    published: boolean;
+    display_order: number;
+  }) => {
+    createProject.mutate(payload, {
+      onSuccess: () => notify('ok', `Project "${payload.title}" saved to Supabase.`),
+      onError: (err) =>
+        notify('error', err instanceof Error ? err.message : 'Failed to create project.'),
     });
+  };
+
+  const handleToggleProjectPublish = (project: Project) => {
+    updateProject.mutate(
+      { id: project.id, data: { published: !project.published } },
+      {
+        onSuccess: () =>
+          notify('ok', `"${project.title}" is now ${!project.published ? 'published' : 'hidden as draft'}.`),
+        onError: (err) =>
+          notify('error', err instanceof Error ? err.message : 'Failed to update publish status.'),
+      }
+    );
+  };
+
+  const handleToggleProjectFeatured = (project: Project) => {
+    updateProject.mutate(
+      { id: project.id, data: { featured: !project.featured } },
+      {
+        onSuccess: () =>
+          notify('ok', `"${project.title}" ${!project.featured ? 'marked as featured' : 'removed from featured'}.`),
+        onError: (err) =>
+          notify('error', err instanceof Error ? err.message : 'Failed to update featured flag.'),
+      }
+    );
   };
 
   const handleDeleteProject = (id: string, title: string) => {
     if (confirm(`Delete project "${title}"?`)) {
-      deleteProject.mutate(id);
+      deleteProject.mutate(id, {
+        onSuccess: () => notify('ok', `Project "${title}" deleted.`),
+        onError: (err) =>
+          notify('error', err instanceof Error ? err.message : 'Failed to delete project.'),
+      });
     }
   };
 
@@ -185,27 +204,37 @@ export const AdminPage: React.FC = () => {
     const title = prompt('Enter game title:');
     if (!title) return;
     const slug = title.toLowerCase().replace(/[^a-z0-9]+/g, '-');
-    createGame.mutate({
-      id: 'game_' + Date.now(),
-      title,
-      slug,
-      category: 'arcade',
-      category_label: 'Arcade Prototype',
-      description: 'Interactive playable browser experience.',
-      thumbnail: '/assets/banner/banner_2.png',
-      cover_image: '/assets/banner/banner_2.png',
-      status: 'in_development',
-      status_label: 'In Development',
-      published: true,
-      featured: false,
-      display_order: games.length + 1,
-      engine_spec: 'Unity 6',
-    });
+    createGame.mutate(
+      {
+        title,
+        slug,
+        category: 'arcade',
+        category_label: 'Arcade Prototype',
+        description: 'Interactive playable browser experience.',
+        thumbnail: '/assets/banner/psycodes_banner_dark.png',
+        cover_image: '/assets/banner/psycodes_banner_dark.png',
+        status: 'in_development',
+        status_label: 'In Development',
+        published: true,
+        featured: false,
+        display_order: games.length + 1,
+        engine_spec: 'Unity 6',
+      },
+      {
+        onSuccess: () => notify('ok', `Game "${title}" created.`),
+        onError: (err) =>
+          notify('error', err instanceof Error ? err.message : 'Failed to create game.'),
+      }
+    );
   };
 
   const handleDeleteGame = (id: string, title: string) => {
     if (confirm(`Delete cabinet "${title}"?`)) {
-      deleteGame.mutate(id);
+      deleteGame.mutate(id, {
+        onSuccess: () => notify('ok', `Game "${title}" deleted.`),
+        onError: (err) =>
+          notify('error', err instanceof Error ? err.message : 'Failed to delete game.'),
+      });
     }
   };
 
@@ -213,30 +242,47 @@ export const AdminPage: React.FC = () => {
     const title = prompt('Enter service title:');
     if (!title) return;
     const slug = title.toLowerCase().replace(/[^a-z0-9]+/g, '-');
-    createService.mutate({
-      id: 'serv_' + Date.now(),
-      title,
-      slug,
-      discipline_tag: 'ENGINEERING',
-      badge: 'NEW SPRINT',
-      category: 'engineering',
-      description: 'High-velocity architecture and delivery sprint.',
-      icon: 'Cpu',
-      tech_stack: ['TypeScript', 'Python', 'Docker'],
-      deliverables: ['Production Source Code', 'Automated CI/CD Pipeline'],
-      display_order: services.length + 1,
-      published: true,
-    });
+    createService.mutate(
+      {
+        title,
+        slug,
+        discipline_tag: 'ENGINEERING',
+        badge: 'STUDIO SERVICE',
+        category: 'engineering',
+        description: 'Tailored architecture and engineering delivery.',
+        icon: 'Cpu',
+        tech_stack: ['TypeScript', 'React', 'PostgreSQL'],
+        deliverables: ['Production Source Code', 'Deployment Setup'],
+        display_order: services.length + 1,
+        published: true,
+      },
+      {
+        onSuccess: () => notify('ok', `Service "${title}" created.`),
+        onError: (err) =>
+          notify('error', err instanceof Error ? err.message : 'Failed to create service.'),
+      }
+    );
   };
 
   const handleDeleteService = (id: string, title: string) => {
     if (confirm(`Delete service "${title}"?`)) {
-      deleteService.mutate(id);
+      deleteService.mutate(id, {
+        onSuccess: () => notify('ok', `Service "${title}" deleted.`),
+        onError: (err) =>
+          notify('error', err instanceof Error ? err.message : 'Failed to delete service.'),
+      });
     }
   };
 
   const handleStatusChange = (id: string, status: NonNullable<Inquiry['status']>) => {
-    updateInquiryStatus.mutate({ id, status });
+    updateInquiryStatus.mutate(
+      { id, status },
+      {
+        onSuccess: () => notify('ok', `Inquiry status updated to "${status}".`),
+        onError: (err) =>
+          notify('error', err instanceof Error ? err.message : 'Failed to update inquiry status.'),
+      }
+    );
   };
 
   // Session verification loading state
@@ -320,6 +366,19 @@ export const AdminPage: React.FC = () => {
         })}
       </div>
 
+      {/* Mutation Feedback Banner */}
+      {statusFeedback && (
+        <div
+          className={`mb-6 px-4 py-3 rounded-xl border text-xs font-mono ${
+            statusFeedback.type === 'ok'
+              ? 'bg-emerald-500/10 border-emerald-500/35 text-emerald-300'
+              : 'bg-red-500/10 border-red-500/35 text-red-300'
+          }`}
+        >
+          {statusFeedback.message}
+        </div>
+      )}
+
       {/* TAB CONTENT DELEGATION */}
       {activeTab === 'overview' && (
         <AdminOverviewTab
@@ -343,6 +402,8 @@ export const AdminPage: React.FC = () => {
         <AdminProjectsTab
           projects={projects}
           onCreateProject={handleCreateProject}
+          onTogglePublish={handleToggleProjectPublish}
+          onToggleFeatured={handleToggleProjectFeatured}
           onDeleteProject={handleDeleteProject}
         />
       )}

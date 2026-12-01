@@ -90,12 +90,12 @@ export const InquiryDetailModal: React.FC<InquiryDetailModalProps> = ({
                     className={`px-2.5 py-1 rounded-lg text-[10.5px] font-mono uppercase font-bold border ${
                       inquiry.status === 'new'
                         ? 'bg-cyan-500/15 border-cyan-400 text-cyan-400'
-                        : inquiry.status === 'completed'
+                        : inquiry.status === 'contracted'
                         ? 'bg-emerald-500/15 border-emerald-400 text-emerald-400'
                         : 'bg-surface-deep border-border-glass text-text-muted'
                     }`}
                   >
-                    STATUS: {inquiry.status || 'new'}
+                    STATUS: {(inquiry.status || 'new').replace('_', ' ')}
                   </span>
                 </div>
               </div>

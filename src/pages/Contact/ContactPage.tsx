@@ -16,14 +16,13 @@ import {
   ArrowRight,
   Check,
   Copy,
-  Instagram,
   Linkedin,
-  Twitter,
   Github,
-  MessageSquare,
   CheckCircle2,
 } from 'lucide-react';
 import { inquiryService, SubmitResult } from '../../services/inquiryService';
+import { newsletterService } from '../../services/newsletterService';
+import { SEO } from '../../components/common/SEO';
 
 const LOGO_IMG = '/assets/logo/psycodes_new_logo_hd.png';
 
@@ -112,6 +111,7 @@ export const ContactPage: React.FC = () => {
   const [subject, setSubject] = useState(incomingSubject);
   const [budget, setBudget] = useState('');
   const [message, setMessage] = useState('');
+  const [honeypot, setHoneypot] = useState('');
 
   // Sync subject and smoothly scroll to the contact form when arriving from a service or combination link
   useEffect(() => {
@@ -129,11 +129,15 @@ export const ContactPage: React.FC = () => {
   // Submission State
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitResult, setSubmitResult] = useState<SubmitResult | null>(null);
+  const [submitError, setSubmitError] = useState<string | null>(null);
   const [copiedItem, setCopiedItem] = useState<string | null>(null);
 
   // Newsletter State
   const [newsletterEmail, setNewsletterEmail] = useState('');
-  const [newsletterSubscribed, setNewsletterSubscribed] = useState(false);
+  const [newsletterStatus, setNewsletterStatus] = useState<{
+    type: 'idle' | 'loading' | 'success' | 'error';
+    message?: string;
+  }>({ type: 'idle' });
 
   const handleCopy = (text: string, label: string) => {
     navigator.clipboard.writeText(text);
@@ -143,52 +147,50 @@ export const ContactPage: React.FC = () => {
 
   const handleFormSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!fullName || !emailAddress || !subject) return;
+    if (!fullName.trim() || !emailAddress.trim() || !subject.trim()) return;
 
     setIsSubmitting(true);
+    setSubmitError(null);
     try {
       const result = await inquiryService.submit({
-        name: fullName,
-        email: emailAddress,
-        project_type: subject,
-        budget: budget || 'Flexible',
+        name: fullName.trim(),
+        email: emailAddress.trim(),
+        project_type: subject.trim(),
+        budget: budget.trim() || 'Flexible',
         timeline: 'Standard',
         preferred_contact: 'Email',
-        description: message || `Subject: ${subject}`,
+        description: message.trim() || `Subject: ${subject.trim()}`,
         nda_requested: false,
+        honeypot,
       });
 
       setSubmitResult(result);
     } catch (err) {
-      console.error('Error submitting contact form:', err);
-      // Fallback local receipt
-      setSubmitResult({
-        success: true,
-        id: 'PSY-' + Math.floor(100000 + Math.random() * 900000),
-        receipt: {
-          uid: 'PSY-' + Math.floor(100000 + Math.random() * 900000),
-          name: fullName,
-          email: emailAddress,
-          project_type: subject,
-          budget: budget || 'Flexible',
-          timeline: 'Standard',
-          description: message || subject,
-          created_at: new Date().toISOString(),
-        },
-      });
+      setSubmitError(
+        err instanceof Error
+          ? err.message
+          : 'Unable to submit your inquiry right now. Please email psycodestech@gmail.com directly.'
+      );
     } finally {
       setIsSubmitting(false);
     }
   };
 
-  const handleNewsletterSubmit = (e: React.FormEvent) => {
+  const handleNewsletterSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newsletterEmail) return;
-    setNewsletterSubscribed(true);
-    setTimeout(() => {
+    if (!newsletterEmail.trim()) return;
+
+    setNewsletterStatus({ type: 'loading' });
+    try {
+      const res = await newsletterService.subscribe(newsletterEmail.trim(), 'contact_page');
+      setNewsletterStatus({ type: 'success', message: res.message });
       setNewsletterEmail('');
-      setNewsletterSubscribed(false);
-    }, 4000);
+    } catch (err) {
+      setNewsletterStatus({
+        type: 'error',
+        message: err instanceof Error ? err.message : 'Subscription failed. Please try again.',
+      });
+    }
   };
 
   const scrollToForm = () => {
@@ -200,6 +202,11 @@ export const ContactPage: React.FC = () => {
 
   return (
     <div className="relative min-h-screen bg-[#080C18] text-white selection:bg-[#00DDEB]/25 selection:text-[#00DDEB] pb-24 overflow-x-clip">
+      <SEO
+        title="Contact | PsyCodes Studio"
+        description="Start a project or discuss web, mobile, AI automation, game development, or cloud infrastructure with PsyCodes Studio."
+        url="https://www.psycodestudio.tech/contact"
+      />
       {/* Subtle Architectural Dot Matrix matching Studio, LAB & ARCADE */}
       <div
         aria-hidden="true"
@@ -480,10 +487,16 @@ export const ContactPage: React.FC = () => {
                 </p>
 
                 {/* Receipt Tag */}
-                <div className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white/5 border border-white/10 text-xs font-mono text-slate-400 mb-8">
+                <div className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white/5 border border-white/10 text-xs font-mono text-slate-400 mb-4">
                   <span>Receipt UID:</span>
                   <span className="text-[#00DDEB] font-bold">{submitResult.receipt?.uid || submitResult.id}</span>
                 </div>
+
+                {submitResult.emailWarning && (
+                  <p className="text-xs font-mono text-amber-300/90 bg-amber-500/10 border border-amber-400/25 rounded-xl px-4 py-2.5 mb-6 max-w-md mx-auto">
+                    {submitResult.emailWarning}
+                  </p>
+                )}
 
                 <div>
                   <button
@@ -511,6 +524,27 @@ export const ContactPage: React.FC = () => {
                 onSubmit={handleFormSubmit}
                 className="max-w-3xl mx-auto relative z-10 space-y-8 sm:space-y-10"
               >
+                {/* Honeypot anti-spam field */}
+                <input
+                  type="text"
+                  name="website"
+                  tabIndex={-1}
+                  autoComplete="off"
+                  value={honeypot}
+                  onChange={(e) => setHoneypot(e.target.value)}
+                  className="hidden"
+                  aria-hidden="true"
+                />
+
+                {submitError && (
+                  <div
+                    role="alert"
+                    className="p-4 rounded-xl bg-red-500/10 border border-red-500/35 text-xs font-mono text-red-300"
+                  >
+                    {submitError}
+                  </div>
+                )}
+
                 {/* Row 1: Full Name & Email Address */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 sm:gap-10">
                   <div className="space-y-2">
@@ -710,20 +744,18 @@ export const ContactPage: React.FC = () => {
                   Explore the Socials of PsyCodes Studio
                 </h3>
 
-                {/* Social Circle Buttons */}
+                {/* Social Circle Buttons (Verified PsyCodes Studio Channels) */}
                 <div className="flex flex-wrap items-center gap-3">
                   {[
-                    { name: 'Instagram', href: 'https://instagram.com', Icon: Instagram },
-                    { name: 'LinkedIn', href: 'https://linkedin.com', Icon: Linkedin },
-                    { name: 'X (Twitter)', href: 'https://twitter.com', Icon: Twitter },
-                    { name: 'GitHub', href: 'https://github.com', Icon: Github },
-                    { name: 'Discord', href: 'https://discord.com', Icon: MessageSquare },
+                    { name: 'GitHub', href: 'https://github.com/Bilawal13', Icon: Github },
+                    { name: 'LinkedIn', href: 'https://linkedin.com/in/bilawalferoze', Icon: Linkedin },
+                    { name: 'Email', href: 'mailto:psycodestech@gmail.com', Icon: Mail },
                   ].map(({ name, href, Icon }) => (
                     <motion.a
                       key={name}
                       href={href}
-                      target="_blank"
-                      rel="noopener noreferrer"
+                      target={href.startsWith('http') ? '_blank' : undefined}
+                      rel={href.startsWith('http') ? 'noopener noreferrer' : undefined}
                       aria-label={name}
                       whileHover={shouldReduceMotion ? undefined : { y: -3, scale: 1.08 }}
                       whileTap={shouldReduceMotion ? undefined : { scale: 0.95 }}
@@ -746,19 +778,21 @@ export const ContactPage: React.FC = () => {
                   <input
                     type="email"
                     required
+                    disabled={newsletterStatus.type === 'loading'}
                     value={newsletterEmail}
                     onChange={(e) => setNewsletterEmail(e.target.value)}
                     placeholder="Enter your email address"
-                    className="w-full bg-[#080C18]/70 border border-white/10 rounded-full px-5 py-3.5 pr-14 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-[#00DDEB]/50 transition-colors"
+                    className="w-full bg-[#080C18]/70 border border-white/10 rounded-full px-5 py-3.5 pr-14 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-[#00DDEB]/50 transition-colors disabled:opacity-60"
                   />
                   <motion.button
                     whileHover={shouldReduceMotion ? undefined : { scale: 1.08 }}
                     whileTap={shouldReduceMotion ? undefined : { scale: 0.94 }}
                     type="submit"
+                    disabled={newsletterStatus.type === 'loading'}
                     aria-label="Subscribe"
-                    className="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-[#00DDEB] hover:bg-[#33E5F0] text-[#080C18] flex items-center justify-center transition-colors cursor-pointer"
+                    className="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-[#00DDEB] hover:bg-[#33E5F0] text-[#080C18] flex items-center justify-center transition-colors cursor-pointer disabled:opacity-50"
                   >
-                    {newsletterSubscribed ? (
+                    {newsletterStatus.type === 'success' ? (
                       <Check className="w-3.5 h-3.5" />
                     ) : (
                       <Send className="w-3.5 h-3.5 -rotate-12 translate-x-0.5" />
@@ -766,9 +800,19 @@ export const ContactPage: React.FC = () => {
                   </motion.button>
                 </form>
 
+                {newsletterStatus.message && (
+                  <p
+                    className={`text-[11px] font-mono mt-2 ${
+                      newsletterStatus.type === 'error' ? 'text-red-300' : 'text-[#00DDEB]'
+                    }`}
+                  >
+                    {newsletterStatus.message}
+                  </p>
+                )}
+
                 <p className="text-[11px] text-slate-500 mt-2.5">
-                  By subscribing, you&apos;re accept our{' '}
-                  <Link to="/about" className="text-slate-300 hover:text-[#00DDEB] hover:underline">
+                  By subscribing, you accept our{' '}
+                  <Link to="/privacy" className="text-slate-300 hover:text-[#00DDEB] hover:underline">
                     Privacy Policy
                   </Link>
                 </p>
