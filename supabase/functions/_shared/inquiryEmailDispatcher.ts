@@ -197,9 +197,10 @@ export async function verifyTurnstileServerSide(params: {
       };
     }
 
-    if (expectedHostnames.length > 0 && typeof data.hostname === 'string') {
-      const normalizedHost = data.hostname.toLowerCase();
-      if (!expectedHostnames.map((h) => h.toLowerCase()).includes(normalizedHost)) {
+    if (expectedHostnames.length > 0) {
+      const normalizedHost =
+        typeof data.hostname === 'string' ? data.hostname.trim().toLowerCase() : '';
+      if (!normalizedHost || !expectedHostnames.map((h) => h.toLowerCase()).includes(normalizedHost)) {
         return {
           ok: false,
           status: 403,
@@ -208,12 +209,15 @@ export async function verifyTurnstileServerSide(params: {
       }
     }
 
-    if (expectedAction && typeof data.action === 'string' && data.action !== expectedAction) {
-      return {
-        ok: false,
-        status: 403,
-        error: 'Anti-spam verification action mismatch.',
-      };
+    if (expectedAction) {
+      const actualAction = typeof data.action === 'string' ? data.action.trim() : '';
+      if (!actualAction || actualAction !== expectedAction) {
+        return {
+          ok: false,
+          status: 403,
+          error: 'Anti-spam verification action mismatch.',
+        };
+      }
     }
 
     return { ok: true, status: 200 };
