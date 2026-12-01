@@ -222,29 +222,20 @@ export interface HomeServicesSectionProps {
 }
 
 /**
- * HomeServicesSection — Editorial Header + Scroll-Pinned 5-Pillar Stacking Deck.
- * Shared between Homepage and ServicesPage.
+ * Inner scroll-pinned deck component.
+ * Mounted ONLY after the services catalogue has resolved with at least one visible pillar,
+ * guaranteeing `containerRef.current` is attached to the 450vh `<section>` on initial mount
+ * so Framer Motion's `useScroll({ target: containerRef })` always binds its scroll listener
+ * (even on a cold hard-load of `/` or `/services` when TanStack Query starts in `isLoading`).
  */
-export const HomeServicesSection: React.FC<HomeServicesSectionProps> = ({
-  sectionId = 'services',
-  onExplorePillar,
-}) => {
-  const containerRef = useRef<HTMLDivElement>(null);
+const HomeServicesDeck: React.FC<{
+  sectionId: string;
+  pillars: ServicePillar[];
+  onExplorePillar?: (pillarId: string) => void;
+}> = ({ sectionId, pillars, onExplorePillar }) => {
+  const containerRef = useRef<HTMLElement>(null);
   const [activeCardIndex, setActiveCardIndex] = useState(0);
   const shouldReduceMotion = useReducedMotion();
-  const {
-    data: catalogData,
-    isLoading,
-    isError,
-    error,
-  } = usePublishedServices();
-  const { pillars, isEmpty } = useMemo(
-    () =>
-      mergeServicesCatalog(catalogData?.services ?? [], {
-        initialized: catalogData?.initialized ?? false,
-      }),
-    [catalogData]
-  );
 
   const { scrollYProgress } = useScroll({
     target: containerRef,
@@ -295,65 +286,6 @@ export const HomeServicesSection: React.FC<HomeServicesSectionProps> = ({
   };
 
   const activePillar = pillars[Math.min(activeCardIndex, Math.max(0, pillars.length - 1))];
-
-  if (isLoading || isError || isEmpty || !activePillar) {
-    return (
-      <section
-        id={sectionId}
-        className="relative w-full min-h-[70vh] flex flex-col justify-center py-20 bg-[#080C18] border-b border-white/[0.07] text-left px-5 sm:px-6 lg:px-8"
-      >
-        <div className="max-w-[1240px] w-full mx-auto">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-2 lg:gap-8 items-end mb-10">
-            <div className="lg:col-span-7">
-              <span className="font-mono text-[11px] uppercase tracking-[0.26em] text-slate-500 block mb-1.5">
-                WHAT WE DO
-              </span>
-              <h2 className="font-display text-2xl sm:text-3xl lg:text-[2.45rem] font-bold tracking-[-0.035em] text-white leading-[1.06]">
-                Everything you need to{' '}
-                <span className="bg-gradient-to-r from-[#00DDEB] via-[#6D8BFF] to-[#A78BFA] bg-clip-text text-transparent">
-                  build, launch, and grow.
-                </span>
-              </h2>
-            </div>
-            <div className="lg:col-span-5 lg:pb-0.5">
-              <p className="font-sans text-xs sm:text-sm text-slate-400 leading-relaxed max-w-lg font-normal">
-                From the first concept to the finished product, explore the capabilities that bring your ideas to life.
-              </p>
-            </div>
-          </div>
-
-          {isLoading ? (
-            <div className="rounded-[24px] bg-[#101426]/70 border border-white/[0.08] p-10 h-[360px] animate-pulse" />
-          ) : isError ? (
-            <div className="rounded-[24px] bg-[#101426]/70 border border-red-500/30 p-10 text-center max-w-2xl mx-auto">
-              <p className="font-mono text-xs uppercase tracking-wider text-red-400 mb-2">
-                Services Temporarily Unavailable
-              </p>
-              <p className="text-sm text-slate-300">
-                {error instanceof Error ? error.message : 'Unable to load services catalogue right now.'}
-              </p>
-            </div>
-          ) : (
-            <div className="rounded-[24px] bg-[#101426]/70 border border-white/10 p-10 text-center max-w-2xl mx-auto">
-              <p className="font-mono text-xs uppercase tracking-wider text-[#00DDEB] mb-2">
-                Services Catalogue Updating
-              </p>
-              <p className="text-sm text-slate-300 mb-5">
-                Our service offerings are currently being updated. Reach out directly to discuss your project.
-              </p>
-              <Link
-                to="/contact"
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#00DDEB] text-[#080C18] font-mono text-xs uppercase tracking-wider font-bold"
-              >
-                <span>Start a Project</span>
-                <ArrowRight className="w-3.5 h-3.5" />
-              </Link>
-            </div>
-          )}
-        </div>
-      </section>
-    );
-  }
 
   return (
     <section
@@ -432,6 +364,96 @@ export const HomeServicesSection: React.FC<HomeServicesSectionProps> = ({
         </div>
       </div>
     </section>
+  );
+};
+
+/**
+ * HomeServicesSection — Editorial Header + Scroll-Pinned 5-Pillar Stacking Deck.
+ * Shared between Homepage and ServicesPage.
+ */
+export const HomeServicesSection: React.FC<HomeServicesSectionProps> = ({
+  sectionId = 'services',
+  onExplorePillar,
+}) => {
+  const {
+    data: catalogData,
+    isLoading,
+    isError,
+    error,
+  } = usePublishedServices();
+  const { pillars, isEmpty } = useMemo(
+    () =>
+      mergeServicesCatalog(catalogData?.services ?? [], {
+        initialized: catalogData?.initialized ?? false,
+      }),
+    [catalogData]
+  );
+
+  if (isLoading || isError || isEmpty || pillars.length === 0) {
+    return (
+      <section
+        id={sectionId}
+        className="relative w-full min-h-[70vh] flex flex-col justify-center py-20 bg-[#080C18] border-b border-white/[0.07] text-left px-5 sm:px-6 lg:px-8"
+      >
+        <div className="max-w-[1240px] w-full mx-auto">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-2 lg:gap-8 items-end mb-10">
+            <div className="lg:col-span-7">
+              <span className="font-mono text-[11px] uppercase tracking-[0.26em] text-slate-500 block mb-1.5">
+                WHAT WE DO
+              </span>
+              <h2 className="font-display text-2xl sm:text-3xl lg:text-[2.45rem] font-bold tracking-[-0.035em] text-white leading-[1.06]">
+                Everything you need to{' '}
+                <span className="bg-gradient-to-r from-[#00DDEB] via-[#6D8BFF] to-[#A78BFA] bg-clip-text text-transparent">
+                  build, launch, and grow.
+                </span>
+              </h2>
+            </div>
+            <div className="lg:col-span-5 lg:pb-0.5">
+              <p className="font-sans text-xs sm:text-sm text-slate-400 leading-relaxed max-w-lg font-normal">
+                From the first concept to the finished product, explore the capabilities that bring your ideas to life.
+              </p>
+            </div>
+          </div>
+
+          {isLoading ? (
+            <div className="rounded-[24px] bg-[#101426]/70 border border-white/[0.08] p-10 h-[360px] animate-pulse" />
+          ) : isError ? (
+            <div className="rounded-[24px] bg-[#101426]/70 border border-red-500/30 p-10 text-center max-w-2xl mx-auto">
+              <p className="font-mono text-xs uppercase tracking-wider text-red-400 mb-2">
+                Services Temporarily Unavailable
+              </p>
+              <p className="text-sm text-slate-300">
+                {error instanceof Error ? error.message : 'Unable to load services catalogue right now.'}
+              </p>
+            </div>
+          ) : (
+            <div className="rounded-[24px] bg-[#101426]/70 border border-white/10 p-10 text-center max-w-2xl mx-auto">
+              <p className="font-mono text-xs uppercase tracking-wider text-[#00DDEB] mb-2">
+                Services Catalogue Updating
+              </p>
+              <p className="text-sm text-slate-300 mb-5">
+                Our service offerings are currently being updated. Reach out directly to discuss your project.
+              </p>
+              <Link
+                to="/contact"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#00DDEB] text-[#080C18] font-mono text-xs uppercase tracking-wider font-bold"
+              >
+                <span>Start a Project</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </Link>
+            </div>
+          )}
+        </div>
+      </section>
+    );
+  }
+
+  return (
+    <HomeServicesDeck
+      sectionId={sectionId}
+      pillars={pillars}
+      onExplorePillar={onExplorePillar}
+    />
   );
 };
 

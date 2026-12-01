@@ -217,6 +217,20 @@ describe('Final Remaining Production Fixes — Regression & Security Suite', () 
       });
       expect(seoRoutes).toEqual([]);
     });
+
+    it('isolates useScroll(target: containerRef) inside HomeServicesDeck so it never mounts with a null ref during isLoading', () => {
+      const src = fs.readFileSync(
+        path.resolve('src/components/home/HomeServicesSection.tsx'),
+        'utf8'
+      );
+      const deckIdx = src.indexOf('const HomeServicesDeck');
+      const useScrollIdx = src.indexOf('const { scrollYProgress } = useScroll({');
+      const outerIdx = src.indexOf('export const HomeServicesSection');
+      expect(deckIdx).toBeGreaterThan(-1);
+      expect(useScrollIdx).toBeGreaterThan(deckIdx);
+      expect(useScrollIdx).toBeLessThan(outerIdx);
+      expect(src).toContain('<HomeServicesDeck');
+    });
   });
 
   // ============================================================================
