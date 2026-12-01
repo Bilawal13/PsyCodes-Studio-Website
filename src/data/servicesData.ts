@@ -50,6 +50,7 @@ export interface ServicePillar {
   benefits: string[];
   intro: string;
   positioning: string;
+  outcomeStatement: string;
   ctaLabel: string;
   accent: {
     hex: string;
@@ -152,6 +153,7 @@ export const SERVICE_PILLARS: ServicePillar[] = [
     intro:
       'We build digital products, platforms and experiences engineered around your business.',
     positioning: 'We build digital products.',
+    outcomeStatement: 'From an idea to a working digital product.',
     ctaLabel: 'Discuss an Engineering Project',
     accent: {
       hex: '#4263EB',
@@ -295,6 +297,7 @@ export const SERVICE_PILLARS: ServicePillar[] = [
     intro:
       'We make businesses smarter, faster and more efficient through AI and intelligent automation.',
     positioning: 'We make businesses smarter.',
+    outcomeStatement: 'Less repetitive work. More intelligent workflows.',
     ctaLabel: 'Explore AI & Automation',
     accent: {
       hex: '#7957D5',
@@ -414,6 +417,7 @@ export const SERVICE_PILLARS: ServicePillar[] = [
     intro:
       'We transform products and ideas into compelling digital content.',
     positioning: 'We create content that captures attention.',
+    outcomeStatement: 'Visual content designed to make your brand stand out.',
     ctaLabel: 'Start a Content Campaign',
     accent: {
       hex: '#EC4899',
@@ -545,6 +549,7 @@ export const SERVICE_PILLARS: ServicePillar[] = [
     intro:
       'We give businesses a distinctive visual identity and design language.',
     positioning: 'We give ideas their visual identity.',
+    outcomeStatement: 'A consistent identity and experience across every touchpoint.',
     ctaLabel: 'Shape Your Brand Identity',
     accent: {
       hex: '#F59E0B',
@@ -672,6 +677,7 @@ export const SERVICE_PILLARS: ServicePillar[] = [
     intro:
       'We deploy, scale, and maintain digital products with reliable cloud infrastructure and automated workflows.',
     positioning: 'We deploy, scale, and maintain digital products.',
+    outcomeStatement: 'Reliable infrastructure to launch and support your products.',
     ctaLabel: 'Discuss Cloud & DevOps',
     accent: {
       hex: '#00DDEB',

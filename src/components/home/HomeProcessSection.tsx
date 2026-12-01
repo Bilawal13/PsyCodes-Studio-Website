@@ -1,270 +1,182 @@
-import React from 'react';
-import { motion } from 'framer-motion';
-import { Compass, Layers, Code2, Rocket, Activity, CheckCircle2, ArrowRight } from 'lucide-react';
+import React, { useRef } from 'react';
+import { motion, useScroll, useTransform, useReducedMotion } from 'framer-motion';
+import { Compass, PenTool, Code2, Rocket, TrendingUp } from 'lucide-react';
 
-interface Stage {
+interface DeliveryStage {
   number: string;
-  name: string;
+  title: string;
   tagline: string;
-  category: string;
   description: string;
-  deliverables: string[];
   icon: React.ReactNode;
-  gradientBg: string;
-  borderColor: string;
-  borderHover: string;
-  shadow: string;
-  shadowHover: string;
-  aura: string;
-  badgeBg: string;
-  badgeBorder: string;
-  badgeText: string;
-  numberRing: string;
-  numberText: string;
-  tagBg: string;
-  tagText: string;
 }
 
-const STAGES: Stage[] = [
+const DELIVERY_STAGES: DeliveryStage[] = [
   {
     number: '01',
-    name: 'Discover',
-    tagline: 'Feasibility & Specs',
-    category: 'Scope & Architecture',
-    description: 'Audit architectural constraints, define technical specifications, and establish deterministic milestone blueprints.',
-    deliverables: ['Technical RFC', 'Data Schemas', 'Milestone Spec'],
-    icon: <Compass className="w-4 h-4 text-cyan-300" />,
-    gradientBg: 'bg-gradient-to-br from-cyan-950/45 via-[#0e131d]/85 to-[#090A0C]',
-    borderColor: 'border-cyan-500/30',
-    borderHover: 'group-hover:border-cyan-400/80',
-    shadow: 'shadow-[0_15px_35px_rgba(0,0,0,0.7),0_0_20px_rgba(34,211,238,0.1)]',
-    shadowHover: 'group-hover:shadow-[0_20px_45px_rgba(0,0,0,0.8),0_0_35px_rgba(34,211,238,0.25)]',
-    aura: 'bg-cyan-400/15 group-hover:bg-cyan-400/25',
-    badgeBg: 'bg-cyan-950/70',
-    badgeBorder: 'border-cyan-500/30',
-    badgeText: 'text-cyan-300',
-    numberRing: 'border-cyan-400/40 bg-cyan-950/90 shadow-[0_0_12px_rgba(34,211,238,0.4)]',
-    numberText: 'text-cyan-300',
-    tagBg: 'bg-cyan-950/60 border-cyan-500/25',
-    tagText: 'text-cyan-300/90',
+    title: 'Discover',
+    tagline: 'Understand the vision.',
+    description:
+      'We learn about your goals, audience, requirements, and constraints before defining a clear project direction.',
+    icon: <Compass className="w-4 h-4" />,
   },
   {
     number: '02',
-    name: 'Design',
-    tagline: 'Tokens & Prototype',
-    category: 'UI & System Design',
-    description: 'Architect token hierarchies, responsive component libraries, and ergonomic prototype flows with locked 60FPS gestures.',
-    deliverables: ['Design System', 'Spatial Flows', 'Interactive State'],
-    icon: <Layers className="w-4 h-4 text-sky-300" />,
-    gradientBg: 'bg-gradient-to-br from-sky-950/45 via-[#0e131d]/85 to-[#090A0C]',
-    borderColor: 'border-sky-500/30',
-    borderHover: 'group-hover:border-sky-400/80',
-    shadow: 'shadow-[0_15px_35px_rgba(0,0,0,0.7),0_0_20px_rgba(56,189,248,0.1)]',
-    shadowHover: 'group-hover:shadow-[0_20px_45px_rgba(0,0,0,0.8),0_0_35px_rgba(56,189,248,0.25)]',
-    aura: 'bg-sky-400/15 group-hover:bg-sky-400/25',
-    badgeBg: 'bg-sky-950/70',
-    badgeBorder: 'border-sky-500/30',
-    badgeText: 'text-sky-300',
-    numberRing: 'border-sky-400/40 bg-sky-950/90 shadow-[0_0_12px_rgba(56,189,248,0.4)]',
-    numberText: 'text-sky-300',
-    tagBg: 'bg-sky-950/60 border-sky-500/25',
-    tagText: 'text-sky-300/90',
+    title: 'Design',
+    tagline: 'Shape the experience.',
+    description:
+      'We plan the structure, user experience, and visual direction before moving into development.',
+    icon: <PenTool className="w-4 h-4" />,
   },
   {
     number: '03',
-    name: 'Develop',
-    tagline: 'Core Engineering',
-    category: 'Engine & Core Code',
-    description: 'Implement type-safe engines, real-time sync, and distributed APIs backed by automated test suites and CI pipelines.',
-    deliverables: ['Type-Safe Core', 'Automated CI/CD', 'API Contracts'],
-    icon: <Code2 className="w-4 h-4 text-purple-300" />,
-    gradientBg: 'bg-gradient-to-br from-purple-950/45 via-[#0e131d]/85 to-[#090A0C]',
-    borderColor: 'border-purple-500/30',
-    borderHover: 'group-hover:border-purple-400/80',
-    shadow: 'shadow-[0_15px_35px_rgba(0,0,0,0.7),0_0_20px_rgba(168,85,247,0.1)]',
-    shadowHover: 'group-hover:shadow-[0_20px_45px_rgba(0,0,0,0.8),0_0_35px_rgba(168,85,247,0.25)]',
-    aura: 'bg-purple-500/15 group-hover:bg-purple-500/25',
-    badgeBg: 'bg-purple-950/70',
-    badgeBorder: 'border-purple-500/30',
-    badgeText: 'text-purple-300',
-    numberRing: 'border-purple-400/40 bg-purple-950/90 shadow-[0_0_12px_rgba(168,85,247,0.4)]',
-    numberText: 'text-purple-300',
-    tagBg: 'bg-purple-950/60 border-purple-500/25',
-    tagText: 'text-purple-300/90',
+    title: 'Develop',
+    tagline: 'Bring it to life.',
+    description:
+      'We build the product, integrate its core features, and refine it through continuous feedback.',
+    icon: <Code2 className="w-4 h-4" />,
   },
   {
     number: '04',
-    name: 'Deploy',
-    tagline: 'Zero-Downtime Mesh',
-    category: 'Rollout & Verification',
-    description: 'Execute multi-region container orchestration, SSL/TLS edge audits, and zero-downtime production rollouts.',
-    deliverables: ['Multi-Region Grid', 'Zero-Downtime', 'TLS Security'],
-    icon: <Rocket className="w-4 h-4 text-emerald-300" />,
-    gradientBg: 'bg-gradient-to-br from-emerald-950/45 via-[#0e131d]/85 to-[#090A0C]',
-    borderColor: 'border-emerald-500/30',
-    borderHover: 'group-hover:border-emerald-400/80',
-    shadow: 'shadow-[0_15px_35px_rgba(0,0,0,0.7),0_0_20px_rgba(16,185,129,0.1)]',
-    shadowHover: 'group-hover:shadow-[0_20px_45px_rgba(0,0,0,0.8),0_0_35px_rgba(16,185,129,0.25)]',
-    aura: 'bg-emerald-400/15 group-hover:bg-emerald-400/25',
-    badgeBg: 'bg-emerald-950/70',
-    badgeBorder: 'border-emerald-500/30',
-    badgeText: 'text-emerald-300',
-    numberRing: 'border-emerald-400/40 bg-emerald-950/90 shadow-[0_0_12px_rgba(16,185,129,0.4)]',
-    numberText: 'text-emerald-300',
-    tagBg: 'bg-emerald-950/60 border-emerald-500/25',
-    tagText: 'text-emerald-300/90',
+    title: 'Deploy',
+    tagline: 'Ready for the real world.',
+    description:
+      'We test, prepare, and launch your product with the necessary infrastructure and deployment setup.',
+    icon: <Rocket className="w-4 h-4" />,
   },
   {
     number: '05',
-    name: 'Evolve',
-    tagline: 'Telemetry & Scale',
-    category: 'Telemetry & Scale',
-    description: 'Maintain continuous telemetry streams, resolve latency bottlenecks, and scale infrastructure as your volume surges.',
-    deliverables: ['Prometheus Logs', 'Latency Tuning', 'Growth Sprints'],
-    icon: <Activity className="w-4 h-4 text-[#D2FF3A]" />,
-    gradientBg: 'bg-gradient-to-br from-lime-950/45 via-[#0e131d]/85 to-[#090A0C]',
-    borderColor: 'border-lime-500/30',
-    borderHover: 'group-hover:border-lime-400/80',
-    shadow: 'shadow-[0_15px_35px_rgba(0,0,0,0.7),0_0_20px_rgba(210,255,58,0.1)]',
-    shadowHover: 'group-hover:shadow-[0_20px_45px_rgba(0,0,0,0.8),0_0_35px_rgba(210,255,58,0.25)]',
-    aura: 'bg-lime-400/15 group-hover:bg-lime-400/25',
-    badgeBg: 'bg-lime-950/70',
-    badgeBorder: 'border-lime-500/30',
-    badgeText: 'text-lime-300',
-    numberRing: 'border-lime-400/40 bg-lime-950/90 shadow-[0_0_12px_rgba(210,255,58,0.4)]',
-    numberText: 'text-[#D2FF3A]',
-    tagBg: 'bg-lime-950/60 border-lime-500/25',
-    tagText: 'text-lime-300/90',
+    title: 'Evolve',
+    tagline: 'Improve and grow.',
+    description:
+      'We help maintain, refine, and improve your product as your requirements and audience grow.',
+    icon: <TrendingUp className="w-4 h-4" />,
   },
 ];
 
+/**
+ * HomeProcessSection — Redesigned Five-Stage Delivery Framework
+ * Clean editorial vertical timeline with oversized stage typography,
+ * a continuous scroll-linked progression rail, and customer-friendly copy.
+ */
 export const HomeProcessSection: React.FC = () => {
+  const timelineRef = useRef<HTMLDivElement>(null);
+  const shouldReduceMotion = useReducedMotion();
+
+  const { scrollYProgress } = useScroll({
+    target: timelineRef,
+    offset: ['start 75%', 'end 65%'],
+  });
+
+  const railScaleY = useTransform(scrollYProgress, [0, 1], [0, 1]);
+
   return (
-    <section className="relative w-full py-20 sm:py-28 bg-[#090A0C] border-b border-surface-border-subtle text-left overflow-hidden" id="process">
-      {/* Background Ambient Glows */}
-      <div className="absolute top-1/3 left-1/2 -translate-x-1/2 w-[900px] h-[400px] bg-cyan-500/5 blur-[160px] pointer-events-none -z-10" />
-      <div className="absolute bottom-10 right-1/4 w-[600px] h-[300px] bg-purple-600/5 blur-[140px] pointer-events-none -z-10" />
+    <section
+      id="process"
+      className="relative w-full py-24 sm:py-32 lg:py-36 bg-[#080C18] border-b border-white/[0.07] overflow-hidden text-left"
+    >
+      {/* Restrained Atmospheric Ambient Depth */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute top-1/4 right-0 w-[520px] h-[420px] rounded-full bg-[#4263EB]/[0.07] blur-[150px] -z-10"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute bottom-1/4 left-0 w-[440px] h-[360px] rounded-full bg-[#7957D5]/[0.06] blur-[140px] -z-10"
+      />
 
-      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 w-full">
-        {/* ================= SECTION HEADER ================= */}
-        <div className="flex flex-col items-center text-center gap-4 mb-14 sm:mb-18 max-w-3xl mx-auto">
-          <h2 className="font-display text-3xl sm:text-5xl lg:text-6xl font-bold tracking-[-0.03em] text-white leading-[1.08]">
-            Five-stage delivery framework.
-          </h2>
-          <p className="font-sans text-base sm:text-lg text-slate-400 leading-relaxed max-w-2xl font-normal">
-            A transparent, iterative execution model designed to eliminate technical uncertainty and guarantee rapid, deterministic releases.
-          </p>
-        </div>
-
-        {/* ================= PIPELINE TRACK WITH TRAVELING ENERGY BEAM ================= */}
-        <div className="relative mb-6 hidden lg:block">
-          {/* Static Track Guide */}
-          <div className="absolute top-1/2 left-6 right-6 h-[2px] bg-gradient-to-r from-cyan-500/20 via-purple-500/20 to-lime-500/20 -translate-y-1/2" />
-          
-          {/* Traveling Animated Pulse Beam */}
-          <div className="absolute top-1/2 left-6 right-6 h-[2px] -translate-y-1/2 overflow-hidden pointer-events-none">
-            <motion.div
-              className="h-full w-48 bg-gradient-to-r from-transparent via-cyan-400 via-purple-400 to-transparent blur-[1px]"
-              animate={{ x: ['-100%', '800%'] }}
-              transition={{ repeat: Infinity, duration: 4.5, ease: 'linear' }}
-            />
+      <div className="max-w-[1440px] mx-auto px-5 sm:px-6 lg:px-8 w-full">
+        {/* ================= A. EDITORIAL SECTION INTRODUCTION ================= */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-12 items-end mb-16 sm:mb-24">
+          <div className="lg:col-span-7">
+            <span className="font-mono text-xs uppercase tracking-[0.26em] text-slate-500 block mb-4">
+              HOW WE WORK
+            </span>
+            <h2 className="font-display text-3xl sm:text-5xl lg:text-[3.75rem] font-bold tracking-[-0.035em] leading-[1.06] text-white">
+              From first idea to{' '}
+              <span className="bg-gradient-to-r from-[#00DDEB] via-[#6D8BFF] to-[#A78BFA] bg-clip-text text-transparent">
+                what comes next.
+              </span>
+            </h2>
           </div>
 
-          {/* Stepper Node Points Across the Grid */}
-          <div className="relative z-10 grid grid-cols-5 gap-5">
-            {STAGES.map((stage, idx) => (
-              <div key={stage.number} className="flex items-center justify-center">
-                <div className="flex items-center gap-2 px-3 py-1 rounded-full bg-[#090A0C] border border-white/10 text-[10px] font-mono text-slate-400">
-                  <span className={`w-1.5 h-1.5 rounded-full ${idx === 0 ? 'bg-cyan-400' : idx === 1 ? 'bg-sky-400' : idx === 2 ? 'bg-purple-400' : idx === 3 ? 'bg-emerald-400' : 'bg-[#D2FF3A]'} animate-pulse`} />
-                  <span>PHASE {stage.number}</span>
-                </div>
-              </div>
-            ))}
+          <div className="lg:col-span-5 lg:pb-1">
+            <p className="font-sans text-base sm:text-lg text-slate-400 leading-relaxed max-w-lg font-normal">
+              Every project follows a thoughtful process that keeps the work focused, collaborative, and moving forward.
+            </p>
           </div>
         </div>
 
-        {/* ================= 5 LIQUID GLASS PIPELINE STAGE CARDS ================= */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-5 relative z-10">
-          {STAGES.map((stage) => (
-            <div
-              key={stage.number}
-              className={`p-6 sm:p-7 rounded-2xl liquid-glass-card ${stage.gradientBg} border ${stage.borderColor} ${stage.borderHover} ${stage.shadow} ${stage.shadowHover} group flex flex-col justify-between transition-all duration-300 relative overflow-hidden hover:-translate-y-1.5 cursor-default`}
-            >
-              <div className="liquid-glass-sheen" />
-              <div className="liquid-glass-lip" />
+        {/* ================= B. CONTINUOUS FIVE-STAGE EDITORIAL TIMELINE ================= */}
+        <div ref={timelineRef} className="relative">
+          {/* Continuous Vertical Connecting Rail */}
+          <div
+            aria-hidden="true"
+            className="absolute left-[11px] sm:left-[15px] top-4 bottom-4 w-px bg-white/[0.08]"
+          />
+          {/* Scroll-Linked Illuminated Progression Line */}
+          <motion.div
+            aria-hidden="true"
+            style={{
+              scaleY: shouldReduceMotion ? 1 : railScaleY,
+              transformOrigin: 'top',
+            }}
+            className="absolute left-[11px] sm:left-[15px] top-4 bottom-4 w-px bg-gradient-to-b from-[#4263EB] via-[#00DDEB] to-[#7957D5]"
+          />
 
-              {/* Ambient Corner Aura */}
-              <div className={`absolute -top-12 -right-12 w-32 h-32 rounded-full ${stage.aura} blur-2xl pointer-events-none transition-all duration-300`} />
+          <div className="divide-y divide-white/[0.07] border-y border-white/[0.07]">
+            {DELIVERY_STAGES.map((stage, idx) => (
+              <motion.article
+                key={stage.number}
+                initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 18 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.25 }}
+                transition={{
+                  duration: 0.55,
+                  delay: idx * 0.05,
+                  ease: [0.22, 1, 0.36, 1],
+                }}
+                className="group relative pl-10 sm:pl-14 lg:pl-16 py-9 sm:py-11 lg:py-12 transition-colors duration-300 hover:bg-white/[0.018]"
+              >
+                {/* Timeline Stage Node Dot */}
+                <span
+                  aria-hidden="true"
+                  className="absolute left-[6px] sm:left-[10px] top-11 sm:top-13 w-[11px] h-[11px] rounded-full bg-[#080C18] border-2 border-white/25 group-hover:border-[#00DDEB] group-hover:bg-[#00DDEB]/20 transition-colors duration-300"
+                />
 
-              {/* Card Top: Number Ring + Stage Icon */}
-              <div className="relative z-10 mb-5">
-                <div className="flex items-center justify-between mb-4">
-                  {/* Glowing Stage Number Pill */}
-                  <div className={`w-9 h-9 rounded-xl border ${stage.numberRing} font-mono text-xs font-bold ${stage.numberText} flex items-center justify-center tracking-tight transition-transform duration-300 group-hover:scale-110`}>
-                    {stage.number}
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-8 items-start lg:items-center">
+                  {/* Stage Number */}
+                  <div className="lg:col-span-2 flex items-center gap-3">
+                    <span className="font-display text-4xl sm:text-5xl lg:text-[3.5rem] font-bold tracking-tight leading-none text-white/15 group-hover:text-[#00DDEB] transition-colors duration-300 select-none">
+                      {stage.number}
+                    </span>
                   </div>
 
-                  {/* Icon Box */}
-                  <div className={`w-8 h-8 rounded-lg border ${stage.badgeBorder} ${stage.badgeBg} flex items-center justify-center shadow-sm`}>
-                    {stage.icon}
+                  {/* Stage Title & Tagline */}
+                  <div className="lg:col-span-4">
+                    <h3 className="font-display text-2xl sm:text-3xl font-bold text-white tracking-tight leading-tight group-hover:text-white transition-colors">
+                      {stage.title}
+                    </h3>
+                    <p className="font-mono text-xs sm:text-[13px] text-[#6D8BFF] group-hover:text-[#00DDEB] transition-colors mt-1.5">
+                      {stage.tagline}
+                    </p>
                   </div>
-                </div>
 
-                {/* Category & Title */}
-                <div className="text-[10px] font-mono tracking-wider uppercase text-text-subtle mb-1">
-                  {stage.category}
-                </div>
-                <h3 className="font-display text-xl sm:text-2xl font-bold text-white tracking-tight group-hover:text-white transition-colors">
-                  {stage.name}
-                </h3>
-                <div className={`text-xs font-mono font-medium ${stage.badgeText} mt-0.5`}>
-                  {stage.tagline}
-                </div>
+                  {/* Concise Customer-Facing Description */}
+                  <div className="lg:col-span-5">
+                    <p className="font-sans text-sm sm:text-base text-slate-400 group-hover:text-slate-300 leading-relaxed transition-colors max-w-xl">
+                      {stage.description}
+                    </p>
+                  </div>
 
-                {/* Narrative Description */}
-                <p className="text-xs text-slate-300 mt-3 leading-relaxed font-normal">
-                  {stage.description}
-                </p>
-              </div>
-
-              {/* Card Bottom: Deliverables Micro-HUD */}
-              <div className="relative z-10 pt-4 border-t border-white/10 mt-auto">
-                <div className="text-[10px] font-mono uppercase tracking-wider text-slate-400 mb-2 font-medium">
-                  Deliverables
-                </div>
-                <div className="flex flex-col gap-1.5">
-                  {stage.deliverables.map((item, dIdx) => (
-                    <div
-                      key={dIdx}
-                      className={`px-2 py-1 rounded-md border ${stage.tagBg} ${stage.tagText} text-[10px] font-mono flex items-center gap-1.5 transition-colors`}
-                    >
-                      <span className="w-1 h-1 rounded-full bg-current opacity-70" />
-                      <span className="truncate">{item}</span>
+                  {/* Minimalist Stage Icon */}
+                  <div className="hidden lg:flex lg:col-span-1 justify-end">
+                    <div className="w-10 h-10 rounded-xl bg-white/[0.03] border border-white/[0.08] group-hover:border-[#00DDEB]/40 group-hover:text-[#00DDEB] text-slate-400 flex items-center justify-center transition-all duration-300">
+                      {stage.icon}
                     </div>
-                  ))}
+                  </div>
                 </div>
-              </div>
-            </div>
-          ))}
-        </div>
-
-        {/* ================= METHODOLOGY BOTTOM SLA CALLOUT ================= */}
-        <div className="mt-12 sm:mt-14 p-5 sm:p-6 rounded-2xl bg-gradient-to-r from-cyan-950/40 via-purple-950/30 to-lime-950/40 border border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left relative overflow-hidden">
-          <div className="flex items-center gap-3">
-            <div className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping" />
-            <div>
-              <div className="text-xs font-mono font-bold text-white uppercase tracking-wider">
-                Deterministic Delivery SLA
-              </div>
-              <div className="text-xs text-slate-300 mt-0.5">
-                Every sprint includes automated regression suites, staging previews, and transparent code reviews.
-              </div>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-2 text-xs font-mono text-cyan-300 font-semibold shrink-0">
-            <span>Production-Grade Guarantee</span>
-            <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+              </motion.article>
+            ))}
           </div>
         </div>
       </div>

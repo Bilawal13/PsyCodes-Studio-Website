@@ -173,7 +173,7 @@ export const ServicesPage: React.FC = () => {
       {/* SECTION A — HERO */}
       <ServicesHero onExplore={() => scrollToSection('overview')} />
 
-      {/* SECTION B — SCROLL-PINNED 4-PILLAR DECK (Clicking Explore Pillar opens /services/:pillarId) */}
+      {/* SECTION B — INTERACTIVE 5-PILLAR DISCOVERY SHOWCASE */}
       <HomeServicesSection sectionId="overview" />
 
       {/* CONTINUOUS CAPABILITIES MARQUEE */}

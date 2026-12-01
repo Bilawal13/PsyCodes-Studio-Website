@@ -1,249 +1,197 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import {
-  Palette,
-  GitFork,
-  Code2,
-  MousePointerClick,
-  Infinity,
   ArrowRight,
-  Sparkles,
+  Code2,
+  Palette,
+  MessageSquare,
+  TrendingUp,
 } from 'lucide-react';
-import { ViewportVideo } from '../common/ViewportVideo';
+import { STUDIO_TEAM } from '../../data/studioData';
 
+const LOGO_EMBLEM = '/assets/logo/psycodes_new_logo_hd.png';
+
+const DIFFERENTIATORS = [
+  {
+    number: '01',
+    title: 'Thoughtful Engineering',
+    description:
+      'We focus on building maintainable, practical solutions rather than adding complexity for its own sake.',
+    icon: Code2,
+  },
+  {
+    number: '02',
+    title: 'Design Meets Technology',
+    description:
+      'We bring visual creativity and technical implementation together, creating products that work well and feel well considered.',
+    icon: Palette,
+  },
+  {
+    number: '03',
+    title: 'Direct Collaboration',
+    description:
+      'Clear communication and shared understanding help keep projects aligned from the initial idea through delivery.',
+    icon: MessageSquare,
+  },
+  {
+    number: '04',
+    title: 'Beyond the Launch',
+    description:
+      'A digital product is not finished simply because it goes live. We can help refine, maintain, and improve it as requirements evolve.',
+    icon: TrendingUp,
+  },
+];
+
+/**
+ * HomeWhyUsSection — Redesigned Studio Identity & Differentiators
+ * Honest, editorial positioning using verified PsyCodes branding & team assets.
+ * Removes stock portraits, fabricated team sizes, and rainbow neon cards.
+ */
 export const HomeWhyUsSection: React.FC = () => {
   return (
-    <section className="relative w-full min-h-screen flex flex-col justify-center py-20 sm:py-28 bg-[#090A0C] border-b border-surface-border-subtle text-left overflow-hidden" id="why-us">
-      {/* Background High-Definition Ambient Cyber Wave Video Loop - Viewport-gated without per-frame CSS filter readback */}
+    <section
+      id="why-us"
+      className="relative w-full py-24 sm:py-32 lg:py-36 bg-[#090B14] border-b border-white/[0.07] text-left overflow-hidden"
+    >
+      {/* Subtle Studio Atmosphere */}
       <div
-        className="absolute inset-0 w-full h-full pointer-events-none overflow-hidden z-0 flex items-center justify-center"
-        style={{ contain: 'strict' }}
-      >
-        <ViewportVideo
-          src="/assets/video/why_us_bg_loop.mp4"
-          type="video/mp4"
-          className="w-full h-full min-w-full min-h-full object-cover opacity-70 pointer-events-none"
-        />
-        {/* Soft edge blend gradients at the boundaries */}
-        <div
-          className="absolute inset-0 pointer-events-none"
-          style={{
-            background: 'linear-gradient(180deg, #090A0C 0%, rgba(9,10,12,0.16) 15%, rgba(9,10,12,0.16) 85%, #090A0C 100%)',
-          }}
-        />
-      </div>
+        aria-hidden="true"
+        className="pointer-events-none absolute top-0 left-1/4 w-[620px] h-[360px] rounded-full bg-gradient-to-tr from-[#4263EB]/10 via-[#7957D5]/10 to-[#00DDEB]/8 blur-[150px] -z-10"
+      />
 
-      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 w-full my-auto relative z-10">
+      <div className="max-w-[1440px] mx-auto px-5 sm:px-6 lg:px-8 w-full">
         {/* ================= SECTION HEADER ================= */}
-        <div className="flex flex-col items-center text-center gap-4 mb-12 sm:mb-16 max-w-3xl mx-auto">
-          <h2 className="font-display text-3xl sm:text-5xl lg:text-6xl font-bold tracking-[-0.03em] text-white leading-[1.08]">
-            Built for{' '}
-            <span className="bg-gradient-to-r from-[#00DDEB] via-[#6D8BFF] to-[#A78BFA] bg-clip-text text-transparent">
-              ambitious founders
-            </span>{' '}
-            and engineering teams.
-          </h2>
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-12 items-end mb-14 sm:mb-18">
+          <div className="lg:col-span-7">
+            <span className="font-mono text-xs uppercase tracking-[0.26em] text-slate-500 block mb-4">
+              WHY PSYCODES
+            </span>
+            <h2 className="font-display text-3xl sm:text-5xl lg:text-[3.5rem] font-bold tracking-[-0.035em] text-white leading-[1.06]">
+              Built for{' '}
+              <span className="bg-gradient-to-r from-[#00DDEB] via-[#6D8BFF] to-[#A78BFA] bg-clip-text text-transparent">
+                ambitious founders
+              </span>{' '}
+              and businesses ready to move forward.
+            </h2>
+          </div>
 
-          <p className="font-sans text-base sm:text-lg text-slate-300 leading-relaxed font-normal max-w-2xl drop-shadow-[0_2px_12px_rgba(0,0,0,0.8)]">
-            We pair senior engineering capability with understated, intentional design craft to build digital products that scale reliably from day one.
-          </p>
+          <div className="lg:col-span-5 lg:pb-1">
+            <p className="font-sans text-base sm:text-lg text-slate-400 leading-relaxed font-normal max-w-lg">
+              Whether you&apos;re starting with an idea, improving an existing product, or looking for a reliable development partner, we bring design thinking and engineering together to help you make it happen.
+            </p>
+          </div>
         </div>
 
-        {/* ================= FEATURED: TEAM OF BRILLIANCE BANNER ================= */}
-        <div className="p-7 sm:p-10 lg:p-12 rounded-3xl liquid-glass-card mb-12 sm:mb-16 shadow-[0_25px_80px_rgba(0,0,0,0.8),0_0_60px_rgba(56,189,248,0.2)] border border-cyan-500/40 relative overflow-hidden group">
-          <div className="liquid-glass-sheen" />
-          <div className="liquid-glass-lip" />
+        {/* ================= FEATURED STUDIO IDENTITY COMPOSITION ================= */}
+        <div className="relative rounded-[28px] bg-gradient-to-br from-[#101426] via-[#0E1428] to-[#080C18] border border-white/[0.09] p-8 sm:p-10 lg:p-14 mb-16 sm:mb-20 overflow-hidden shadow-[0_28px_70px_-20px_rgba(0,0,0,0.8)]">
+          {/* Top hairline highlight */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute top-0 inset-x-12 h-px bg-gradient-to-r from-transparent via-[#00DDEB]/45 to-transparent"
+          />
 
-          {/* Ambient Inner Glow Aura */}
-          <div className="absolute -top-24 -left-24 w-96 h-96 rounded-full bg-cyan-500/20 blur-[100px] pointer-events-none" />
-          <div className="absolute -bottom-24 -right-24 w-96 h-96 rounded-full bg-purple-600/20 blur-[100px] pointer-events-none" />
-
-          <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-            {/* Left: Two Rounded PFPs + 10+ Badge & Narrative */}
-            <div className="lg:col-span-7 flex flex-col gap-5">
-              <div className="flex flex-wrap items-center gap-4">
-                {/* Two Rounded PFPs + 10+ Badge (Small & Compact) */}
-                <div className="flex items-center -space-x-2.5">
-                  <div className="relative group/pfp">
-                    <img
-                      src="/assets/founder/bilawal_feroze.jpg"
-                      alt="Bilawal Feroze - Founder & Lead Systems Architect"
-                      className="w-9 h-9 sm:w-10 sm:h-10 rounded-full border-2 border-[#090A0C] object-cover ring-1.5 ring-cyan-400 shadow-[0_0_12px_rgba(34,211,238,0.5)]"
-                    />
-                    <span className="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-emerald-400 border-1.5 border-[#090A0C] shadow-sm" title="Active in Studio" />
-                  </div>
-
-                  <div className="relative group/pfp">
-                    <img
-                      src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=300&q=80"
-                      alt="Senior Product & Graphics Specialist"
-                      className="w-9 h-9 sm:w-10 sm:h-10 rounded-full border-2 border-[#090A0C] object-cover ring-1.5 ring-purple-400 shadow-[0_0_12px_rgba(168,85,247,0.5)]"
-                    />
-                    <span className="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-cyan-400 border-1.5 border-[#090A0C] shadow-sm" title="Real-Time Systems" />
-                  </div>
-
-                  {/* 10+ Avatar Pill with Luminescent Gradient */}
-                  <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full border-2 border-[#090A0C] bg-gradient-to-br from-cyan-500/40 via-indigo-600/50 to-purple-600/40 ring-1.5 ring-cyan-300 text-white font-mono text-[10px] sm:text-[11px] font-bold flex items-center justify-center shadow-[0_0_15px_rgba(34,211,238,0.5)] tracking-tight backdrop-blur-md">
-                    10+
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-cyan-950/80 border border-cyan-400/40 text-xs font-mono text-cyan-300 shadow-[0_0_15px_rgba(34,211,238,0.2)]">
-                  <Sparkles className="w-3.5 h-3.5 text-cyan-400 animate-pulse" />
-                  <span className="font-semibold">Top 1% Multidisciplinary Pods</span>
-                </div>
+          <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+            {/* Left: Brand Emblem + Honest Studio Statement + CTA */}
+            <div className="lg:col-span-7 flex flex-col gap-6">
+              <div className="flex items-center gap-3.5">
+                <img
+                  src={LOGO_EMBLEM}
+                  alt="PsyCodes Studio Emblem"
+                  loading="lazy"
+                  className="w-10 h-10 object-contain drop-shadow-[0_0_16px_rgba(0,221,235,0.35)]"
+                />
+                <div className="h-5 w-px bg-white/15" />
+                <span className="font-mono text-xs uppercase tracking-[0.22em] text-slate-400">
+                  PsyCodes Studio
+                </span>
               </div>
 
               <div>
-                <h3 className="font-display text-2xl sm:text-3xl lg:text-4xl font-bold text-white tracking-tight leading-tight">
-                  A team of brilliance with a unique set of skills.
+                <h3 className="font-display text-2xl sm:text-3xl lg:text-4xl font-bold text-white tracking-[-0.03em] leading-[1.12]">
+                  Small enough to care. Capable enough to build.
                 </h3>
-                <p className="text-sm sm:text-base text-slate-200 mt-3 leading-relaxed font-normal max-w-xl">
-                  A focused collective of AI researchers, distributed systems architects, real-time 3D shader developers, and product engineers turning complex technical visions into calm, high-throughput digital software.
+                <p className="font-sans text-base text-slate-300 leading-relaxed mt-4 max-w-xl font-normal">
+                  We value clear communication, thoughtful decisions, and building solutions that make sense beyond the launch date.
                 </p>
               </div>
 
               <div className="pt-2">
                 <Link
                   to="/about"
-                  className="inline-flex items-center gap-2.5 px-6 py-3 rounded-xl bg-gradient-to-r from-cyan-400 to-sky-400 text-slate-950 font-mono text-xs font-bold uppercase tracking-wider transition-all duration-300 shadow-[0_0_25px_rgba(34,211,238,0.4)] hover:shadow-[0_0_35px_rgba(34,211,238,0.6)] hover:scale-105 group/link"
+                  className="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-xl bg-white text-[#080C18] hover:bg-slate-100 font-mono text-xs uppercase tracking-wider font-bold transition-colors group"
                 >
-                  <span>Explore Engineering Ethos &amp; Roster</span>
-                  <ArrowRight className="w-3.5 h-3.5 group-hover/link:translate-x-1 transition-transform" />
+                  <span>Get to know the studio</span>
+                  <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
                 </Link>
               </div>
             </div>
 
-            {/* Right: Specialized Capability Matrix with Vivid Accents */}
-            <div className="lg:col-span-5 flex flex-col gap-3 bg-[#0b0f17]/90 rounded-2xl p-5 sm:p-6 border border-cyan-500/20 shadow-2xl backdrop-blur-md">
-              <div className="text-[11px] font-mono uppercase tracking-wider text-cyan-400 font-bold mb-1 flex items-center justify-between">
-                <span>Specialized Disciplines</span>
-                <span className="text-slate-400 text-[10px]">PRODUCTION READY</span>
-              </div>
+            {/* Right: Authentic Studio Roster Preview (Verified Members Only) */}
+            <div className="lg:col-span-5 flex flex-col gap-5 lg:border-l lg:border-white/[0.08] lg:pl-10">
+              <span className="font-mono text-[11px] uppercase tracking-[0.22em] text-slate-500">
+                The People You Work With
+              </span>
 
-              <div className="p-3.5 rounded-xl bg-cyan-950/60 border border-cyan-500/30 flex items-start gap-3 hover:border-cyan-400/60 transition-colors">
-                <div className="w-2.5 h-2.5 rounded-full bg-cyan-400 mt-1.5 shrink-0 shadow-[0_0_10px_rgba(34,211,238,0.8)]" />
-                <div>
-                  <div className="text-sm font-sans font-semibold text-white">Autonomous AI &amp; Vector Search</div>
-                  <div className="text-xs font-mono text-cyan-200/80 mt-0.5">Custom LLM fine-tuning, neural agent workflows, LangChain &amp; PyTorch</div>
-                </div>
-              </div>
-
-              <div className="p-3.5 rounded-xl bg-lime-950/60 border border-lime-500/30 flex items-start gap-3 hover:border-lime-400/60 transition-colors">
-                <div className="w-2.5 h-2.5 rounded-full bg-[#D2FF3A] mt-1.5 shrink-0 shadow-[0_0_10px_rgba(210,255,58,0.8)]" />
-                <div>
-                  <div className="text-sm font-sans font-semibold text-white">Distributed Systems &amp; Low-Latency</div>
-                  <div className="text-xs font-mono text-lime-200/80 mt-0.5">High-throughput Go, Rust, microservices, Kafka &amp; ClickHouse OLAP</div>
-                </div>
-              </div>
-
-              <div className="p-3.5 rounded-xl bg-purple-950/60 border border-purple-500/30 flex items-start gap-3 hover:border-purple-400/60 transition-colors">
-                <div className="w-2.5 h-2.5 rounded-full bg-purple-400 mt-1.5 shrink-0 shadow-[0_0_10px_rgba(168,85,247,0.8)]" />
-                <div>
-                  <div className="text-sm font-sans font-semibold text-white">Spatial WebGL &amp; Unity 6 Runtimes</div>
-                  <div className="text-xs font-mono text-purple-200/80 mt-0.5">Hardware-accelerated HLSL compute shaders, netcode &amp; locked 60FPS SLA</div>
-                </div>
+              <div className="flex flex-col gap-3.5">
+                {STUDIO_TEAM.map((member) => (
+                  <Link
+                    key={member.id}
+                    to="/about#team"
+                    className="group/member flex items-center gap-4 p-3 rounded-2xl bg-[#080C18]/75 border border-white/[0.07] hover:border-[#00DDEB]/40 transition-colors"
+                  >
+                    <img
+                      src={member.portrait}
+                      alt={member.name}
+                      loading="lazy"
+                      className="w-12 h-12 rounded-xl object-cover object-top border border-white/15 shrink-0"
+                    />
+                    <div className="min-w-0 flex-1">
+                      <div className="font-display text-sm sm:text-base font-bold text-white group-hover/member:text-[#00DDEB] transition-colors truncate">
+                        {member.name}
+                      </div>
+                      <div className="font-mono text-[11px] text-slate-400 truncate mt-0.5">
+                        {member.role}
+                      </div>
+                    </div>
+                  </Link>
+                ))}
               </div>
             </div>
           </div>
+
+          {/* Subtle Psycho Mascot Signature Detail */}
+          <img
+            src="/assets/mascot/psy_peeking.png"
+            alt=""
+            aria-hidden="true"
+            loading="lazy"
+            className="pointer-events-none select-none hidden xl:block absolute -bottom-2 right-6 w-20 opacity-25"
+          />
         </div>
 
-        {/* ================= WHY PSYCODES VIVID VALUE PILLARS ================= */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {/* Pillar 1: Cyan Glow */}
-          <div className="p-7 sm:p-8 rounded-2xl liquid-glass-card border border-cyan-500/30 hover:border-cyan-400/80 flex flex-col justify-between group transition-all duration-300 shadow-[0_15px_40px_rgba(0,0,0,0.7),0_0_30px_rgba(34,211,238,0.12)] hover:shadow-[0_20px_50px_rgba(0,0,0,0.8),0_0_40px_rgba(34,211,238,0.25)]">
-            <div className="liquid-glass-sheen" />
-            <div className="liquid-glass-lip" />
-            <div className="relative z-10">
-              <div className="w-13 h-13 rounded-2xl bg-cyan-500/20 border border-cyan-400/50 flex items-center justify-center text-cyan-300 mb-5 group-hover:bg-cyan-400 group-hover:text-slate-950 transition-all duration-300 shadow-[0_0_25px_rgba(34,211,238,0.4)]">
-                <Palette className="w-6 h-6" />
+        {/* ================= FOUR MEANINGFUL DIFFERENTIATORS (EDITORIAL GRID) ================= */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-10 pt-2">
+          {DIFFERENTIATORS.map(({ number, title, description, icon: Icon }) => (
+            <div
+              key={number}
+              className="group pt-7 border-t border-white/[0.08] hover:border-[#00DDEB]/40 transition-colors duration-300 flex flex-col gap-3"
+            >
+              <div className="flex items-center justify-between">
+                <span className="font-mono text-xs font-semibold text-[#00DDEB]">
+                  {number}
+                </span>
+                <Icon className="w-4 h-4 text-slate-500 group-hover:text-[#00DDEB] transition-colors" />
               </div>
-              <h3 className="font-display text-xl font-bold text-white mb-2 tracking-tight">Creative Engineering</h3>
-              <p className="text-sm text-slate-300 leading-relaxed font-normal">
-                Every layout, gesture, and micro-transition is architected with purpose and implemented with clean, memory-efficient code.
-              </p>
-            </div>
-            <div className="relative z-10 text-xs font-mono text-cyan-300 pt-5 mt-5 border-t border-cyan-500/20 flex items-center justify-between">
-              <span className="font-semibold">Precision &amp; Polish</span>
-              <span className="text-cyan-400 font-bold">Sub-16ms Rendering</span>
-            </div>
-          </div>
 
-          {/* Pillar 2: Emerald / Lime Glow */}
-          <div className="p-7 sm:p-8 rounded-2xl liquid-glass-card border border-emerald-500/30 hover:border-emerald-400/80 flex flex-col justify-between group transition-all duration-300 shadow-[0_15px_40px_rgba(0,0,0,0.7),0_0_30px_rgba(52,211,153,0.12)] hover:shadow-[0_20px_50px_rgba(0,0,0,0.8),0_0_40px_rgba(52,211,153,0.25)]">
-            <div className="liquid-glass-sheen" />
-            <div className="liquid-glass-lip" />
-            <div className="relative z-10">
-              <div className="w-13 h-13 rounded-2xl bg-emerald-500/20 border border-emerald-400/50 flex items-center justify-center text-emerald-300 mb-5 group-hover:bg-emerald-400 group-hover:text-slate-950 transition-all duration-300 shadow-[0_0_25px_rgba(52,211,153,0.4)]">
-                <GitFork className="w-6 h-6" />
-              </div>
-              <h3 className="font-display text-xl font-bold text-white mb-2 tracking-tight">Scalable Architecture</h3>
-              <p className="text-sm text-slate-300 leading-relaxed font-normal">
-                Engineered for horizontal growth, strict modularity, and zero vendor lock-in to eliminate technical debt before it starts.
-              </p>
-            </div>
-            <div className="relative z-10 text-xs font-mono text-emerald-300 pt-5 mt-5 border-t border-emerald-500/20 flex items-center justify-between">
-              <span className="font-semibold">Resilient Backends</span>
-              <span className="text-emerald-400 font-bold">Stateless &amp; Elastic</span>
-            </div>
-          </div>
+              <h3 className="font-display text-xl sm:text-2xl font-bold text-white tracking-tight">
+                {title}
+              </h3>
 
-          {/* Pillar 3: Purple / Fuchsia Glow */}
-          <div className="p-7 sm:p-8 rounded-2xl liquid-glass-card border border-purple-500/30 hover:border-purple-400/80 flex flex-col justify-between group transition-all duration-300 shadow-[0_15px_40px_rgba(0,0,0,0.7),0_0_30px_rgba(168,85,247,0.12)] hover:shadow-[0_20px_50px_rgba(0,0,0,0.8),0_0_40px_rgba(168,85,247,0.25)]">
-            <div className="liquid-glass-sheen" />
-            <div className="liquid-glass-lip" />
-            <div className="relative z-10">
-              <div className="w-13 h-13 rounded-2xl bg-purple-500/20 border border-purple-400/50 flex items-center justify-center text-purple-300 mb-5 group-hover:bg-purple-400 group-hover:text-slate-950 transition-all duration-300 shadow-[0_0_25px_rgba(168,85,247,0.4)]">
-                <Code2 className="w-6 h-6" />
-              </div>
-              <h3 className="font-display text-xl font-bold text-white mb-2 tracking-tight">Modern Technology</h3>
-              <p className="text-sm text-slate-300 leading-relaxed font-normal">
-                Deep mastery across Flutter, Unity, Rust, Go, TypeScript, and modern AI stacks—unencumbered by legacy technical debt.
+              <p className="font-sans text-sm sm:text-base text-slate-400 leading-relaxed max-w-lg font-normal">
+                {description}
               </p>
             </div>
-            <div className="relative z-10 text-xs font-mono text-purple-300 pt-5 mt-5 border-t border-purple-500/20 flex items-center justify-between">
-              <span className="font-semibold">Cutting-Edge Runtimes</span>
-              <span className="text-purple-400 font-bold">High Velocity</span>
-            </div>
-          </div>
-
-          {/* Pillar 4: Amber / Gold Glow */}
-          <div className="p-7 sm:p-8 rounded-2xl liquid-glass-card border border-amber-500/30 hover:border-amber-400/80 flex flex-col justify-between group transition-all duration-300 shadow-[0_15px_40px_rgba(0,0,0,0.7),0_0_30px_rgba(251,191,36,0.12)] hover:shadow-[0_20px_50px_rgba(0,0,0,0.8),0_0_40px_rgba(251,191,36,0.25)]">
-            <div className="liquid-glass-sheen" />
-            <div className="liquid-glass-lip" />
-            <div className="relative z-10">
-              <div className="w-13 h-13 rounded-2xl bg-amber-500/20 border border-amber-400/50 flex items-center justify-center text-amber-300 mb-5 group-hover:bg-amber-400 group-hover:text-slate-950 transition-all duration-300 shadow-[0_0_25px_rgba(251,191,36,0.4)]">
-                <MousePointerClick className="w-6 h-6" />
-              </div>
-              <h3 className="font-display text-xl font-bold text-white mb-2 tracking-tight">Intuitive User Experience</h3>
-              <p className="text-sm text-slate-300 leading-relaxed font-normal">
-                Calm, ergonomic interfaces focused on user workflows, accessibility standards, and frictionless interaction speeds.
-              </p>
-            </div>
-            <div className="relative z-10 text-xs font-mono text-amber-300 pt-5 mt-5 border-t border-amber-500/20 flex items-center justify-between">
-              <span className="font-semibold">Human-Centered</span>
-              <span className="text-amber-400 font-bold">WCAG Compliant</span>
-            </div>
-          </div>
-
-          {/* Pillar 5 (2 Cols Span): Vibrant Cosmic Cyan/Sky */}
-          <div className="lg:col-span-2 p-7 sm:p-8 rounded-2xl liquid-glass-card border border-sky-500/40 hover:border-sky-300/80 flex flex-col justify-between group transition-all duration-300 shadow-[0_15px_40px_rgba(0,0,0,0.7),0_0_35px_rgba(56,189,248,0.15)] hover:shadow-[0_20px_50px_rgba(0,0,0,0.8),0_0_45px_rgba(56,189,248,0.3)]">
-            <div className="liquid-glass-sheen" />
-            <div className="liquid-glass-lip" />
-            <div className="relative z-10">
-              <div className="w-13 h-13 rounded-2xl bg-sky-500/20 border border-sky-400/50 flex items-center justify-center text-sky-300 mb-5 group-hover:bg-sky-400 group-hover:text-slate-950 transition-all duration-300 shadow-[0_0_25px_rgba(56,189,248,0.4)]">
-                <Infinity className="w-6 h-6" />
-              </div>
-              <h3 className="font-display text-xl font-bold text-white mb-2 tracking-tight">End-to-End Product Lifecycle</h3>
-              <p className="text-sm text-slate-300 leading-relaxed max-w-xl font-normal">
-                From discovery research and architectural design to production build, edge deployment, and sustained post-launch iteration, we partner with teams across the entire product roadmap.
-              </p>
-            </div>
-            <div className="relative z-10 flex items-center justify-between text-xs font-mono text-text-subtle pt-5 mt-5 border-t border-sky-500/20">
-              <span className="text-cyan-300 font-bold tracking-wider">100% COMPLETE IP OWNERSHIP</span>
-              <span className="text-sky-400 font-semibold">TURNKEY DELIVERY</span>
-            </div>
-          </div>
+          ))}
         </div>
       </div>
     </section>

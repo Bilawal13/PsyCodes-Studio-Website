@@ -233,13 +233,13 @@ export const ServicePillarPage: React.FC = () => {
               initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.65, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
-              className={`group relative rounded-[24px] aspect-[16/10] bg-[#101426] border ${pillar.accent.border} overflow-hidden shadow-[0_24px_60px_-15px_rgba(0,0,0,0.85)]`}
+              className={`group relative rounded-[24px] aspect-video bg-[#080C18] border ${pillar.accent.border} overflow-hidden shadow-[0_24px_60px_-15px_rgba(0,0,0,0.85)]`}
             >
               <img
                 src={pillar.heroImage}
                 alt={pillar.heroImageAlt}
                 decoding="async"
-                className="w-full h-full object-cover object-center group-hover:scale-[1.03] transition-transform duration-700 ease-out motion-reduce:transition-none"
+                className="w-full h-full object-contain object-center group-hover:scale-[1.03] transition-transform duration-700 ease-out motion-reduce:transition-none"
               />
               <div
                 aria-hidden="true"
