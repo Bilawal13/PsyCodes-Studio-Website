@@ -17,8 +17,8 @@ import {
   FlaskConical,
   Sparkles,
 } from 'lucide-react';
-import { PROJECTS, GAMES } from '../../data/mockData';
 import { projectService } from '../../services/projectService';
+import { gameService } from '../../services/gameService';
 import {
   LAB_FILTERS,
   LabFilterCategory,
@@ -222,10 +222,19 @@ export const ProjectsPage: React.FC = () => {
   const [activeFilter, setActiveFilter] = useState<LabFilterCategory>('all');
   const shouldReduceMotion = useReducedMotion();
 
-  const { data: rawProjects = PROJECTS } = useQuery({
+  const {
+    data: rawProjects = [],
+    isLoading: isLoadingProjects,
+    isError: isProjectsError,
+    error: projectsError,
+  } = useQuery({
     queryKey: ['lab-projects'],
-    queryFn: () => projectService.getAll(),
-    initialData: PROJECTS,
+    queryFn: () => projectService.getPublished(),
+  });
+
+  const { data: rawGames = [] } = useQuery({
+    queryKey: ['arcade-games'],
+    queryFn: () => gameService.getPublished(),
   });
 
   const normalizedProjects = useMemo(
@@ -248,8 +257,8 @@ export const ProjectsPage: React.FC = () => {
     );
   }, [activeFilter, normalizedProjects]);
 
-  // Experimental Corner: real in-development prototypes from GAMES data
-  const experiments = useMemo(() => getLabExperiments(GAMES), []);
+  // Experimental Corner: derived from live published game records (not static mock array)
+  const experiments = useMemo(() => getLabExperiments(rawGames), [rawGames]);
 
   const scrollToSection = (id: string) => {
     const el = document.getElementById(id);
@@ -429,6 +438,27 @@ export const ProjectsPage: React.FC = () => {
           </ScrollReveal>
 
           {/* Asymmetric Editorial Project Grid */}
+          {isLoadingProjects ? (
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8">
+              {[0, 1].map((s) => (
+                <div
+                  key={s}
+                  className={`${s === 0 ? 'lg:col-span-7' : 'lg:col-span-5'} rounded-[24px] bg-[#101426]/70 border border-white/[0.08] p-8 animate-pulse h-80`}
+                />
+              ))}
+            </div>
+          ) : isProjectsError ? (
+            <div className="rounded-[24px] bg-[#101426]/70 border border-red-500/30 p-10 text-center max-w-2xl mx-auto">
+              <p className="font-mono text-xs uppercase tracking-wider text-red-400 mb-2">
+                Unable to Load Projects
+              </p>
+              <p className="text-sm text-slate-300">
+                {projectsError instanceof Error
+                  ? projectsError.message
+                  : 'The PsyCodes Lab database is temporarily unavailable.'}
+              </p>
+            </div>
+          ) : (
           <AnimatePresence mode="popLayout">
             {filteredProjects.length > 0 ? (
               <motion.div
@@ -576,6 +606,7 @@ export const ProjectsPage: React.FC = () => {
               </motion.div>
             )}
           </AnimatePresence>
+          )}
         </div>
       </section>
 

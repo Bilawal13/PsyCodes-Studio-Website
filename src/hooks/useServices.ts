@@ -5,9 +5,16 @@ import type { Database } from '../lib/supabase/types';
 type ServiceInsert = Omit<Database['public']['Tables']['services']['Insert'], 'id'>;
 type ServiceUpdate = Database['public']['Tables']['services']['Update'];
 
+export const usePublishedServices = () => {
+  return useQuery({
+    queryKey: ['services', 'published'],
+    queryFn: () => serviceOfferingsService.getPublished(),
+  });
+};
+
 export const useServices = (enabled = true) => {
   return useQuery({
-    queryKey: ['services'],
+    queryKey: ['services', 'admin'],
     queryFn: () => serviceOfferingsService.getAll(),
     enabled,
   });

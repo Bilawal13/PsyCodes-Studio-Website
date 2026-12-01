@@ -1,4 +1,4 @@
-import React, { useRef } from 'react';
+import React, { useMemo, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import {
   motion,
@@ -16,6 +16,8 @@ import {
 import { ServicesMarquee } from '../../components/services/ServicesMarquee';
 import { HomeServicesSection } from '../../components/home/HomeServicesSection';
 import { ScrollReveal } from '../../components/common/ScrollReveal';
+import { usePublishedServices } from '../../hooks/useServices';
+import { mergeServicesCatalog } from '../../services/servicesCatalog';
 
 const HERO_PHRASES = [
   { text: 'We build.', accent: 'from-white via-white to-white/70' },
@@ -161,6 +163,12 @@ const ServicesHero: React.FC<{ onExplore: () => void }> = ({ onExplore }) => {
 };
 
 export const ServicesPage: React.FC = () => {
+  const { data: publishedDbServices = [] } = usePublishedServices();
+  const { additionalOfferings } = useMemo(
+    () => mergeServicesCatalog(publishedDbServices),
+    [publishedDbServices]
+  );
+
   const scrollToSection = (id: string) => {
     const el = document.getElementById(id);
     if (el) {
@@ -178,6 +186,55 @@ export const ServicesPage: React.FC = () => {
 
       {/* CONTINUOUS CAPABILITIES MARQUEE */}
       <ServicesMarquee />
+
+      {/* LIVE ADMIN-MANAGED ADDITIONAL OFFERINGS (shown when published in Supabase `services`) */}
+      {additionalOfferings.length > 0 && (
+        <section
+          id="additional-offerings"
+          className="relative z-10 py-16 sm:py-24 border-t border-white/[0.07]"
+        >
+          <div className="max-w-7xl mx-auto px-5 sm:px-6 lg:px-8">
+            <ScrollReveal>
+              <div className="max-w-2xl mb-10 sm:mb-12">
+                <span className="font-mono text-[11px] uppercase tracking-[0.26em] text-slate-500 block mb-2">
+                  SPECIALIZED CAPABILITIES
+                </span>
+                <h2 className="font-display text-3xl sm:text-4xl font-bold text-white tracking-tight leading-[1.1]">
+                  Additional Studio Offerings
+                </h2>
+              </div>
+            </ScrollReveal>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
+              {additionalOfferings.map((svc, idx) => (
+                <ScrollReveal key={svc.id} delay={idx * 0.05}>
+                  <Link
+                    to={`/contact?subject=${encodeURIComponent(svc.title)}`}
+                    state={{ subject: svc.title }}
+                    className="group h-full rounded-2xl bg-[#101426]/65 border border-white/[0.08] hover:border-[#00DDEB]/40 p-6 sm:p-7 transition-all duration-300 hover:-translate-y-1 flex flex-col justify-between gap-5"
+                  >
+                    <div>
+                      <span className="font-mono text-[11px] uppercase tracking-wider text-[#00DDEB] block mb-2">
+                        {svc.discipline_tag}
+                      </span>
+                      <h3 className="font-display text-xl font-bold text-white group-hover:text-[#00DDEB] transition-colors mb-2.5">
+                        {svc.title}
+                      </h3>
+                      <p className="text-xs sm:text-sm text-slate-400 leading-relaxed">
+                        {svc.description}
+                      </p>
+                    </div>
+                    <div className="pt-4 border-t border-white/[0.06] flex items-center justify-between text-xs font-mono text-slate-400 group-hover:text-white transition-colors">
+                      <span>Discuss this offering</span>
+                      <ArrowRight className="w-3.5 h-3.5 text-[#00DDEB] group-hover:translate-x-1 transition-transform" />
+                    </div>
+                  </Link>
+                </ScrollReveal>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* SECTION D — OUR APPROACH (5 STAGES) */}
       <section

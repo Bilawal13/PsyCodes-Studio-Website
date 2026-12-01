@@ -3,7 +3,7 @@ import { supabase, isSupabaseConfigured, isDemoModeEnabled } from '../lib/supaba
 import type { Database, InquiryStatus } from '../lib/supabase/types';
 import { Inquiry } from '../types';
 import { generateReceiptUID, ReceiptDetails } from '../utils/receiptGenerator';
-import { resendService } from './resendService';
+import { resendService, ResendDispatchResult } from './resendService';
 
 export const inquiryPayloadSchema = z.object({
   name: z.string().trim().min(2, 'Please enter your full name (at least 2 characters).').max(120),
@@ -16,7 +16,8 @@ export const inquiryPayloadSchema = z.object({
   company: z.string().trim().max(140).optional(),
   whatsapp: z.string().trim().max(60).optional(),
   nda_requested: z.boolean().optional().default(false),
-  honeypot: z.string().optional().default(''),
+  honeypot: z.string().max(200).optional().default(''),
+  turnstileToken: z.string().max(2048).optional().default(''),
 });
 
 export type ValidatedInquiryInput = z.infer<typeof inquiryPayloadSchema>;
@@ -29,6 +30,7 @@ export interface SubmitResult {
   persisted: boolean;
   emailDispatched: boolean;
   clientReceiptSent: boolean;
+  alreadyDispatched?: boolean;
   requiresDomainVerification?: boolean;
   emailWarning?: string;
   error?: string;
@@ -57,18 +59,31 @@ function mapRowToInquiry(row: InquiryRow): Inquiry {
   };
 }
 
+function generateUuidV4(): string {
+  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+    return crypto.randomUUID();
+  }
+  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
+    const r = (Math.random() * 16) | 0;
+    const v = c === 'x' ? r : (r & 0x3) | 0x8;
+    return v.toString(16);
+  });
+}
+
 export const inquiryService = {
   /**
    * Canonical single-pipeline inquiry submission:
    * 1. Validates input via Zod schema.
    * 2. Persists to Supabase `public.inquiries` with a separate DB UUID & unique `receipt_uid`.
-   * 3. Triggers server-side `send-inquiry-email` Edge Function (never browser Resend keys).
+   * 3. Invokes server-side `send-inquiry-email` Edge Function with ONLY the persisted UUID
+   *    (the Edge Function fetches the authoritative record from Supabase via service_role).
    * 4. Returns an honest result distinguishing DB persistence from email delivery status.
    */
   async submit(
     rawInquiry: Omit<Inquiry, 'id' | 'receipt_uid' | 'created_at' | 'updated_at' | 'status'> & {
       receiptUid?: string;
       honeypot?: string;
+      turnstileToken?: string;
     }
   ): Promise<SubmitResult> {
     const parsed = inquiryPayloadSchema.safeParse({
@@ -83,6 +98,7 @@ export const inquiryService = {
       whatsapp: rawInquiry.whatsapp,
       nda_requested: rawInquiry.nda_requested ?? false,
       honeypot: rawInquiry.honeypot ?? '',
+      turnstileToken: rawInquiry.turnstileToken ?? '',
     });
 
     if (!parsed.success) {
@@ -120,7 +136,7 @@ export const inquiryService = {
       };
     }
 
-    // Explicit local demo mode fallback ONLY when enabled in development
+    // Explicit local demo mode fallback ONLY when VITE_ENABLE_DEMO_DATA=true
     if (!isSupabaseConfigured()) {
       if (!isDemoModeEnabled()) {
         throw new Error(
@@ -162,12 +178,10 @@ export const inquiryService = {
     }
 
     // 1. Persist to Supabase FIRST (anon INSERT policy; does not require SELECT permission)
-    const dbId = typeof crypto !== 'undefined' && 'randomUUID' in crypto
-      ? crypto.randomUUID()
-      : undefined;
+    const dbId = generateUuidV4();
 
     const { error: dbError } = await supabase.from('inquiries').insert({
-      ...(dbId ? { id: dbId } : {}),
+      id: dbId,
       receipt_uid: uid,
       full_name: input.name,
       email: input.email,
@@ -188,22 +202,42 @@ export const inquiryService = {
       );
     }
 
-    // 2. Trigger server-side Edge Function email dispatch (non-blocking failure: inquiry is already saved)
-    const emailRes = await resendService.dispatchReceiptEmails(receipt, input.honeypot);
+    // 2. Trigger server-authoritative Edge Function with ONLY the persisted UUID
+    const emailRes = await resendService.dispatchReceiptEmails(dbId, {
+      turnstileToken: input.turnstileToken,
+      honeypot: input.honeypot,
+    });
 
     return {
       success: true,
-      id: dbId || uid,
+      id: dbId,
       receipt,
       persisted: true,
       emailDispatched: emailRes.studioSent,
       clientReceiptSent: emailRes.clientSent,
+      alreadyDispatched: emailRes.alreadyDispatched,
       requiresDomainVerification: emailRes.requiresDomainVerification,
       emailWarning:
-        !emailRes.studioSent && !emailRes.clientSent
-          ? emailRes.error || 'Your inquiry was saved, but email notification is currently pending.'
+        !emailRes.studioSent || !emailRes.clientSent
+          ? emailRes.error ||
+            (!emailRes.studioSent && !emailRes.clientSent
+              ? 'Your inquiry was saved, but email notification is currently pending.'
+              : !emailRes.clientSent
+                ? 'Your inquiry was saved and received by our studio, but the email copy to your inbox could not be delivered.'
+                : 'Your inquiry was saved, but studio email notification is pending.')
           : undefined,
     };
+  },
+
+  /**
+   * Idempotent retry for email dispatch of an already-persisted inquiry UUID.
+   * The Edge Function skips whichever email (studio or client) was already delivered.
+   */
+  async retryEmailDispatch(
+    inquiryId: string,
+    turnstileToken?: string
+  ): Promise<ResendDispatchResult> {
+    return resendService.dispatchReceiptEmails(inquiryId, { turnstileToken });
   },
 
   async getAll(): Promise<Inquiry[]> {

@@ -18,7 +18,6 @@ import {
   Sparkles,
   Play,
 } from 'lucide-react';
-import { GAMES } from '../../data/mockData';
 import { gameService } from '../../services/gameService';
 import {
   normalizeArcadeGame,
@@ -44,10 +43,14 @@ export const GameDetailsPage: React.FC = () => {
   const [hasError, setHasError] = useState(false);
   const [reloadNonce, setReloadNonce] = useState(0);
 
-  const { data: rawGames = GAMES } = useQuery({
+  const {
+    data: rawGames = [],
+    isLoading: isLoadingGames,
+    isError: isGamesError,
+    error: gamesError,
+  } = useQuery({
     queryKey: ['arcade-games'],
     queryFn: () => gameService.getPublished(),
-    initialData: GAMES.filter((g) => g.published),
   });
 
   const allGames = useMemo(
@@ -80,6 +83,39 @@ export const GameDetailsPage: React.FC = () => {
       document.removeEventListener('fullscreenchange', onFullscreenChange);
     };
   }, []);
+
+  if (isLoadingGames) {
+    return (
+      <div className="min-h-screen bg-[#080C18] text-white flex items-center justify-center px-6">
+        <div className="flex flex-col items-center gap-3">
+          <div className="w-8 h-8 rounded-full border-2 border-[#00DDEB] border-t-transparent animate-spin" />
+          <span className="font-mono text-xs text-slate-400">Loading arcade cabinet...</span>
+        </div>
+      </div>
+    );
+  }
+
+  if (isGamesError) {
+    return (
+      <div className="min-h-screen bg-[#080C18] text-white flex items-center justify-center px-6">
+        <div className="max-w-md text-center rounded-2xl bg-[#101426] border border-red-500/30 p-8">
+          <p className="font-mono text-xs uppercase tracking-wider text-red-400 mb-2">
+            Arcade Unavailable
+          </p>
+          <p className="text-sm text-slate-300 mb-6">
+            {gamesError instanceof Error ? gamesError.message : 'Unable to load arcade cabinet.'}
+          </p>
+          <Link
+            to="/arcade"
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 font-mono text-xs text-white"
+          >
+            <ArrowLeft className="w-3.5 h-3.5" />
+            <span>Back to Arcade</span>
+          </Link>
+        </div>
+      </div>
+    );
+  }
 
   if (!game) {
     return <Navigate to="/arcade" replace />;

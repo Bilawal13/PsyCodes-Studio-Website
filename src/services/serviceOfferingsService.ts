@@ -12,11 +12,11 @@ function mapRowToService(row: ServiceRow): Service {
     id: row.id,
     slug: row.slug,
     title: row.title,
-    discipline_tag: row.discipline_tag,
-    badge: row.badge,
+    discipline_tag: row.discipline_tag ?? 'ENGINEERING',
+    badge: row.badge ?? 'STUDIO SERVICE',
     category: row.category as Service['category'],
-    description: row.description,
-    icon: row.icon,
+    description: row.description ?? '',
+    icon: row.icon ?? 'Cpu',
     tech_stack: row.tech_stack ?? [],
     deliverables: row.deliverables ?? [],
     features: Array.isArray(row.features) ? (row.features as Service['features']) : undefined,
@@ -38,6 +38,26 @@ function mapRowToService(row: ServiceRow): Service {
 }
 
 export const serviceOfferingsService = {
+  /** Public query: returns published services for live catalogue merging */
+  async getPublished(): Promise<Service[]> {
+    if (!isSupabaseConfigured()) {
+      return isDemoModeEnabled() ? SERVICES.filter((s) => s.published) : [];
+    }
+
+    const { data, error } = await supabase
+      .from('services')
+      .select('*')
+      .eq('published', true)
+      .order('display_order', { ascending: true });
+
+    if (error) {
+      if (isDemoModeEnabled()) return SERVICES.filter((s) => s.published);
+      return [];
+    }
+
+    return (data ?? []).map(mapRowToService);
+  },
+
   async getAll(): Promise<Service[]> {
     if (!isSupabaseConfigured()) {
       if (isDemoModeEnabled()) return SERVICES;

@@ -13,9 +13,9 @@ import { SEO } from '../../components/common/SEO';
 import { AdminLoginGate } from '../../components/admin/AdminLoginGate';
 import { AdminOverviewTab } from '../../components/admin/AdminOverviewTab';
 import { AdminInquiriesTab } from '../../components/admin/AdminInquiriesTab';
-import { AdminProjectsTab } from '../../components/admin/AdminProjectsTab';
-import { AdminGamesTab } from '../../components/admin/AdminGamesTab';
-import { AdminServicesTab } from '../../components/admin/AdminServicesTab';
+import { AdminProjectsTab, ProjectMutationPayload } from '../../components/admin/AdminProjectsTab';
+import { AdminGamesTab, GameMutationPayload } from '../../components/admin/AdminGamesTab';
+import { AdminServicesTab, ServiceMutationPayload } from '../../components/admin/AdminServicesTab';
 import { AdminSettingsTab } from '../../components/admin/AdminSettingsTab';
 import { InquiryDetailModal } from '../../components/admin/InquiryDetailModal';
 import { useProjects, useProjectMutations } from '../../hooks/useProjects';
@@ -24,7 +24,7 @@ import { useServices, useServiceMutations } from '../../hooks/useServices';
 import { useInquiries, useInquiryMutations } from '../../hooks/useInquiries';
 import { isSupabaseConfigured, supabase } from '../../lib/supabase/client';
 import { verifyAdminSession } from '../../lib/supabase/auth';
-import { Inquiry, Project, ProjectCategory, ProjectStatus } from '../../types';
+import { Game, Inquiry, Project, Service } from '../../types';
 
 type AdminTab = 'overview' | 'projects' | 'games' | 'services' | 'inquiries' | 'settings';
 
@@ -128,8 +128,16 @@ export const AdminPage: React.FC = () => {
     updateMutation: updateProject,
     deleteMutation: deleteProject,
   } = useProjectMutations();
-  const { createMutation: createGame, deleteMutation: deleteGame } = useGameMutations();
-  const { createMutation: createService, deleteMutation: deleteService } = useServiceMutations();
+  const {
+    createMutation: createGame,
+    updateMutation: updateGame,
+    deleteMutation: deleteGame,
+  } = useGameMutations();
+  const {
+    createMutation: createService,
+    updateMutation: updateService,
+    deleteMutation: deleteService,
+  } = useServiceMutations();
   const { updateStatusMutation: updateInquiryStatus } = useInquiryMutations();
 
   const handleLogout = async () => {
@@ -145,25 +153,33 @@ export const AdminPage: React.FC = () => {
     setIsAuthenticated(false);
   };
 
-  const handleCreateProject = (payload: {
-    title: string;
-    slug: string;
-    short_description: string;
-    description: string;
-    category: ProjectCategory;
-    category_label: string;
-    cover_image: string;
-    technologies: string[];
-    status: ProjectStatus;
-    featured: boolean;
-    published: boolean;
-    display_order: number;
-  }) => {
+  const handleCreateProject = (payload: ProjectMutationPayload, onDone?: () => void) => {
     createProject.mutate(payload, {
-      onSuccess: () => notify('ok', `Project "${payload.title}" saved to Supabase.`),
+      onSuccess: () => {
+        notify('ok', `Project "${payload.title}" saved to Supabase.`);
+        onDone?.();
+      },
       onError: (err) =>
         notify('error', err instanceof Error ? err.message : 'Failed to create project.'),
     });
+  };
+
+  const handleUpdateProject = (
+    id: string,
+    payload: Partial<ProjectMutationPayload>,
+    onDone?: () => void
+  ) => {
+    updateProject.mutate(
+      { id, data: payload },
+      {
+        onSuccess: () => {
+          notify('ok', `Project "${payload.title || 'record'}" updated.`);
+          onDone?.();
+        },
+        onError: (err) =>
+          notify('error', err instanceof Error ? err.message : 'Failed to update project.'),
+      }
+    );
   };
 
   const handleToggleProjectPublish = (project: Project) => {
@@ -200,30 +216,43 @@ export const AdminPage: React.FC = () => {
     }
   };
 
-  const handleCreateGame = () => {
-    const title = prompt('Enter game title:');
-    if (!title) return;
-    const slug = title.toLowerCase().replace(/[^a-z0-9]+/g, '-');
-    createGame.mutate(
-      {
-        title,
-        slug,
-        category: 'arcade',
-        category_label: 'Arcade Prototype',
-        description: 'Interactive playable browser experience.',
-        thumbnail: '/assets/banner/psycodes_banner_dark.png',
-        cover_image: '/assets/banner/psycodes_banner_dark.png',
-        status: 'in_development',
-        status_label: 'In Development',
-        published: true,
-        featured: false,
-        display_order: games.length + 1,
-        engine_spec: 'Unity 6',
+  const handleCreateGame = (payload: GameMutationPayload, onDone?: () => void) => {
+    createGame.mutate(payload, {
+      onSuccess: () => {
+        notify('ok', `Arcade game "${payload.title}" saved to Supabase.`);
+        onDone?.();
       },
+      onError: (err) =>
+        notify('error', err instanceof Error ? err.message : 'Failed to create game.'),
+    });
+  };
+
+  const handleUpdateGame = (
+    id: string,
+    payload: Partial<GameMutationPayload>,
+    onDone?: () => void
+  ) => {
+    updateGame.mutate(
+      { id, data: payload },
       {
-        onSuccess: () => notify('ok', `Game "${title}" created.`),
+        onSuccess: () => {
+          notify('ok', `Arcade game "${payload.title || 'record'}" updated.`);
+          onDone?.();
+        },
         onError: (err) =>
-          notify('error', err instanceof Error ? err.message : 'Failed to create game.'),
+          notify('error', err instanceof Error ? err.message : 'Failed to update game.'),
+      }
+    );
+  };
+
+  const handleToggleGamePublish = (game: Game) => {
+    updateGame.mutate(
+      { id: game.id, data: { published: !game.published } },
+      {
+        onSuccess: () =>
+          notify('ok', `"${game.title}" is now ${!game.published ? 'published' : 'hidden as draft'}.`),
+        onError: (err) =>
+          notify('error', err instanceof Error ? err.message : 'Failed to update game visibility.'),
       }
     );
   };
@@ -238,28 +267,43 @@ export const AdminPage: React.FC = () => {
     }
   };
 
-  const handleCreateService = () => {
-    const title = prompt('Enter service title:');
-    if (!title) return;
-    const slug = title.toLowerCase().replace(/[^a-z0-9]+/g, '-');
-    createService.mutate(
-      {
-        title,
-        slug,
-        discipline_tag: 'ENGINEERING',
-        badge: 'STUDIO SERVICE',
-        category: 'engineering',
-        description: 'Tailored architecture and engineering delivery.',
-        icon: 'Cpu',
-        tech_stack: ['TypeScript', 'React', 'PostgreSQL'],
-        deliverables: ['Production Source Code', 'Deployment Setup'],
-        display_order: services.length + 1,
-        published: true,
+  const handleCreateService = (payload: ServiceMutationPayload, onDone?: () => void) => {
+    createService.mutate(payload, {
+      onSuccess: () => {
+        notify('ok', `Service "${payload.title}" saved to Supabase.`);
+        onDone?.();
       },
+      onError: (err) =>
+        notify('error', err instanceof Error ? err.message : 'Failed to create service.'),
+    });
+  };
+
+  const handleUpdateService = (
+    id: string,
+    payload: Partial<ServiceMutationPayload>,
+    onDone?: () => void
+  ) => {
+    updateService.mutate(
+      { id, data: payload },
       {
-        onSuccess: () => notify('ok', `Service "${title}" created.`),
+        onSuccess: () => {
+          notify('ok', `Service "${payload.title || 'record'}" updated.`);
+          onDone?.();
+        },
         onError: (err) =>
-          notify('error', err instanceof Error ? err.message : 'Failed to create service.'),
+          notify('error', err instanceof Error ? err.message : 'Failed to update service.'),
+      }
+    );
+  };
+
+  const handleToggleServicePublish = (service: Service) => {
+    updateService.mutate(
+      { id: service.id, data: { published: !service.published } },
+      {
+        onSuccess: () =>
+          notify('ok', `"${service.title}" is now ${!service.published ? 'published' : 'hidden'}.`),
+        onError: (err) =>
+          notify('error', err instanceof Error ? err.message : 'Failed to update service visibility.'),
       }
     );
   };
@@ -401,7 +445,9 @@ export const AdminPage: React.FC = () => {
       {activeTab === 'projects' && (
         <AdminProjectsTab
           projects={projects}
+          isSaving={createProject.isPending || updateProject.isPending}
           onCreateProject={handleCreateProject}
+          onUpdateProject={handleUpdateProject}
           onTogglePublish={handleToggleProjectPublish}
           onToggleFeatured={handleToggleProjectFeatured}
           onDeleteProject={handleDeleteProject}
@@ -411,7 +457,10 @@ export const AdminPage: React.FC = () => {
       {activeTab === 'games' && (
         <AdminGamesTab
           games={games}
+          isSaving={createGame.isPending || updateGame.isPending}
           onCreateGame={handleCreateGame}
+          onUpdateGame={handleUpdateGame}
+          onTogglePublish={handleToggleGamePublish}
           onDeleteGame={handleDeleteGame}
         />
       )}
@@ -419,7 +468,10 @@ export const AdminPage: React.FC = () => {
       {activeTab === 'services' && (
         <AdminServicesTab
           services={services}
+          isSaving={createService.isPending || updateService.isPending}
           onCreateService={handleCreateService}
+          onUpdateService={handleUpdateService}
+          onTogglePublish={handleToggleServicePublish}
           onDeleteService={handleDeleteService}
         />
       )}

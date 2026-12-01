@@ -1,21 +1,27 @@
-import { ReceiptDetails } from '../utils/receiptGenerator';
 import { supabase, isSupabaseConfigured } from '../lib/supabase/client';
 
 export interface ResendDispatchResult {
   clientSent: boolean;
   studioSent: boolean;
+  alreadyDispatched?: boolean;
   requiresDomainVerification?: boolean;
   error?: string;
 }
 
+export interface DispatchOptions {
+  turnstileToken?: string;
+  honeypot?: string;
+}
+
 /**
- * Server-only email dispatch via the `send-inquiry-email` Supabase Edge Function.
- * Never embeds or transmits Resend API keys in browser code.
+ * Server-authoritative email dispatch via the `send-inquiry-email` Supabase Edge Function.
+ * Sends ONLY the persisted inquiry UUID (and optional anti-spam token) — never browser-forged
+ * recipient addresses or inquiry text. Never embeds or transmits Resend API keys in browser code.
  */
 export const resendService = {
   async dispatchReceiptEmails(
-    receipt: ReceiptDetails,
-    honeypot = ''
+    inquiryId: string,
+    options: DispatchOptions = {}
   ): Promise<ResendDispatchResult> {
     if (!isSupabaseConfigured()) {
       return {
@@ -25,9 +31,21 @@ export const resendService = {
       };
     }
 
+    if (!inquiryId || !inquiryId.trim()) {
+      return {
+        clientSent: false,
+        studioSent: false,
+        error: 'Cannot dispatch email without a persisted inquiry UUID.',
+      };
+    }
+
     try {
       const { data, error } = await supabase.functions.invoke('send-inquiry-email', {
-        body: { receipt, honeypot },
+        body: {
+          inquiryId: inquiryId.trim(),
+          turnstileToken: options.turnstileToken || '',
+          honeypot: options.honeypot || '',
+        },
       });
 
       if (error) {
@@ -41,6 +59,7 @@ export const resendService = {
       return {
         clientSent: Boolean(data?.clientSent),
         studioSent: Boolean(data?.studioSent),
+        alreadyDispatched: Boolean(data?.alreadyDispatched),
         requiresDomainVerification: Boolean(data?.requiresDomainVerification),
         error: data?.error,
       };

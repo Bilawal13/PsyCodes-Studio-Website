@@ -2,7 +2,6 @@ import React, { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
-import { PROJECTS } from '../../data/mockData';
 import { projectService } from '../../services/projectService';
 import { normalizeLabProject } from '../../data/labData';
 import { ScrollReveal } from '../common/ScrollReveal';
@@ -10,13 +9,17 @@ import { ScrollReveal } from '../common/ScrollReveal';
 /**
  * HomeLabSection — Section 4: PSYCODES LAB SHOWCASE
  * Consolidated with the canonical `/lab` project registry (`projectService.getPublished()`).
- * Displays only verified, published featured projects — zero hardcoded fictional projects or fabricated metrics.
+ * Displays only verified, published featured projects — zero hardcoded fictional projects or silent mock fallbacks.
  */
 export const HomeLabSection: React.FC = () => {
-  const { data: rawProjects = PROJECTS } = useQuery({
+  const {
+    data: rawProjects = [],
+    isLoading,
+    isError,
+    error,
+  } = useQuery({
     queryKey: ['lab-projects'],
     queryFn: () => projectService.getPublished(),
-    initialData: PROJECTS.filter((p) => p.published),
   });
 
   const featuredProjects = useMemo(() => {
@@ -50,6 +53,38 @@ export const HomeLabSection: React.FC = () => {
 
       {/* Foreground Content: Real Published Lab Projects scrolling over the sticky title */}
       <div className="relative z-10 max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 w-full mt-0 pt-24 sm:pt-36 pb-40">
+        {isLoading ? (
+          <div className="flex flex-col gap-10 sm:gap-14">
+            {[0, 1].map((skeleton) => (
+              <div
+                key={skeleton}
+                className="rounded-2xl bg-[#0e131d]/95 border border-surface-border p-8 sm:p-10 animate-pulse"
+              >
+                <div className="h-5 w-32 bg-white/10 rounded mb-4" />
+                <div className="h-7 w-72 bg-white/10 rounded mb-3" />
+                <div className="h-4 w-full max-w-xl bg-white/5 rounded" />
+              </div>
+            ))}
+          </div>
+        ) : isError ? (
+          <div className="rounded-2xl bg-[#0e131d]/95 border border-red-500/30 p-8 sm:p-10 text-center max-w-2xl mx-auto">
+            <p className="font-mono text-xs uppercase tracking-wider text-red-400 mb-2">
+              Lab Archive Unavailable
+            </p>
+            <p className="text-sm text-slate-300">
+              {error instanceof Error ? error.message : 'Unable to load published lab projects right now.'}
+            </p>
+          </div>
+        ) : featuredProjects.length === 0 ? (
+          <div className="rounded-2xl bg-[#0e131d]/95 border border-white/10 p-8 sm:p-10 text-center max-w-2xl mx-auto">
+            <p className="font-mono text-xs uppercase tracking-wider text-[#00DDEB] mb-2">
+              PsyCodes Lab
+            </p>
+            <p className="text-sm text-slate-300">
+              New studio builds are being prepared for public release. Visit the Lab or start a conversation with our team.
+            </p>
+          </div>
+        ) : (
         <div className="flex flex-col gap-10 sm:gap-14">
           {featuredProjects.map((project, idx) => (
             <ScrollReveal key={project.id || project.slug} delay={idx * 0.06} amount={0.08}>
@@ -129,6 +164,7 @@ export const HomeLabSection: React.FC = () => {
             </ScrollReveal>
           ))}
         </div>
+        )}
 
         {/* Link to Full LAB */}
         <div className="mt-14 flex justify-center">

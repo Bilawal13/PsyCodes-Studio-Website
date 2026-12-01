@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   motion,
@@ -10,7 +10,9 @@ import {
   MotionValue,
 } from 'framer-motion';
 import { ArrowRight } from 'lucide-react';
-import { SERVICE_PILLARS, ServicePillar } from '../../data/servicesData';
+import { ServicePillar } from '../../data/servicesData';
+import { usePublishedServices } from '../../hooks/useServices';
+import { mergeServicesCatalog } from '../../services/servicesCatalog';
 
 /**
  * Individual Motion Card in the Scroll-Pinned Stacking Deck.
@@ -230,6 +232,11 @@ export const HomeServicesSection: React.FC<HomeServicesSectionProps> = ({
   const containerRef = useRef<HTMLDivElement>(null);
   const [activeCardIndex, setActiveCardIndex] = useState(0);
   const shouldReduceMotion = useReducedMotion();
+  const { data: publishedDbServices = [] } = usePublishedServices();
+  const { pillars } = useMemo(
+    () => mergeServicesCatalog(publishedDbServices),
+    [publishedDbServices]
+  );
 
   const { scrollYProgress } = useScroll({
     target: containerRef,
@@ -246,7 +253,7 @@ export const HomeServicesSection: React.FC<HomeServicesSectionProps> = ({
 
   const activeProgress = shouldReduceMotion ? scrollYProgress : smoothProgress;
 
-  const totalCards = SERVICE_PILLARS.length;
+  const totalCards = pillars.length;
   const step = 0.84 / Math.max(1, totalCards - 1);
 
   useMotionValueEvent(activeProgress, 'change', (latest) => {
@@ -279,7 +286,7 @@ export const HomeServicesSection: React.FC<HomeServicesSectionProps> = ({
     });
   };
 
-  const activePillar = SERVICE_PILLARS[activeCardIndex];
+  const activePillar = pillars[Math.min(activeCardIndex, Math.max(0, pillars.length - 1))];
 
   return (
     <section
@@ -320,7 +327,7 @@ export const HomeServicesSection: React.FC<HomeServicesSectionProps> = ({
 
           {/* Interactive 01-05 Card Stack Navigator */}
           <div className="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 bg-[#101426]/95 border border-white/10 rounded-full p-1.5 shadow-xl w-fit mx-auto mb-4 sm:mb-5">
-            {SERVICE_PILLARS.map((pillar, idx) => {
+            {pillars.map((pillar, idx) => {
               const isActive = activeCardIndex === idx;
               return (
                 <button
@@ -345,7 +352,7 @@ export const HomeServicesSection: React.FC<HomeServicesSectionProps> = ({
 
         {/* Center Animated Card Stacking Viewport */}
         <div className="relative w-full max-w-[1240px] mx-auto flex-1 min-h-0 max-h-[430px] sm:max-h-[460px] lg:max-h-[470px] my-auto">
-          {SERVICE_PILLARS.map((pillar, index) => (
+          {pillars.map((pillar, index) => (
             <MotionServiceCard
               key={pillar.id}
               pillar={pillar}
