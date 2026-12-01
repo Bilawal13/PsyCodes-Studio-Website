@@ -24,6 +24,7 @@ vi.mock('../lib/supabase/client', async () => {
     isDemoModeEnabled: vi.fn(() => false),
     supabase: {
       from: vi.fn(),
+      rpc: vi.fn(),
       functions: {
         invoke: vi.fn(),
       },
@@ -98,11 +99,26 @@ describe('PsyCodes Studio — Second Audit Automated Verification Suite', () => 
 
   // 2 & 3 & 4. Inquiry Persistence, Email Failure, Retry & Duplicate Prevention
   describe('2-4. Inquiry Persistence, Server-Authoritative Dispatch, Retry & Duplicate Prevention', () => {
-    it('persists inquiry to DB first and invokes Edge Function with ONLY inquiryId (never raw receipt)', async () => {
-      const insertMock = vi.fn().mockResolvedValue({ error: null });
-      vi.mocked(supabase.from).mockReturnValue({ insert: insertMock } as never);
+    it('routes public submission through submit-inquiry Edge Function without direct browser DB insert', async () => {
       vi.mocked(supabase.functions.invoke).mockResolvedValue({
-        data: { success: true, studioSent: true, clientSent: true, alreadyDispatched: false },
+        data: {
+          success: true,
+          id: '11111111-1111-4111-8111-111111111111',
+          persisted: true,
+          emailDispatched: true,
+          clientReceiptSent: true,
+          studioStatus: 'sent',
+          clientStatus: 'sent',
+          receipt: {
+            uid: 'PSC-2026-ABC123',
+            name: 'Bilal Khan',
+            email: 'bilal@example.com',
+            project_type: 'AI & Automation',
+            budget: 'Flexible',
+            description: 'Automating our CRM pipeline.',
+            created_at: '2026-12-01T00:00:00Z',
+          },
+        },
         error: null,
       });
 
@@ -119,24 +135,39 @@ describe('PsyCodes Studio — Second Audit Automated Verification Suite', () => 
       expect(res.persisted).toBe(true);
       expect(res.emailDispatched).toBe(true);
       expect(res.clientReceiptSent).toBe(true);
-      expect(insertMock).toHaveBeenCalledTimes(1);
-
-      // Verify Edge Function received ONLY inquiryId, turnstileToken, honeypot — NOT recipient email or body
-      expect(supabase.functions.invoke).toHaveBeenCalledWith('send-inquiry-email', {
-        body: {
-          inquiryId: res.id,
-          turnstileToken: 'cf-token-123',
-          honeypot: '',
-        },
-      });
+      expect(supabase.from).not.toHaveBeenCalled();
+      expect(supabase.functions.invoke).toHaveBeenCalledWith(
+        'submit-inquiry',
+        expect.objectContaining({
+          body: expect.objectContaining({
+            name: 'Bilal Khan',
+            email: 'bilal@example.com',
+            turnstileToken: 'cf-token-123',
+          }),
+        })
+      );
     });
 
     it('preserves persisted inquiry when email dispatch fails and supports idempotent retry', async () => {
-      const insertMock = vi.fn().mockResolvedValue({ error: null });
-      vi.mocked(supabase.from).mockReturnValue({ insert: insertMock } as never);
       vi.mocked(supabase.functions.invoke).mockResolvedValueOnce({
-        data: null,
-        error: { message: 'Resend 503 temporary outage' } as never,
+        data: {
+          success: true,
+          id: '22222222-2222-4222-8222-222222222222',
+          persisted: true,
+          emailDispatched: false,
+          clientReceiptSent: false,
+          emailWarning: 'Resend 503 temporary outage',
+          receipt: {
+            uid: 'PSC-2026-XYZ789',
+            name: 'Sara Ahmed',
+            email: 'sara@example.com',
+            project_type: 'Design & Branding',
+            budget: 'Flexible',
+            description: 'Brand refresh for Q3 launch.',
+            created_at: '2026-12-01T00:00:00Z',
+          },
+        },
+        error: null,
       });
 
       const res = await inquiryService.submit({
@@ -516,51 +547,52 @@ describe('PsyCodes Studio — Second Audit Automated Verification Suite', () => 
       expect(res.clientStatus).toBe('in_progress');
     });
 
-    it('preserves persisted inquiry when Edge Function fails closed on rate-limit outage (HTTP 503)', async () => {
-      const insertMock = vi.fn().mockResolvedValue({ error: null });
-      vi.mocked(supabase.from).mockReturnValue({ insert: insertMock } as never);
+    it('rejects submission cleanly when Edge Function fails closed on rate-limit outage (HTTP 503)', async () => {
       vi.mocked(supabase.functions.invoke).mockResolvedValueOnce({
         data: {
           success: false,
-          studioSent: false,
-          clientSent: false,
+          persisted: false,
           error: 'Rate-limit service temporarily unavailable. Please retry shortly.',
         },
         error: null,
       });
 
-      const res = await inquiryService.submit({
-        name: 'Usman Ali',
-        email: 'usman@example.com',
-        project_type: 'DevOps & Cloud Solutions',
-        budget: 'Flexible',
-        preferred_contact: 'Email',
-        description: 'Need Kubernetes CI/CD setup.',
-      });
-
-      expect(res.persisted).toBe(true);
-      expect(res.emailDispatched).toBe(false);
-      expect(res.clientReceiptSent).toBe(false);
-      expect(res.emailWarning).toContain('Rate-limit service temporarily unavailable');
+      await expect(
+        inquiryService.submit({
+          name: 'Usman Ali',
+          email: 'usman@example.com',
+          project_type: 'DevOps & Cloud Solutions',
+          budget: 'Flexible',
+          preferred_contact: 'Email',
+          description: 'Need Kubernetes CI/CD setup.',
+        })
+      ).rejects.toThrow('Rate-limit service temporarily unavailable');
+      expect(supabase.from).not.toHaveBeenCalled();
     });
 
-    it('verifies Edge Function & migration enforce atomic claim, Resend Idempotency-Key, and fail-closed rate limiting', () => {
-      const edgeFn = fs.readFileSync(
-        path.resolve('supabase/functions/send-inquiry-email/index.ts'),
+    it('verifies Edge Function & migrations enforce atomic claim, Resend Idempotency-Key, and fail-closed rate limiting', () => {
+      const sharedDispatcher = fs.readFileSync(
+        path.resolve('supabase/functions/_shared/inquiryEmailDispatcher.ts'),
+        'utf8'
+      );
+      const submitFn = fs.readFileSync(
+        path.resolve('supabase/functions/submit-inquiry/index.ts'),
         'utf8'
       );
       const migration = fs.readFileSync(
-        path.resolve('supabase/migrations/20261201180000_final_production_hardening.sql'),
+        path.resolve('supabase/migrations/20261201200000_final_remaining_fixes.sql'),
         'utf8'
       );
 
-      expect(edgeFn).toContain('claim_inquiry_email_dispatch');
-      expect(edgeFn).toContain('finalize_inquiry_email_dispatch');
-      expect(edgeFn).toContain("'Idempotency-Key': idempotencyKey");
-      expect(edgeFn).toContain('Rate-limit service temporarily unavailable');
-      expect(edgeFn).toContain('ANTI_SPAM_MODE');
-      expect(migration).toContain('UNIQUE (inquiry_id, recipient_kind)');
-      expect(migration).toContain('FOR UPDATE');
+      expect(sharedDispatcher).toContain('claim_inquiry_email_dispatch');
+      expect(sharedDispatcher).toContain('finalize_inquiry_email_dispatch');
+      expect(sharedDispatcher).toContain("'Idempotency-Key': idempotencyKey");
+      expect(sharedDispatcher).toContain('Rate-limit service temporarily unavailable');
+      expect(submitFn).toContain('ANTI_SPAM_MODE');
+      expect(submitFn).toContain('verifyTurnstileServerSide');
+      expect(migration).toContain('get_public_services_catalog');
+      expect(migration).toContain('Only admins can insert inquiries directly');
+      expect(migration).toContain('manual_review_required');
     });
 
     it('hides unpublished canonical pillars and shows intentional empty state when all pillars are unpublished', () => {

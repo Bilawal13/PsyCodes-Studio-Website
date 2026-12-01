@@ -2,6 +2,7 @@ import { supabase, isSupabaseConfigured, isDemoModeEnabled } from '../lib/supaba
 import type { Database } from '../lib/supabase/types';
 import { SERVICES } from '../data/mockData';
 import { Service } from '../types';
+import type { PublicServicesCatalogData } from './servicesCatalog';
 
 type ServiceRow = Database['public']['Tables']['services']['Row'];
 type ServiceInsert = Database['public']['Tables']['services']['Insert'];
@@ -38,27 +39,48 @@ function mapRowToService(row: ServiceRow): Service {
 }
 
 export const serviceOfferingsService = {
-  /** Public query: returns published services for live catalogue merging */
-  async getPublished(): Promise<Service[]> {
+  /**
+   * Single-trip public catalogue query via `get_public_services_catalog` RPC.
+   * Reliably distinguishes an uninitialized DB (`initialized: false`) from an
+   * initialized DB with 0 published services (`initialized: true, services: []`).
+   */
+  async getPublicCatalog(): Promise<PublicServicesCatalogData> {
     if (!isSupabaseConfigured()) {
       if (isDemoModeEnabled()) {
-        return SERVICES.filter((s) => s.published);
+        return {
+          initialized: false,
+          services: SERVICES.filter((s) => s.published),
+        };
       }
       throw new Error('Services catalogue is currently unavailable.');
     }
 
-    const { data, error } = await supabase
-      .from('services')
-      .select('*')
-      .eq('published', true)
-      .order('display_order', { ascending: true });
+    const { data, error } = await supabase.rpc('get_public_services_catalog');
 
     if (error) {
-      if (isDemoModeEnabled()) return SERVICES.filter((s) => s.published);
-      throw new Error(`Failed to fetch published services: ${error.message}`);
+      if (isDemoModeEnabled()) {
+        return {
+          initialized: false,
+          services: SERVICES.filter((s) => s.published),
+        };
+      }
+      throw new Error(`Failed to fetch services catalogue: ${error.message}`);
     }
 
-    return (data ?? []).map(mapRowToService);
+    const row = Array.isArray(data) ? data[0] : data;
+    const initialized = Boolean(row?.initialized);
+    const rawList = Array.isArray(row?.services) ? (row.services as unknown as ServiceRow[]) : [];
+
+    return {
+      initialized,
+      services: rawList.map(mapRowToService),
+    };
+  },
+
+  /** Public query: returns published services only */
+  async getPublished(): Promise<Service[]> {
+    const catalog = await this.getPublicCatalog();
+    return catalog.services;
   },
 
   async getAll(): Promise<Service[]> {

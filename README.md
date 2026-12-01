@@ -67,6 +67,7 @@ npx supabase secrets set ALLOWED_ORIGINS="https://www.psycodestudio.tech,https:/
    - `supabase/migrations/20261201000000_canonical_production_schema.sql` — Canonical tables, triggers, hardened RLS, `newsletter_subscribers`, storage MIME/size limits.
    - `supabase/migrations/20261201120000_second_audit_hardening.sql` — Independent email delivery tracking columns, durable Postgres rate limiter (`edge_rate_limits` + `check_and_increment_rate_limit`), auto-`member` signup trigger (`on_auth_user_created`), trusted `bootstrap_admin_by_email` helper, `NOT NULL` backfills, and `site_settings.is_public` allowlist.
    - `supabase/migrations/20261201180000_final_production_hardening.sql` — Atomic Postgres email dispatch claim/lock table (`inquiry_email_dispatches`) + `claim_inquiry_email_dispatch` / `finalize_inquiry_email_dispatch` RPCs for concurrency-safe Resend idempotency.
+   - `supabase/migrations/20261201200000_final_remaining_fixes.sql` — Single-trip `get_public_services_catalog()` RPC + initialization trigger, removes direct anonymous `inquiries` INSERT RLS, and adds `'uncertain'` email dispatch state with 24h Resend idempotency window checks.
 
 2. **First-Admin Provisioning (Trusted Dashboard / `service_role` Only)**:
    - Public users cannot insert profiles with arbitrary roles or self-promote.
@@ -76,8 +77,9 @@ npx supabase secrets set ALLOWED_ORIGINS="https://www.psycodestudio.tech,https:/
    ```
    This safely **creates the `public.profiles` row if it does not yet exist** or upgrades an existing profile to `role = 'admin'`.
 
-3. **Deploy the inquiry email Edge Function**:
+3. **Deploy the inquiry Edge Functions**:
    ```bash
+   npx supabase functions deploy submit-inquiry
    npx supabase functions deploy send-inquiry-email
    ```
 

@@ -118,6 +118,7 @@ export const ContactPage: React.FC = () => {
   const [message, setMessage] = useState('');
   const [honeypot, setHoneypot] = useState('');
   const [turnstileToken, setTurnstileToken] = useState('');
+  const [turnstileResetNonce, setTurnstileResetNonce] = useState(0);
   const [isRetryingEmail, setIsRetryingEmail] = useState(false);
 
   // Sync subject and smoothly scroll to the contact form when arriving from a service or combination link
@@ -154,7 +155,7 @@ export const ContactPage: React.FC = () => {
 
   const handleFormSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!fullName.trim() || !emailAddress.trim() || !subject.trim()) return;
+    if (isSubmitting || !fullName.trim() || !emailAddress.trim() || !subject.trim()) return;
 
     if (isTurnstileRequired()) {
       if (!isTurnstileConfigured()) {
@@ -194,6 +195,9 @@ export const ContactPage: React.FC = () => {
       );
     } finally {
       setIsSubmitting(false);
+      // Turnstile tokens are single-use: always refresh after a submission attempt
+      setTurnstileToken('');
+      setTurnstileResetNonce((n) => n + 1);
     }
   };
 
@@ -678,8 +682,11 @@ export const ContactPage: React.FC = () => {
                   />
                 </div>
 
-                {/* Optional Cloudflare Turnstile verification (active when VITE_TURNSTILE_SITE_KEY is set) */}
-                <TurnstileWidget onVerify={setTurnstileToken} />
+                {/* Cloudflare Turnstile anti-spam verification */}
+                <TurnstileWidget
+                  onVerify={setTurnstileToken}
+                  resetNonce={turnstileResetNonce}
+                />
 
                 {/* Submit CTA: Brand Cyan Pill Button with Arrow Circle */}
                 <div className="pt-6 flex justify-center">

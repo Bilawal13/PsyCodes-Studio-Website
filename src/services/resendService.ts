@@ -1,6 +1,11 @@
 import { supabase, isSupabaseConfigured } from '../lib/supabase/client';
 
-export type DeliveryStatus = 'sent' | 'in_progress' | 'failed';
+export type DeliveryStatus =
+  | 'sent'
+  | 'in_progress'
+  | 'failed'
+  | 'uncertain'
+  | 'manual_review_required';
 
 export interface ResendDispatchResult {
   clientSent: boolean;
@@ -8,6 +13,7 @@ export interface ResendDispatchResult {
   studioStatus?: DeliveryStatus;
   clientStatus?: DeliveryStatus;
   alreadyDispatched?: boolean;
+  finalizationFailed?: boolean;
   requiresDomainVerification?: boolean;
   error?: string;
 }
@@ -72,6 +78,7 @@ export const resendService = {
         studioStatus: data?.studioStatus,
         clientStatus: data?.clientStatus,
         alreadyDispatched: Boolean(data?.alreadyDispatched),
+        finalizationFailed: Boolean(data?.finalizationFailed),
         requiresDomainVerification: Boolean(data?.requiresDomainVerification),
         error: data?.error,
       };

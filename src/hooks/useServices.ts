@@ -7,8 +7,8 @@ type ServiceUpdate = Database['public']['Tables']['services']['Update'];
 
 export const usePublishedServices = () => {
   return useQuery({
-    queryKey: ['services', 'published'],
-    queryFn: () => serviceOfferingsService.getPublished(),
+    queryKey: ['services', 'published-catalog'],
+    queryFn: () => serviceOfferingsService.getPublicCatalog(),
   });
 };
 

@@ -163,10 +163,13 @@ const ServicesHero: React.FC<{ onExplore: () => void }> = ({ onExplore }) => {
 };
 
 export const ServicesPage: React.FC = () => {
-  const { data: publishedDbServices = [] } = usePublishedServices();
+  const { data: catalogData } = usePublishedServices();
   const { additionalOfferings } = useMemo(
-    () => mergeServicesCatalog(publishedDbServices),
-    [publishedDbServices]
+    () =>
+      mergeServicesCatalog(catalogData?.services ?? [], {
+        initialized: catalogData?.initialized ?? false,
+      }),
+    [catalogData]
   );
 
   const scrollToSection = (id: string) => {

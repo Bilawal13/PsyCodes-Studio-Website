@@ -8,11 +8,13 @@ declare global {
         options: {
           sitekey: string;
           theme?: 'light' | 'dark' | 'auto';
+          action?: string;
           callback: (token: string) => void;
           'expired-callback'?: () => void;
           'error-callback'?: () => void;
         }
       ) => string;
+      reset?: (widgetId: string) => void;
       remove?: (widgetId: string) => void;
     };
   }
@@ -21,6 +23,9 @@ declare global {
 export interface TurnstileWidgetProps {
   onVerify: (token: string) => void;
   onExpire?: () => void;
+  /** Increment to reset/refresh the Turnstile challenge after submission or error */
+  resetNonce?: number;
+  action?: string;
 }
 
 const TURNSTILE_SCRIPT_ID = 'cf-turnstile-script';
@@ -42,10 +47,14 @@ export function isTurnstileConfigured(): boolean {
 }
 
 /**
- * Cloudflare Turnstile verification widget.
- * Enforces explicit anti-spam configuration in production while preserving clean local dev mode.
+ * Cloudflare Turnstile verification widget with automatic reset support.
  */
-export const TurnstileWidget: React.FC<TurnstileWidgetProps> = ({ onVerify, onExpire }) => {
+export const TurnstileWidget: React.FC<TurnstileWidgetProps> = ({
+  onVerify,
+  onExpire,
+  resetNonce = 0,
+  action = 'inquiry_submit',
+}) => {
   const siteKey = import.meta.env.VITE_TURNSTILE_SITE_KEY || '';
   const containerRef = useRef<HTMLDivElement>(null);
   const widgetIdRef = useRef<string | null>(null);
@@ -58,6 +67,7 @@ export const TurnstileWidget: React.FC<TurnstileWidgetProps> = ({ onVerify, onEx
       widgetIdRef.current = window.turnstile.render(containerRef.current, {
         sitekey: siteKey,
         theme: 'dark',
+        action,
         callback: (token) => onVerify(token),
         'expired-callback': () => {
           onVerify('');
@@ -98,7 +108,16 @@ export const TurnstileWidget: React.FC<TurnstileWidgetProps> = ({ onVerify, onEx
         widgetIdRef.current = null;
       }
     };
-  }, [siteKey, onVerify, onExpire]);
+  }, [siteKey, action, onVerify, onExpire]);
+
+  // Reset widget and clear single-use token whenever resetNonce increments
+  useEffect(() => {
+    if (resetNonce === 0) return;
+    onVerify('');
+    if (widgetIdRef.current && window.turnstile?.reset) {
+      window.turnstile.reset(widgetIdRef.current);
+    }
+  }, [resetNonce, onVerify]);
 
   if (!siteKey) {
     if (isTurnstileRequired()) {

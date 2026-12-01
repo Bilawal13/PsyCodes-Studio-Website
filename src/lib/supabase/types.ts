@@ -386,6 +386,13 @@ export interface Database {
         Args: Record<string, never>;
         Returns: boolean;
       };
+      get_public_services_catalog: {
+        Args: Record<string, never>;
+        Returns: {
+          initialized: boolean;
+          services: Json;
+        }[];
+      };
     };
     Enums: {
       user_role: UserRole;

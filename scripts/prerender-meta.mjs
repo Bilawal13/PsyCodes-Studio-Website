@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 
 const DIST_DIR = path.resolve('dist');
 const BASE_HTML_PATH = path.join(DIST_DIR, 'index.html');
@@ -32,7 +33,7 @@ const SUPABASE_ANON_KEY = getEnv('VITE_SUPABASE_ANON_KEY');
 const DEFAULT_IMAGE = `${SITE_URL}/assets/banner/psycodes_banner_dark.png`;
 const TODAY = new Date().toISOString().slice(0, 10);
 
-const STATIC_CORE_ROUTES = [
+export const STATIC_CORE_ROUTES = [
   {
     route: '/services',
     title: 'Services | PsyCodes Studio',
@@ -89,7 +90,7 @@ const STATIC_CORE_ROUTES = [
   },
 ];
 
-const CANONICAL_PILLAR_ROUTES = [
+export const CANONICAL_PILLAR_ROUTES = [
   {
     id: 'development',
     route: '/services/development',
@@ -127,6 +128,43 @@ const CANONICAL_PILLAR_ROUTES = [
   },
 ];
 
+/**
+ * Resolves service pillar SEO routes using the exact same explicit initialization rule
+ * as the runtime application:
+ * - `initialized === false` → all 5 canonical static pillar routes.
+ * - `initialized === true` → ONLY published canonical pillars present in `services`
+ *   (if `services` is empty, returns `[]` — never restores hidden static routes).
+ */
+export function resolvePrerenderServiceRoutes(catalog) {
+  const initialized = Boolean(catalog?.initialized);
+  const services = Array.isArray(catalog?.services) ? catalog.services : [];
+
+  if (!initialized) {
+    return CANONICAL_PILLAR_ROUTES.map((p) => ({
+      route: p.route,
+      title: p.title,
+      description: p.description,
+      priority: '0.8',
+      changefreq: 'monthly',
+    }));
+  }
+
+  const publishedBySlug = new Map(
+    services.filter((s) => s && s.published !== false && s.slug).map((s) => [s.slug, s])
+  );
+
+  return CANONICAL_PILLAR_ROUTES.filter((p) => publishedBySlug.has(p.id)).map((p) => {
+    const record = publishedBySlug.get(p.id);
+    return {
+      route: p.route,
+      title: record?.title ? `${record.title} | PsyCodes Studio` : p.title,
+      description: record?.description || p.description,
+      priority: '0.8',
+      changefreq: 'monthly',
+    };
+  });
+}
+
 function escapeAttr(str) {
   return String(str || '')
     .replace(/&/g, '&amp;')
@@ -141,15 +179,49 @@ function resolveAbsoluteImage(imagePath) {
   return `${SITE_URL}${imagePath.startsWith('/') ? '' : '/'}${imagePath}`;
 }
 
-async function fetchPublishedTable(table, selectCols) {
-  if (
-    !SUPABASE_URL ||
-    !SUPABASE_ANON_KEY ||
-    SUPABASE_URL.includes('your-project-id') ||
-    SUPABASE_ANON_KEY.includes('your-supabase-anon-key')
-  ) {
-    return null;
+function hasSupabaseCreds() {
+  return (
+    Boolean(SUPABASE_URL) &&
+    Boolean(SUPABASE_ANON_KEY) &&
+    !SUPABASE_URL.includes('your-project-id') &&
+    !SUPABASE_ANON_KEY.includes('your-supabase-anon-key')
+  );
+}
+
+async function fetchPublicServicesCatalog() {
+  if (!hasSupabaseCreds()) {
+    return { initialized: false, services: [] };
   }
+
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 6000);
+  try {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/get_public_services_catalog`, {
+      method: 'POST',
+      headers: {
+        apikey: SUPABASE_ANON_KEY,
+        Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({}),
+      signal: controller.signal,
+    });
+    if (!res.ok) return { initialized: false, services: [] };
+    const data = await res.json();
+    const row = Array.isArray(data) ? data[0] : data;
+    return {
+      initialized: Boolean(row?.initialized),
+      services: Array.isArray(row?.services) ? row.services : [],
+    };
+  } catch {
+    return { initialized: false, services: [] };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function fetchPublishedTable(table, selectCols) {
+  if (!hasSupabaseCreds()) return null;
 
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 6000);
@@ -218,7 +290,8 @@ function buildRouteHtml(baseHtml, entry) {
     );
 }
 
-function generateSitemapXml(routes) {
+export function generateSitemapXml(routes, siteUrl = SITE_URL) {
+  const cleanSiteUrl = siteUrl.replace(/\/+$/, '');
   const urls = [
     { route: '/', changefreq: 'weekly', priority: '1.0' },
     ...routes.map((r) => ({
@@ -231,7 +304,7 @@ function generateSitemapXml(routes) {
   const entries = urls
     .map(
       (u) => `  <url>
-    <loc>${escapeAttr(`${SITE_URL}${u.route}`)}</loc>
+    <loc>${escapeAttr(`${cleanSiteUrl}${u.route}`)}</loc>
     <lastmod>${TODAY}</lastmod>
     <changefreq>${u.changefreq}</changefreq>
     <priority>${u.priority}</priority>
@@ -253,36 +326,17 @@ async function main() {
   }
 
   let baseHtml = fs.readFileSync(BASE_HTML_PATH, 'utf8');
-  // Normalize root index.html canonical/OG domain to configured VITE_SITE_URL
   baseHtml = baseHtml.replaceAll('https://www.psycodestudio.tech', SITE_URL);
   fs.writeFileSync(BASE_HTML_PATH, baseHtml, 'utf8');
 
-  // Fetch live published content from Supabase when credentials are available
-  const [publishedServices, publishedProjects, publishedGames] = await Promise.all([
-    fetchPublishedTable('services', 'slug,title,description,published,display_order'),
+  const [servicesCatalog, publishedProjects, publishedGames] = await Promise.all([
+    fetchPublicServicesCatalog(),
     fetchPublishedTable('projects', 'slug,title,short_description,description,cover_image,published'),
     fetchPublishedTable('games', 'slug,title,description,cover_image,thumbnail,published'),
   ]);
 
-  // Resolve service pillar routes (respecting DB overrides & hiding unpublished managed pillars)
-  const canonicalIds = new Set(CANONICAL_PILLAR_ROUTES.map((p) => p.id));
-  const managedCanonical = (publishedServices || []).filter((s) => canonicalIds.has(s.slug));
-  const serviceBySlug = new Map(managedCanonical.map((s) => [s.slug, s]));
+  const pillarRoutes = resolvePrerenderServiceRoutes(servicesCatalog);
 
-  const pillarRoutes = CANONICAL_PILLAR_ROUTES.filter((p) =>
-    managedCanonical.length > 0 ? serviceBySlug.has(p.id) : true
-  ).map((p) => {
-    const override = serviceBySlug.get(p.id);
-    return {
-      route: p.route,
-      title: override?.title ? `${override.title} | PsyCodes Studio` : p.title,
-      description: override?.description || p.description,
-      priority: '0.8',
-      changefreq: 'monthly',
-    };
-  });
-
-  // Dynamic published project detail routes (never unpublished)
   const projectRoutes = (publishedProjects || [])
     .filter((p) => p.published === true && p.slug)
     .map((p) => ({
@@ -294,7 +348,6 @@ async function main() {
       changefreq: 'monthly',
     }));
 
-  // Dynamic published game detail routes (never unpublished)
   const gameRoutes = (publishedGames || [])
     .filter((g) => g.published === true && g.slug)
     .map((g) => ({
@@ -320,13 +373,15 @@ async function main() {
     fs.writeFileSync(path.join(outDir, 'index.html'), html, 'utf8');
   }
 
-  // Write canonical dist/sitemap.xml aligned with actual published routes
-  const sitemapXml = generateSitemapXml(allRoutes);
+  const sitemapXml = generateSitemapXml(allRoutes, SITE_URL);
   fs.writeFileSync(path.join(DIST_DIR, 'sitemap.xml'), sitemapXml, 'utf8');
 
   console.log(
-    `prerender-meta: site=${SITE_URL} | generated ${allRoutes.length} routes (${projectRoutes.length} projects, ${gameRoutes.length} games, ${pillarRoutes.length} service pillars) + dist/sitemap.xml`
+    `prerender-meta: site=${SITE_URL} | initialized=${servicesCatalog.initialized} | generated ${allRoutes.length} routes (${projectRoutes.length} projects, ${gameRoutes.length} games, ${pillarRoutes.length} service pillars) + dist/sitemap.xml`
   );
 }
 
-main();
+// Run only when executed directly via CLI (not when imported by Vitest)
+if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
+  main();
+}

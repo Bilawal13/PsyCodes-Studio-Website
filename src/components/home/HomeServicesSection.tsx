@@ -233,14 +233,17 @@ export const HomeServicesSection: React.FC<HomeServicesSectionProps> = ({
   const [activeCardIndex, setActiveCardIndex] = useState(0);
   const shouldReduceMotion = useReducedMotion();
   const {
-    data: publishedDbServices = [],
+    data: catalogData,
     isLoading,
     isError,
     error,
   } = usePublishedServices();
   const { pillars, isEmpty } = useMemo(
-    () => mergeServicesCatalog(publishedDbServices),
-    [publishedDbServices]
+    () =>
+      mergeServicesCatalog(catalogData?.services ?? [], {
+        initialized: catalogData?.initialized ?? false,
+      }),
+    [catalogData]
   );
 
   const { scrollYProgress } = useScroll({

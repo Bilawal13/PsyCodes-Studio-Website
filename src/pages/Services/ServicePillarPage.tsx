@@ -98,7 +98,7 @@ export const ServicePillarPage: React.FC = () => {
   const { pillarId } = useParams<{ pillarId: string }>();
   const shouldReduceMotion = useReducedMotion();
   const {
-    data: publishedDbServices = [],
+    data: catalogData,
     isLoading,
     isError,
     error,
@@ -109,8 +109,11 @@ export const ServicePillarPage: React.FC = () => {
     allPillars: visiblePillars,
     relatedPillars: relatedServices,
   } = useMemo(
-    () => resolveServicePillar(pillarId, publishedDbServices),
-    [pillarId, publishedDbServices]
+    () =>
+      resolveServicePillar(pillarId, catalogData?.services ?? [], {
+        initialized: catalogData?.initialized ?? false,
+      }),
+    [pillarId, catalogData]
   );
 
   if (isLoading) {
