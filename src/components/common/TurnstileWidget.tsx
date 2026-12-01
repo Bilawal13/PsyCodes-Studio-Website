@@ -26,8 +26,24 @@ export interface TurnstileWidgetProps {
 const TURNSTILE_SCRIPT_ID = 'cf-turnstile-script';
 
 /**
- * Optional Cloudflare Turnstile widget.
- * Activates automatically only when `VITE_TURNSTILE_SITE_KEY` is configured.
+ * Returns whether Cloudflare Turnstile verification is required before inquiry submission.
+ * - Always required when `VITE_TURNSTILE_SITE_KEY` is configured.
+ * - In production builds (`import.meta.env.PROD`), required by default unless
+ *   `VITE_ALLOW_DEV_ANTISPAM=true` is explicitly set.
+ */
+export function isTurnstileRequired(): boolean {
+  const hasSiteKey = Boolean(import.meta.env.VITE_TURNSTILE_SITE_KEY);
+  if (hasSiteKey) return true;
+  return Boolean(import.meta.env.PROD && import.meta.env.VITE_ALLOW_DEV_ANTISPAM !== 'true');
+}
+
+export function isTurnstileConfigured(): boolean {
+  return Boolean(import.meta.env.VITE_TURNSTILE_SITE_KEY);
+}
+
+/**
+ * Cloudflare Turnstile verification widget.
+ * Enforces explicit anti-spam configuration in production while preserving clean local dev mode.
  */
 export const TurnstileWidget: React.FC<TurnstileWidgetProps> = ({ onVerify, onExpire }) => {
   const siteKey = import.meta.env.VITE_TURNSTILE_SITE_KEY || '';
@@ -84,7 +100,19 @@ export const TurnstileWidget: React.FC<TurnstileWidgetProps> = ({ onVerify, onEx
     };
   }, [siteKey, onVerify, onExpire]);
 
-  if (!siteKey) return null;
+  if (!siteKey) {
+    if (isTurnstileRequired()) {
+      return (
+        <div
+          role="alert"
+          className="text-center text-xs font-mono text-amber-300/90 bg-amber-500/10 border border-amber-400/25 rounded-xl px-4 py-2.5"
+        >
+          Anti-spam verification is required in production. Configure VITE_TURNSTILE_SITE_KEY or email psycodestech@gmail.com directly.
+        </div>
+      );
+    }
+    return null;
+  }
 
   return <div ref={containerRef} className="flex justify-center pt-2" />;
 };

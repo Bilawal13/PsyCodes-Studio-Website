@@ -41,7 +41,10 @@ export const serviceOfferingsService = {
   /** Public query: returns published services for live catalogue merging */
   async getPublished(): Promise<Service[]> {
     if (!isSupabaseConfigured()) {
-      return isDemoModeEnabled() ? SERVICES.filter((s) => s.published) : [];
+      if (isDemoModeEnabled()) {
+        return SERVICES.filter((s) => s.published);
+      }
+      throw new Error('Services catalogue is currently unavailable.');
     }
 
     const { data, error } = await supabase
@@ -52,7 +55,7 @@ export const serviceOfferingsService = {
 
     if (error) {
       if (isDemoModeEnabled()) return SERVICES.filter((s) => s.published);
-      return [];
+      throw new Error(`Failed to fetch published services: ${error.message}`);
     }
 
     return (data ?? []).map(mapRowToService);

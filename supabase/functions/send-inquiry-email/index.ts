@@ -1,31 +1,36 @@
 // Supabase Edge Function: send-inquiry-email
-// Server-authoritative inquiry email dispatch via Resend API.
+// Production-hardened, server-authoritative, concurrency-safe inquiry email dispatcher.
 //
-// Security model:
-// 1. Accepts ONLY `{ inquiryId, turnstileToken?, honeypot? }` — NEVER trusts browser-supplied
-//    recipient addresses or inquiry content as authoritative.
-// 2. Retrieves the persisted inquiry record from `public.inquiries` using server-side
-//    SUPABASE_SERVICE_ROLE_KEY credentials.
-// 3. Uses durable Postgres-backed rate limiting (`public.check_and_increment_rate_limit`)
-//    rather than ephemeral in-memory state.
-// 4. Verifies Cloudflare Turnstile token when `TURNSTILE_SECRET_KEY` is configured.
-// 5. Tracks studio notification (`studio_email_sent_at`) and client receipt (`client_email_sent_at`)
-//    independently to prevent duplicate dispatches on retries.
-// 6. CORS is enforced as browser policy only — NOT treated as authentication or abuse prevention.
+// Security & Reliability Guarantees:
+// 1. Server-Authoritative: Accepts ONLY `{ inquiryId, turnstileToken?, honeypot? }` and fetches
+//    the persisted record from `public.inquiries` using SUPABASE_SERVICE_ROLE_KEY.
+// 2. Fail-Closed Durable Rate Limiting: Calls Postgres `check_and_increment_rate_limit` with a
+//    strict timeout; if the RPC fails, times out, or returns an unexpected response, the request
+//    is rejected with HTTP 503 — emails are NEVER dispatched without confirmed rate-limit clearance.
+// 3. Enforced Production Anti-Spam: When `ANTI_SPAM_MODE !== 'development'` (the default),
+//    `TURNSTILE_SECRET_KEY` MUST be configured and a valid Turnstile token MUST pass Cloudflare
+//    server-side verification (fail closed on missing secret, missing token, or invalid/expired token).
+// 4. Truly Idempotent Atomic Dispatch Claims: Uses Postgres `claim_inquiry_email_dispatch`
+//    (row-level lock + unique constraint per `(inquiry_id, recipient_kind)`) AND passes the
+//    deterministic `Idempotency-Key` header to Resend so concurrent requests and crash-retries
+//    NEVER produce duplicate studio notifications or duplicate client receipts.
 //
-// Required Supabase secrets:
-//   supabase secrets set RESEND_API_KEY=re_...
+// Required Supabase secrets (Production):
+//   supabase secrets set RESEND_API_KEY="re_..."
 //   supabase secrets set RESEND_FROM_EMAIL="PsyCodes Studio <noreply@psycodestudio.tech>"
 //   supabase secrets set STUDIO_EMAIL="psycodestech@gmail.com"
-// Optional Supabase secrets:
 //   supabase secrets set TURNSTILE_SECRET_KEY="0x..."
-//   supabase secrets set ALLOWED_ORIGINS="https://psycodestudio.tech,https://www.psycodestudio.tech,http://localhost:5173"
+//   supabase secrets set ALLOWED_ORIGINS="https://www.psycodestudio.tech,https://psycodestudio.tech"
+// Optional for deliberate local dev ONLY:
+//   supabase secrets set ANTI_SPAM_MODE="development"
 
 const UUID_REGEX =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 const RATE_LIMIT_MAX = 5;
 const RATE_LIMIT_WINDOW_SECONDS = 600; // 10 minutes
+const STALE_LOCK_SECONDS = 120; // 2 minutes crash-recovery window
+const FETCH_TIMEOUT_MS = 8000;
 
 interface InquiryRecord {
   id: string;
@@ -41,9 +46,23 @@ interface InquiryRecord {
   description: string;
   nda_requested: boolean;
   created_at: string;
-  studio_email_sent_at: string | null;
-  client_email_sent_at: string | null;
-  email_dispatch_attempts: number;
+}
+
+type ClaimState = 'claimed' | 'already_sent' | 'in_progress';
+type DeliveryStatus = 'sent' | 'in_progress' | 'failed';
+
+async function fetchWithTimeout(
+  url: string,
+  init: RequestInit = {},
+  timeoutMs = FETCH_TIMEOUT_MS
+): Promise<Response> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await fetch(url, { ...init, signal: controller.signal });
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 function getCorsHeaders(req: Request): Record<string, string> {
@@ -67,6 +86,31 @@ function getCorsHeaders(req: Request): Record<string, string> {
     'Access-Control-Allow-Methods': 'POST, OPTIONS',
     Vary: 'Origin',
   };
+}
+
+function jsonResponse(
+  corsHeaders: Record<string, string>,
+  status: number,
+  body: Record<string, unknown>
+): Response {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+  });
+}
+
+function extractTrustedClientIp(req: Request): string {
+  // Prefer platform-set edge proxy headers (Cloudflare / Supabase Edge) over client-spoofable headers
+  const cfIp = req.headers.get('cf-connecting-ip')?.trim();
+  if (cfIp) return cfIp;
+
+  const realIp = req.headers.get('x-real-ip')?.trim();
+  if (realIp) return realIp;
+
+  const xff = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim();
+  if (xff) return xff;
+
+  return 'unidentified';
 }
 
 function escapeHtml(value: string): string {
@@ -119,21 +163,40 @@ function buildEmailHtml(inquiry: InquiryRecord, isForClient: boolean): string {
   `;
 }
 
-async function verifyTurnstile(secretKey: string, token: string, remoteIp: string): Promise<boolean> {
-  if (!token || token.length > 2048) return false;
+async function verifyTurnstile(
+  secretKey: string,
+  token: string,
+  remoteIp: string
+): Promise<{ ok: boolean; error?: string }> {
+  if (!token || token.length > 2048) {
+    return { ok: false, error: 'Anti-spam verification token is required.' };
+  }
   const form = new URLSearchParams();
   form.append('secret', secretKey);
   form.append('response', token);
-  if (remoteIp && remoteIp !== 'unknown') {
+  if (remoteIp && remoteIp !== 'unidentified') {
     form.append('remoteip', remoteIp);
   }
-  const res = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
-    method: 'POST',
-    body: form,
-  });
-  if (!res.ok) return false;
-  const data = await res.json().catch(() => ({}));
-  return Boolean(data?.success);
+  try {
+    const res = await fetchWithTimeout(
+      'https://challenges.cloudflare.com/turnstile/v0/siteverify',
+      { method: 'POST', body: form },
+      FETCH_TIMEOUT_MS
+    );
+    if (!res.ok) {
+      return { ok: false, error: 'Anti-spam verification service unavailable.' };
+    }
+    const data = await res.json().catch(() => ({}));
+    if (!data?.success) {
+      return {
+        ok: false,
+        error: 'Anti-spam verification failed or expired. Please complete the challenge again.',
+      };
+    }
+    return { ok: true };
+  } catch {
+    return { ok: false, error: 'Anti-spam verification timed out. Please try again.' };
+  }
 }
 
 // @ts-expect-error Deno global in Supabase Edge Runtime
@@ -145,9 +208,11 @@ Deno.serve(async (req: Request) => {
   }
 
   if (req.method !== 'POST') {
-    return new Response(JSON.stringify({ success: false, error: 'Method not allowed' }), {
-      status: 405,
-      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+    return jsonResponse(corsHeaders, 405, {
+      success: false,
+      clientSent: false,
+      studioSent: false,
+      error: 'Method not allowed',
     });
   }
 
@@ -163,25 +228,19 @@ Deno.serve(async (req: Request) => {
   const studioEmail = Deno.env.get('STUDIO_EMAIL') || 'psycodestech@gmail.com';
   // @ts-expect-error Deno global in Supabase Edge Runtime
   const turnstileSecret = Deno.env.get('TURNSTILE_SECRET_KEY') || '';
+  // @ts-expect-error Deno global in Supabase Edge Runtime
+  const antiSpamMode = (Deno.env.get('ANTI_SPAM_MODE') || 'production').trim().toLowerCase();
 
   if (!supabaseUrl || !serviceRoleKey) {
-    return new Response(
-      JSON.stringify({
-        success: false,
-        clientSent: false,
-        studioSent: false,
-        error: 'Server database credentials are not configured.',
-      }),
-      { status: 503, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-    );
+    return jsonResponse(corsHeaders, 503, {
+      success: false,
+      clientSent: false,
+      studioSent: false,
+      error: 'Server database credentials are not configured.',
+    });
   }
 
-  const clientIp =
-    req.headers.get('cf-connecting-ip') ||
-    req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ||
-    req.headers.get('x-real-ip') ||
-    'unknown';
-
+  const clientIp = extractTrustedClientIp(req);
   const supabaseHeaders = {
     apikey: serviceRoleKey,
     Authorization: `Bearer ${serviceRoleKey}`,
@@ -189,114 +248,154 @@ Deno.serve(async (req: Request) => {
   };
 
   try {
-    // 1. Durable Postgres-backed rate limiting (survives cold starts & multi-instance scaling)
-    const rlRes = await fetch(`${supabaseUrl}/rest/v1/rpc/check_and_increment_rate_limit`, {
-      method: 'POST',
-      headers: supabaseHeaders,
-      body: JSON.stringify({
-        p_bucket_key: `send-inquiry-email:${clientIp}`,
-        p_max_requests: RATE_LIMIT_MAX,
-        p_window_seconds: RATE_LIMIT_WINDOW_SECONDS,
-      }),
-    });
-
-    if (rlRes.ok) {
-      const rlRows = await rlRes.json().catch(() => []);
-      const rl = Array.isArray(rlRows) ? rlRows[0] : rlRows;
-      if (rl && rl.allowed === false) {
-        return new Response(
-          JSON.stringify({
-            success: false,
-            clientSent: false,
-            studioSent: false,
-            error: 'Too many requests. Please try again later.',
+    // 1. FAIL-CLOSED DURABLE RATE LIMITING (never sends emails if RPC fails or times out)
+    let rateAllowed = false;
+    try {
+      const rlRes = await fetchWithTimeout(
+        `${supabaseUrl}/rest/v1/rpc/check_and_increment_rate_limit`,
+        {
+          method: 'POST',
+          headers: supabaseHeaders,
+          body: JSON.stringify({
+            p_bucket_key: `send-inquiry-email:${clientIp}`,
+            p_max_requests: RATE_LIMIT_MAX,
+            p_window_seconds: RATE_LIMIT_WINDOW_SECONDS,
           }),
-          { status: 429, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-        );
+        },
+        FETCH_TIMEOUT_MS
+      );
+
+      if (!rlRes.ok) {
+        return jsonResponse(corsHeaders, 503, {
+          success: false,
+          clientSent: false,
+          studioSent: false,
+          error: 'Rate-limit service temporarily unavailable. Please retry shortly.',
+        });
       }
+
+      const rlRows = await rlRes.json().catch(() => null);
+      const rl = Array.isArray(rlRows) ? rlRows[0] : rlRows;
+      if (!rl || typeof rl.allowed !== 'boolean') {
+        return jsonResponse(corsHeaders, 503, {
+          success: false,
+          clientSent: false,
+          studioSent: false,
+          error: 'Rate-limit verification returned an invalid response. Please retry shortly.',
+        });
+      }
+
+      rateAllowed = rl.allowed;
+    } catch {
+      return jsonResponse(corsHeaders, 503, {
+        success: false,
+        clientSent: false,
+        studioSent: false,
+        error: 'Rate-limit verification timed out. Please retry shortly.',
+      });
     }
 
+    if (!rateAllowed) {
+      return jsonResponse(corsHeaders, 429, {
+        success: false,
+        clientSent: false,
+        studioSent: false,
+        error: 'Too many requests. Please try again later.',
+      });
+    }
+
+    // 2. Parse & validate JSON request body
     const body = await req.json().catch(() => null);
     if (!body || typeof body !== 'object') {
-      return new Response(
-        JSON.stringify({ success: false, error: 'Invalid JSON request body.' }),
-        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      );
+      return jsonResponse(corsHeaders, 400, {
+        success: false,
+        clientSent: false,
+        studioSent: false,
+        error: 'Invalid JSON request body.',
+      });
     }
 
     // Honeypot trap
     if (body.honeypot && String(body.honeypot).trim().length > 0) {
-      return new Response(
-        JSON.stringify({ success: true, clientSent: false, studioSent: false }),
-        { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      );
+      return jsonResponse(corsHeaders, 200, {
+        success: true,
+        clientSent: false,
+        studioSent: false,
+      });
     }
 
-    // Optional Turnstile verification (enforced whenever TURNSTILE_SECRET_KEY is configured)
-    if (turnstileSecret) {
+    // 3. ENFORCED PRODUCTION ANTI-SPAM (Turnstile fail-closed in production)
+    const isDevAntiSpamBypass = antiSpamMode === 'development';
+    if (!isDevAntiSpamBypass) {
+      if (!turnstileSecret) {
+        return jsonResponse(corsHeaders, 503, {
+          success: false,
+          clientSent: false,
+          studioSent: false,
+          error: 'Production anti-spam protection (TURNSTILE_SECRET_KEY) is not configured.',
+        });
+      }
+
       const token = typeof body.turnstileToken === 'string' ? body.turnstileToken.trim() : '';
-      const validHuman = await verifyTurnstile(turnstileSecret, token, clientIp);
-      if (!validHuman) {
-        return new Response(
-          JSON.stringify({
-            success: false,
-            clientSent: false,
-            studioSent: false,
-            error: 'Anti-spam verification failed. Please retry.',
-          }),
-          { status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-        );
+      if (!token) {
+        return jsonResponse(corsHeaders, 400, {
+          success: false,
+          clientSent: false,
+          studioSent: false,
+          error: 'Anti-spam verification token is required.',
+        });
+      }
+
+      const verification = await verifyTurnstile(turnstileSecret, token, clientIp);
+      if (!verification.ok) {
+        return jsonResponse(corsHeaders, 403, {
+          success: false,
+          clientSent: false,
+          studioSent: false,
+          error: verification.error || 'Anti-spam verification failed.',
+        });
       }
     }
 
-    // 2. Validate inquiryId (ONLY identifier accepted from browser; never trust browser content)
+    // 4. Validate inquiryId (ONLY identifier accepted from browser)
     const inquiryId = typeof body.inquiryId === 'string' ? body.inquiryId.trim() : '';
     if (!UUID_REGEX.test(inquiryId)) {
-      return new Response(
-        JSON.stringify({
-          success: false,
-          clientSent: false,
-          studioSent: false,
-          error: 'Valid persisted inquiryId (UUID) is required.',
-        }),
-        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      );
+      return jsonResponse(corsHeaders, 400, {
+        success: false,
+        clientSent: false,
+        studioSent: false,
+        error: 'Valid persisted inquiryId (UUID) is required.',
+      });
     }
 
-    // 3. Retrieve authoritative inquiry record from Supabase via service_role
-    const inquiryRes = await fetch(
-      `${supabaseUrl}/rest/v1/inquiries?id=eq.${encodeURIComponent(inquiryId)}&select=id,receipt_uid,full_name,email,company,whatsapp,project_type,budget_range,timeline,preferred_contact,description,nda_requested,created_at,studio_email_sent_at,client_email_sent_at,email_dispatch_attempts&limit=1`,
-      { headers: supabaseHeaders }
+    // 5. Fetch authoritative inquiry record from Supabase via service_role
+    const inquiryRes = await fetchWithTimeout(
+      `${supabaseUrl}/rest/v1/inquiries?id=eq.${encodeURIComponent(inquiryId)}&select=id,receipt_uid,full_name,email,company,whatsapp,project_type,budget_range,timeline,preferred_contact,description,nda_requested,created_at&limit=1`,
+      { headers: supabaseHeaders },
+      FETCH_TIMEOUT_MS
     );
 
     if (!inquiryRes.ok) {
-      return new Response(
-        JSON.stringify({
-          success: false,
-          clientSent: false,
-          studioSent: false,
-          error: 'Failed to retrieve persisted inquiry record.',
-        }),
-        { status: 502, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      );
+      return jsonResponse(corsHeaders, 502, {
+        success: false,
+        clientSent: false,
+        studioSent: false,
+        error: 'Failed to retrieve persisted inquiry record.',
+      });
     }
 
     const rows = await inquiryRes.json().catch(() => []);
     const inquiry: InquiryRecord | undefined = Array.isArray(rows) ? rows[0] : undefined;
 
     if (!inquiry) {
-      return new Response(
-        JSON.stringify({
-          success: false,
-          clientSent: false,
-          studioSent: false,
-          error: 'Inquiry record not found.',
-        }),
-        { status: 404, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      );
+      return jsonResponse(corsHeaders, 404, {
+        success: false,
+        clientSent: false,
+        studioSent: false,
+        error: 'Inquiry record not found.',
+      });
     }
 
-    // Validate retrieved DB record fields & length bounds
     if (
       !inquiry.full_name ||
       inquiry.full_name.length > 150 ||
@@ -306,143 +405,232 @@ Deno.serve(async (req: Request) => {
       !inquiry.project_type ||
       inquiry.project_type.length > 250
     ) {
-      return new Response(
-        JSON.stringify({
-          success: false,
-          clientSent: false,
-          studioSent: false,
-          error: 'Persisted inquiry failed server validation.',
-        }),
-        { status: 422, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      );
-    }
-
-    // 4. Duplicate dispatch prevention — if both already sent, return idempotently
-    const alreadyStudioSent = Boolean(inquiry.studio_email_sent_at);
-    const alreadyClientSent = Boolean(inquiry.client_email_sent_at);
-
-    if (alreadyStudioSent && alreadyClientSent) {
-      return new Response(
-        JSON.stringify({
-          success: true,
-          studioSent: true,
-          clientSent: true,
-          alreadyDispatched: true,
-        }),
-        { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      );
-    }
-
-    if (!resendApiKey) {
-      return new Response(
-        JSON.stringify({
-          success: false,
-          clientSent: alreadyClientSent,
-          studioSent: alreadyStudioSent,
-          error: 'Email service secret RESEND_API_KEY is not configured on the server.',
-        }),
-        { status: 503, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      );
-    }
-
-    const dispatch = async (payload: {
-      from: string;
-      to: string[];
-      reply_to?: string;
-      subject: string;
-      html: string;
-    }) => {
-      const res = await fetch('https://api.resend.com/emails', {
-        method: 'POST',
-        headers: {
-          Authorization: `Bearer ${resendApiKey}`,
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(payload),
-      });
-
-      if (res.ok) return { ok: true, requiresDomainVerification: false, error: undefined };
-      const errData = await res.json().catch(() => ({}));
-      const msg = String(errData?.message || res.statusText);
-      return {
-        ok: false,
-        requiresDomainVerification: res.status === 403 || msg.includes('verify a domain'),
-        error: msg,
-      };
-    };
-
-    const uid = inquiry.receipt_uid || inquiry.id;
-    const nowIso = new Date().toISOString();
-
-    // 5. Independent dispatch of Studio notification (skipped if already sent)
-    const studioResult = alreadyStudioSent
-      ? { ok: true, requiresDomainVerification: false, error: undefined }
-      : await dispatch({
-          from: fromEmail,
-          to: [studioEmail],
-          reply_to: inquiry.email,
-          subject: `[PsyCodes Inquiry ${uid}] ${inquiry.project_type} — ${inquiry.full_name}`,
-          html: buildEmailHtml(inquiry, false),
-        });
-
-    // 6. Independent dispatch of Client receipt (skipped if already sent)
-    const clientResult = alreadyClientSent
-      ? { ok: true, requiresDomainVerification: false, error: undefined }
-      : await dispatch({
-          from: fromEmail,
-          to: [inquiry.email],
-          reply_to: studioEmail,
-          subject: `[PsyCodes Receipt ${uid}] We received your inquiry`,
-          html: buildEmailHtml(inquiry, true),
-        });
-
-    // 7. Persist independent delivery timestamps & error diagnostics back to DB
-    const patchPayload: Record<string, unknown> = {
-      email_dispatch_attempts: (inquiry.email_dispatch_attempts || 0) + 1,
-      email_last_error:
-        !studioResult.ok || !clientResult.ok
-          ? [studioResult.error, clientResult.error].filter(Boolean).join(' | ').slice(0, 500)
-          : null,
-    };
-    if (!alreadyStudioSent && studioResult.ok) {
-      patchPayload.studio_email_sent_at = nowIso;
-    }
-    if (!alreadyClientSent && clientResult.ok) {
-      patchPayload.client_email_sent_at = nowIso;
-    }
-
-    await fetch(`${supabaseUrl}/rest/v1/inquiries?id=eq.${encodeURIComponent(inquiryId)}`, {
-      method: 'PATCH',
-      headers: supabaseHeaders,
-      body: JSON.stringify(patchPayload),
-    }).catch(() => {
-      // Non-fatal: email outcome is still returned accurately to caller
-    });
-
-    return new Response(
-      JSON.stringify({
-        success: studioResult.ok || clientResult.ok,
-        studioSent: studioResult.ok,
-        clientSent: clientResult.ok,
-        alreadyDispatched: false,
-        requiresDomainVerification: clientResult.requiresDomainVerification,
-        error: !studioResult.ok
-          ? studioResult.error
-          : !clientResult.ok
-            ? clientResult.error
-            : undefined,
-      }),
-      { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-    );
-  } catch (err) {
-    return new Response(
-      JSON.stringify({
+      return jsonResponse(corsHeaders, 422, {
         success: false,
         clientSent: false,
         studioSent: false,
-        error: err instanceof Error ? err.message : 'Unexpected server error',
-      }),
-      { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-    );
+        error: 'Persisted inquiry failed server validation.',
+      });
+    }
+
+    if (!resendApiKey) {
+      return jsonResponse(corsHeaders, 503, {
+        success: false,
+        clientSent: false,
+        studioSent: false,
+        error: 'Email service secret RESEND_API_KEY is not configured on the server.',
+      });
+    }
+
+    // 6. ATOMIC CLAIM + RESEND IDEMPOTENCY-KEY DISPATCH PER RECIPIENT
+    const claimDispatch = async (
+      recipientKind: 'studio' | 'client'
+    ): Promise<{ state: ClaimState; idempotencyKey: string } | { error: string }> => {
+      try {
+        const res = await fetchWithTimeout(
+          `${supabaseUrl}/rest/v1/rpc/claim_inquiry_email_dispatch`,
+          {
+            method: 'POST',
+            headers: supabaseHeaders,
+            body: JSON.stringify({
+              p_inquiry_id: inquiry.id,
+              p_recipient_kind: recipientKind,
+              p_stale_lock_seconds: STALE_LOCK_SECONDS,
+            }),
+          },
+          FETCH_TIMEOUT_MS
+        );
+
+        if (!res.ok) {
+          return { error: `Failed to acquire ${recipientKind} dispatch lock.` };
+        }
+        const data = await res.json().catch(() => []);
+        const row = Array.isArray(data) ? data[0] : data;
+        if (!row?.claim_state || !row?.idempotency_key) {
+          return { error: `Invalid ${recipientKind} dispatch claim response.` };
+        }
+        return {
+          state: row.claim_state as ClaimState,
+          idempotencyKey: String(row.idempotency_key),
+        };
+      } catch {
+        return { error: `Timed out acquiring ${recipientKind} dispatch lock.` };
+      }
+    };
+
+    const finalizeDispatch = async (
+      recipientKind: 'studio' | 'client',
+      status: 'sent' | 'failed',
+      providerMessageId?: string,
+      errorMsg?: string
+    ): Promise<boolean> => {
+      try {
+        const res = await fetchWithTimeout(
+          `${supabaseUrl}/rest/v1/rpc/finalize_inquiry_email_dispatch`,
+          {
+            method: 'POST',
+            headers: supabaseHeaders,
+            body: JSON.stringify({
+              p_inquiry_id: inquiry.id,
+              p_recipient_kind: recipientKind,
+              p_status: status,
+              p_provider_message_id: providerMessageId || null,
+              p_error: errorMsg || null,
+            }),
+          },
+          FETCH_TIMEOUT_MS
+        );
+        return res.ok;
+      } catch {
+        return false;
+      }
+    };
+
+    const sendViaResend = async (
+      idempotencyKey: string,
+      payload: {
+        from: string;
+        to: string[];
+        reply_to?: string;
+        subject: string;
+        html: string;
+      }
+    ) => {
+      try {
+        const res = await fetchWithTimeout(
+          'https://api.resend.com/emails',
+          {
+            method: 'POST',
+            headers: {
+              Authorization: `Bearer ${resendApiKey}`,
+              'Content-Type': 'application/json',
+              'Idempotency-Key': idempotencyKey,
+            },
+            body: JSON.stringify(payload),
+          },
+          FETCH_TIMEOUT_MS
+        );
+
+        if (res.ok) {
+          const okData = await res.json().catch(() => ({}));
+          return {
+            ok: true,
+            messageId: okData?.id ? String(okData.id) : undefined,
+            requiresDomainVerification: false,
+            error: undefined,
+          };
+        }
+
+        const errData = await res.json().catch(() => ({}));
+        const msg = String(errData?.message || res.statusText);
+        return {
+          ok: false,
+          messageId: undefined,
+          requiresDomainVerification: res.status === 403 || msg.includes('verify a domain'),
+          error: msg,
+        };
+      } catch {
+        return {
+          ok: false,
+          messageId: undefined,
+          requiresDomainVerification: false,
+          error: 'Email provider request timed out.',
+        };
+      }
+    };
+
+    const uid = inquiry.receipt_uid || inquiry.id;
+
+    const processRecipient = async (
+      kind: 'studio' | 'client'
+    ): Promise<{
+      status: DeliveryStatus;
+      alreadySent: boolean;
+      requiresDomainVerification: boolean;
+      error?: string;
+    }> => {
+      const claim = await claimDispatch(kind);
+      if ('error' in claim) {
+        return {
+          status: 'failed',
+          alreadySent: false,
+          requiresDomainVerification: false,
+          error: claim.error,
+        };
+      }
+
+      if (claim.state === 'already_sent') {
+        return { status: 'sent', alreadySent: true, requiresDomainVerification: false };
+      }
+
+      if (claim.state === 'in_progress') {
+        // Another concurrent worker holds an active lock — never send a duplicate!
+        return {
+          status: 'in_progress',
+          alreadySent: false,
+          requiresDomainVerification: false,
+          error: `${kind} email dispatch is currently in progress.`,
+        };
+      }
+
+      const sendRes =
+        kind === 'studio'
+          ? await sendViaResend(claim.idempotencyKey, {
+              from: fromEmail,
+              to: [studioEmail],
+              reply_to: inquiry.email,
+              subject: `[PsyCodes Inquiry ${uid}] ${inquiry.project_type} — ${inquiry.full_name}`,
+              html: buildEmailHtml(inquiry, false),
+            })
+          : await sendViaResend(claim.idempotencyKey, {
+              from: fromEmail,
+              to: [inquiry.email],
+              reply_to: studioEmail,
+              subject: `[PsyCodes Receipt ${uid}] We received your inquiry`,
+              html: buildEmailHtml(inquiry, true),
+            });
+
+      if (sendRes.ok) {
+        await finalizeDispatch(kind, 'sent', sendRes.messageId);
+        return { status: 'sent', alreadySent: false, requiresDomainVerification: false };
+      }
+
+      await finalizeDispatch(kind, 'failed', undefined, sendRes.error);
+      return {
+        status: 'failed',
+        alreadySent: false,
+        requiresDomainVerification: sendRes.requiresDomainVerification,
+        error: sendRes.error,
+      };
+    };
+
+    const studioOutcome = await processRecipient('studio');
+    const clientOutcome = await processRecipient('client');
+
+    const studioSent = studioOutcome.status === 'sent';
+    const clientSent = clientOutcome.status === 'sent';
+    const alreadyDispatched = studioOutcome.alreadySent && clientOutcome.alreadySent;
+
+    return jsonResponse(corsHeaders, 200, {
+      success: studioSent || clientSent,
+      studioSent,
+      clientSent,
+      studioStatus: studioOutcome.status,
+      clientStatus: clientOutcome.status,
+      alreadyDispatched,
+      requiresDomainVerification: clientOutcome.requiresDomainVerification,
+      error: !studioSent
+        ? studioOutcome.error
+        : !clientSent
+          ? clientOutcome.error
+          : undefined,
+    });
+  } catch (err) {
+    return jsonResponse(corsHeaders, 500, {
+      success: false,
+      clientSent: false,
+      studioSent: false,
+      error: err instanceof Error ? err.message : 'Unexpected server error',
+    });
   }
 });

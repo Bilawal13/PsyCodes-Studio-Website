@@ -23,7 +23,11 @@ import {
 import { inquiryService, SubmitResult } from '../../services/inquiryService';
 import { newsletterService } from '../../services/newsletterService';
 import { SEO } from '../../components/common/SEO';
-import { TurnstileWidget } from '../../components/common/TurnstileWidget';
+import {
+  TurnstileWidget,
+  isTurnstileRequired,
+  isTurnstileConfigured,
+} from '../../components/common/TurnstileWidget';
 
 const LOGO_IMG = '/assets/logo/psycodes_new_logo_hd.png';
 
@@ -151,6 +155,19 @@ export const ContactPage: React.FC = () => {
   const handleFormSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!fullName.trim() || !emailAddress.trim() || !subject.trim()) return;
+
+    if (isTurnstileRequired()) {
+      if (!isTurnstileConfigured()) {
+        setSubmitError(
+          'Anti-spam verification is not configured on this deployment. Please email psycodestech@gmail.com directly.'
+        );
+        return;
+      }
+      if (!turnstileToken.trim()) {
+        setSubmitError('Please complete the anti-spam verification challenge before submitting.');
+        return;
+      }
+    }
 
     setIsSubmitting(true);
     setSubmitError(null);

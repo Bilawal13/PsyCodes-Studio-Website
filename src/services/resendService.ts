@@ -1,8 +1,12 @@
 import { supabase, isSupabaseConfigured } from '../lib/supabase/client';
 
+export type DeliveryStatus = 'sent' | 'in_progress' | 'failed';
+
 export interface ResendDispatchResult {
   clientSent: boolean;
   studioSent: boolean;
+  studioStatus?: DeliveryStatus;
+  clientStatus?: DeliveryStatus;
   alreadyDispatched?: boolean;
   requiresDomainVerification?: boolean;
   error?: string;
@@ -15,7 +19,7 @@ export interface DispatchOptions {
 
 /**
  * Server-authoritative email dispatch via the `send-inquiry-email` Supabase Edge Function.
- * Sends ONLY the persisted inquiry UUID (and optional anti-spam token) — never browser-forged
+ * Sends ONLY the persisted inquiry UUID (and anti-spam token) — never browser-forged
  * recipient addresses or inquiry text. Never embeds or transmits Resend API keys in browser code.
  */
 export const resendService = {
@@ -27,6 +31,8 @@ export const resendService = {
       return {
         clientSent: false,
         studioSent: false,
+        studioStatus: 'failed',
+        clientStatus: 'failed',
         error: 'Email Edge Function unavailable: Supabase is not configured.',
       };
     }
@@ -35,6 +41,8 @@ export const resendService = {
       return {
         clientSent: false,
         studioSent: false,
+        studioStatus: 'failed',
+        clientStatus: 'failed',
         error: 'Cannot dispatch email without a persisted inquiry UUID.',
       };
     }
@@ -52,6 +60,8 @@ export const resendService = {
         return {
           clientSent: false,
           studioSent: false,
+          studioStatus: 'failed',
+          clientStatus: 'failed',
           error: error.message || 'Email Edge Function invocation failed.',
         };
       }
@@ -59,6 +69,8 @@ export const resendService = {
       return {
         clientSent: Boolean(data?.clientSent),
         studioSent: Boolean(data?.studioSent),
+        studioStatus: data?.studioStatus,
+        clientStatus: data?.clientStatus,
         alreadyDispatched: Boolean(data?.alreadyDispatched),
         requiresDomainVerification: Boolean(data?.requiresDomainVerification),
         error: data?.error,
@@ -67,6 +79,8 @@ export const resendService = {
       return {
         clientSent: false,
         studioSent: false,
+        studioStatus: 'failed',
+        clientStatus: 'failed',
         error: err instanceof Error ? err.message : 'Email dispatch failed.',
       };
     }

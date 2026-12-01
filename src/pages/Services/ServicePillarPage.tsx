@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { useParams, Link, Navigate } from 'react-router-dom';
 import { motion, useReducedMotion } from 'framer-motion';
 import {
@@ -29,13 +29,12 @@ import {
   ShieldCheck,
   TrendingUp,
 } from 'lucide-react';
-import {
-  SERVICE_PILLARS,
-  ServiceOfferingIcon,
-} from '../../data/servicesData';
+import { ServiceOfferingIcon } from '../../data/servicesData';
 import { ServiceOfferingVisual } from '../../components/services/ServiceOfferingVisuals';
 import { ScrollReveal } from '../../components/common/ScrollReveal';
 import { SEO } from '../../components/common/SEO';
+import { usePublishedServices } from '../../hooks/useServices';
+import { resolveServicePillar } from '../../services/servicesCatalog';
 
 const renderOfferingIcon = (icon: ServiceOfferingIcon, className = 'w-4 h-4') => {
   switch (icon) {
@@ -98,15 +97,58 @@ const renderOfferingIcon = (icon: ServiceOfferingIcon, className = 'w-4 h-4') =>
 export const ServicePillarPage: React.FC = () => {
   const { pillarId } = useParams<{ pillarId: string }>();
   const shouldReduceMotion = useReducedMotion();
+  const {
+    data: publishedDbServices = [],
+    isLoading,
+    isError,
+    error,
+  } = usePublishedServices();
 
-  const currentIndex = SERVICE_PILLARS.findIndex((p) => p.id === pillarId);
+  const {
+    pillar,
+    allPillars: visiblePillars,
+    relatedPillars: relatedServices,
+  } = useMemo(
+    () => resolveServicePillar(pillarId, publishedDbServices),
+    [pillarId, publishedDbServices]
+  );
 
-  if (currentIndex === -1) {
-    return <Navigate to="/services" replace />;
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-[#080C18] text-white flex items-center justify-center px-6">
+        <div className="flex flex-col items-center gap-3">
+          <div className="w-8 h-8 rounded-full border-2 border-[#00DDEB] border-t-transparent animate-spin" />
+          <span className="font-mono text-xs text-slate-400">Loading service capability...</span>
+        </div>
+      </div>
+    );
   }
 
-  const pillar = SERVICE_PILLARS[currentIndex];
-  const relatedServices = SERVICE_PILLARS.filter((p) => p.id !== pillar.id);
+  if (isError) {
+    return (
+      <div className="min-h-screen bg-[#080C18] text-white flex items-center justify-center px-6">
+        <div className="max-w-md text-center rounded-2xl bg-[#101426] border border-red-500/30 p-8">
+          <p className="font-mono text-xs uppercase tracking-wider text-red-400 mb-2">
+            Service Details Unavailable
+          </p>
+          <p className="text-sm text-slate-300 mb-6">
+            {error instanceof Error ? error.message : 'Unable to load service details right now.'}
+          </p>
+          <Link
+            to="/services"
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 font-mono text-xs text-white"
+          >
+            <ArrowLeft className="w-3.5 h-3.5" />
+            <span>Back to Services</span>
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
+  if (!pillar) {
+    return <Navigate to="/services" replace />;
+  }
 
   return (
     <div className="relative flex flex-col w-full min-h-screen bg-[#080C18] text-white overflow-x-clip selection:bg-[#00DDEB]/25 selection:text-[#00DDEB]">
@@ -147,7 +189,7 @@ export const ServicePillarPage: React.FC = () => {
               aria-label="Service Categories"
               className="flex flex-wrap items-center gap-1 bg-[#101426]/90 border border-white/[0.08] rounded-full p-1 w-fit"
             >
-              {SERVICE_PILLARS.map((item) => {
+              {visiblePillars.map((item) => {
                 const isActive = item.id === pillar.id;
                 return (
                   <Link

@@ -8,7 +8,7 @@ import { projectService } from '../services/projectService';
 import { gameService } from '../services/gameService';
 import { serviceOfferingsService } from '../services/serviceOfferingsService';
 import { verifyAdminSession } from '../lib/supabase/auth';
-import { mergeServicesCatalog } from '../services/servicesCatalog';
+import { mergeServicesCatalog, resolveServicePillar } from '../services/servicesCatalog';
 import { SERVICE_PILLARS } from '../data/servicesData';
 import { getLabExperiments } from '../data/labData';
 import { supabase } from '../lib/supabase/client';
@@ -403,7 +403,7 @@ describe('PsyCodes Studio — Second Audit Automated Verification Suite', () => 
       ];
 
       const merged = mergeServicesCatalog(dbServices);
-      expect(merged.pillars).toHaveLength(SERVICE_PILLARS.length);
+      expect(merged.pillars).toHaveLength(1);
       expect(merged.pillars[0].title).toBe('Custom Engineering & Web');
       expect(merged.additionalOfferings).toHaveLength(1);
       expect(merged.additionalOfferings[0].slug).toBe('ai-audit');
@@ -488,6 +488,143 @@ describe('PsyCodes Studio — Second Audit Automated Verification Suite', () => 
     it('keeps vercel.json SPA fallback rewrite for direct route navigation and refresh', () => {
       const vercel = JSON.parse(fs.readFileSync(path.resolve('vercel.json'), 'utf8'));
       expect(vercel.rewrites[0].destination).toBe('/index.html');
+    });
+  });
+
+  // 13. Final Hardening: Atomic Email Locking, Fail-Closed Rate Limit & Dynamic Service Detail Pages
+  describe('13. Final Hardening — Dispatch Locking, Fail-Closed Rate Limit & Hidden Services', () => {
+    it('handles concurrent in_progress lock without reporting false delivery', async () => {
+      vi.mocked(supabase.functions.invoke).mockResolvedValueOnce({
+        data: {
+          success: false,
+          studioSent: false,
+          clientSent: false,
+          studioStatus: 'in_progress',
+          clientStatus: 'in_progress',
+          alreadyDispatched: false,
+          error: 'studio email dispatch is currently in progress.',
+        },
+        error: null,
+      });
+
+      const res = await resendService.dispatchReceiptEmails(
+        '44444444-4444-4444-8444-444444444444'
+      );
+      expect(res.studioSent).toBe(false);
+      expect(res.clientSent).toBe(false);
+      expect(res.studioStatus).toBe('in_progress');
+      expect(res.clientStatus).toBe('in_progress');
+    });
+
+    it('preserves persisted inquiry when Edge Function fails closed on rate-limit outage (HTTP 503)', async () => {
+      const insertMock = vi.fn().mockResolvedValue({ error: null });
+      vi.mocked(supabase.from).mockReturnValue({ insert: insertMock } as never);
+      vi.mocked(supabase.functions.invoke).mockResolvedValueOnce({
+        data: {
+          success: false,
+          studioSent: false,
+          clientSent: false,
+          error: 'Rate-limit service temporarily unavailable. Please retry shortly.',
+        },
+        error: null,
+      });
+
+      const res = await inquiryService.submit({
+        name: 'Usman Ali',
+        email: 'usman@example.com',
+        project_type: 'DevOps & Cloud Solutions',
+        budget: 'Flexible',
+        preferred_contact: 'Email',
+        description: 'Need Kubernetes CI/CD setup.',
+      });
+
+      expect(res.persisted).toBe(true);
+      expect(res.emailDispatched).toBe(false);
+      expect(res.clientReceiptSent).toBe(false);
+      expect(res.emailWarning).toContain('Rate-limit service temporarily unavailable');
+    });
+
+    it('verifies Edge Function & migration enforce atomic claim, Resend Idempotency-Key, and fail-closed rate limiting', () => {
+      const edgeFn = fs.readFileSync(
+        path.resolve('supabase/functions/send-inquiry-email/index.ts'),
+        'utf8'
+      );
+      const migration = fs.readFileSync(
+        path.resolve('supabase/migrations/20261201180000_final_production_hardening.sql'),
+        'utf8'
+      );
+
+      expect(edgeFn).toContain('claim_inquiry_email_dispatch');
+      expect(edgeFn).toContain('finalize_inquiry_email_dispatch');
+      expect(edgeFn).toContain("'Idempotency-Key': idempotencyKey");
+      expect(edgeFn).toContain('Rate-limit service temporarily unavailable');
+      expect(edgeFn).toContain('ANTI_SPAM_MODE');
+      expect(migration).toContain('UNIQUE (inquiry_id, recipient_kind)');
+      expect(migration).toContain('FOR UPDATE');
+    });
+
+    it('hides unpublished canonical pillars and shows intentional empty state when all pillars are unpublished', () => {
+      const allHidden: Service[] = SERVICE_PILLARS.map((p, idx) => ({
+        id: `svc-${idx}`,
+        slug: p.id,
+        title: p.title,
+        discipline_tag: 'CORE',
+        badge: 'PILLAR',
+        category: 'engineering',
+        description: p.overview,
+        icon: 'Cpu',
+        tech_stack: [],
+        deliverables: [],
+        display_order: idx + 1,
+        published: false,
+      }));
+
+      const merged = mergeServicesCatalog(allHidden);
+      expect(merged.pillars).toHaveLength(0);
+      expect(merged.isEmpty).toBe(true);
+
+      const detail = resolveServicePillar('development', allHidden);
+      expect(detail.pillar).toBeNull();
+    });
+
+    it('resolves dynamic admin edits on ServicePillarPage detail routes and hides unpublished pillars', () => {
+      const dbServices: Service[] = [
+        {
+          id: 'svc-dev',
+          slug: 'development',
+          title: 'Bespoke Product Engineering',
+          discipline_tag: 'ENGINEERING',
+          badge: 'CORE',
+          category: 'engineering',
+          description: 'Admin-updated engineering description for detail page.',
+          icon: 'Cpu',
+          tech_stack: ['TypeScript'],
+          deliverables: ['Web App'],
+          display_order: 1,
+          published: true,
+        },
+        {
+          id: 'svc-ai',
+          slug: 'ai-automation',
+          title: 'AI & Automation',
+          discipline_tag: 'AI',
+          badge: 'CORE',
+          category: 'ai',
+          description: 'Hidden pillar',
+          icon: 'Cpu',
+          tech_stack: [],
+          deliverables: [],
+          display_order: 2,
+          published: false,
+        },
+      ];
+
+      const devDetail = resolveServicePillar('development', dbServices);
+      expect(devDetail.pillar?.title).toBe('Bespoke Product Engineering');
+      expect(devDetail.pillar?.overview).toBe('Admin-updated engineering description for detail page.');
+
+      const hiddenDetail = resolveServicePillar('ai-automation', dbServices);
+      expect(hiddenDetail.pillar).toBeNull();
     });
   });
 });
