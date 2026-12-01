@@ -207,6 +207,16 @@ describe('Final Remaining Production Fixes — Regression & Security Suite', () 
       expect(merged.pillars.map((p) => p.id)).toEqual(['development']);
       expect(merged.additionalOfferings.map((o) => o.slug)).toEqual(['security-audit']);
     });
+
+    it('never restores default static SEO service routes when a configured Supabase RPC fails', () => {
+      const seoRoutes = resolvePrerenderServiceRoutes({
+        status: 'error',
+        initialized: false,
+        services: [],
+        error: 'HTTP 503 Service Unavailable',
+      });
+      expect(seoRoutes).toEqual([]);
+    });
   });
 
   // ============================================================================

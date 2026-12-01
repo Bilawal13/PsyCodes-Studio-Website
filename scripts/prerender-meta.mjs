@@ -136,6 +136,11 @@ export const CANONICAL_PILLAR_ROUTES = [
  *   (if `services` is empty, returns `[]` — never restores hidden static routes).
  */
 export function resolvePrerenderServiceRoutes(catalog) {
+  // Never restore static default routes when a configured Supabase RPC failed
+  if (catalog?.status === 'error') {
+    return [];
+  }
+
   const initialized = Boolean(catalog?.initialized);
   const services = Array.isArray(catalog?.services) ? catalog.services : [];
 
@@ -190,7 +195,7 @@ function hasSupabaseCreds() {
 
 async function fetchPublicServicesCatalog() {
   if (!hasSupabaseCreds()) {
-    return { initialized: false, services: [] };
+    return { status: 'unconfigured', initialized: false, services: [] };
   }
 
   const controller = new AbortController();
@@ -206,15 +211,36 @@ async function fetchPublicServicesCatalog() {
       body: JSON.stringify({}),
       signal: controller.signal,
     });
-    if (!res.ok) return { initialized: false, services: [] };
+    if (!res.ok) {
+      return {
+        status: 'error',
+        initialized: false,
+        services: [],
+        error: `HTTP ${res.status} ${res.statusText}`,
+      };
+    }
     const data = await res.json();
     const row = Array.isArray(data) ? data[0] : data;
+    if (!row || typeof row.initialized !== 'boolean') {
+      return {
+        status: 'error',
+        initialized: false,
+        services: [],
+        error: 'Malformed RPC response from get_public_services_catalog.',
+      };
+    }
     return {
-      initialized: Boolean(row?.initialized),
-      services: Array.isArray(row?.services) ? row.services : [],
+      status: 'ok',
+      initialized: row.initialized,
+      services: Array.isArray(row.services) ? row.services : [],
     };
-  } catch {
-    return { initialized: false, services: [] };
+  } catch (err) {
+    return {
+      status: 'error',
+      initialized: false,
+      services: [],
+      error: err instanceof Error ? err.message : 'Network error or timeout',
+    };
   } finally {
     clearTimeout(timer);
   }
@@ -334,6 +360,16 @@ async function main() {
     fetchPublishedTable('projects', 'slug,title,short_description,description,cover_image,published'),
     fetchPublishedTable('games', 'slug,title,description,cover_image,thumbnail,published'),
   ]);
+
+  if (servicesCatalog.status === 'error') {
+    const msg = `prerender-meta: Supabase credentials are configured, but get_public_services_catalog RPC failed (${servicesCatalog.error}). Refusing to silently restore default static service routes.`;
+    if (process.env.PRERENDER_ALLOW_INCOMPLETE === 'true') {
+      console.warn(`${msg} Proceeding with incomplete SEO service routes because PRERENDER_ALLOW_INCOMPLETE=true.`);
+    } else {
+      console.error(msg);
+      process.exit(1);
+    }
+  }
 
   const pillarRoutes = resolvePrerenderServiceRoutes(servicesCatalog);
 
