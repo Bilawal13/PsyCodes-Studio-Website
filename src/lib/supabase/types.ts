@@ -282,6 +282,10 @@ export interface Database {
           nda_requested: boolean;
           status: InquiryStatus;
           notes: string | null;
+          studio_email_sent_at: string | null;
+          client_email_sent_at: string | null;
+          email_dispatch_attempts: number;
+          email_last_error: string | null;
           created_at: string;
           updated_at: string;
         };
@@ -300,6 +304,10 @@ export interface Database {
           nda_requested?: boolean;
           status?: InquiryStatus;
           notes?: string | null;
+          studio_email_sent_at?: string | null;
+          client_email_sent_at?: string | null;
+          email_dispatch_attempts?: number;
+          email_last_error?: string | null;
           created_at?: string;
           updated_at?: string;
         };
@@ -317,6 +325,10 @@ export interface Database {
           nda_requested?: boolean;
           status?: InquiryStatus;
           notes?: string | null;
+          studio_email_sent_at?: string | null;
+          client_email_sent_at?: string | null;
+          email_dispatch_attempts?: number;
+          email_last_error?: string | null;
           updated_at?: string;
         };
         Relationships: [];
@@ -348,18 +360,21 @@ export interface Database {
           key: string;
           value: Json;
           description: string | null;
+          is_public: boolean;
           updated_at: string;
         };
         Insert: {
           key: string;
           value: Json;
           description?: string | null;
+          is_public?: boolean;
           updated_at?: string;
         };
         Update: {
           key?: string;
           value?: Json;
           description?: string | null;
+          is_public?: boolean;
           updated_at?: string;
         };
         Relationships: [];
@@ -370,6 +385,13 @@ export interface Database {
       is_admin: {
         Args: Record<string, never>;
         Returns: boolean;
+      };
+      get_public_services_catalog: {
+        Args: Record<string, never>;
+        Returns: {
+          initialized: boolean;
+          services: Json;
+        }[];
       };
     };
     Enums: {

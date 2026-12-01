@@ -2,6 +2,7 @@ import { supabase, isSupabaseConfigured, isDemoModeEnabled } from '../lib/supaba
 import type { Database } from '../lib/supabase/types';
 import { SERVICES } from '../data/mockData';
 import { Service } from '../types';
+import type { PublicServicesCatalogData } from './servicesCatalog';
 
 type ServiceRow = Database['public']['Tables']['services']['Row'];
 type ServiceInsert = Database['public']['Tables']['services']['Insert'];
@@ -12,11 +13,11 @@ function mapRowToService(row: ServiceRow): Service {
     id: row.id,
     slug: row.slug,
     title: row.title,
-    discipline_tag: row.discipline_tag,
-    badge: row.badge,
+    discipline_tag: row.discipline_tag ?? 'ENGINEERING',
+    badge: row.badge ?? 'STUDIO SERVICE',
     category: row.category as Service['category'],
-    description: row.description,
-    icon: row.icon,
+    description: row.description ?? '',
+    icon: row.icon ?? 'Cpu',
     tech_stack: row.tech_stack ?? [],
     deliverables: row.deliverables ?? [],
     features: Array.isArray(row.features) ? (row.features as Service['features']) : undefined,
@@ -38,6 +39,50 @@ function mapRowToService(row: ServiceRow): Service {
 }
 
 export const serviceOfferingsService = {
+  /**
+   * Single-trip public catalogue query via `get_public_services_catalog` RPC.
+   * Reliably distinguishes an uninitialized DB (`initialized: false`) from an
+   * initialized DB with 0 published services (`initialized: true, services: []`).
+   */
+  async getPublicCatalog(): Promise<PublicServicesCatalogData> {
+    if (!isSupabaseConfigured()) {
+      if (isDemoModeEnabled()) {
+        return {
+          initialized: false,
+          services: SERVICES.filter((s) => s.published),
+        };
+      }
+      throw new Error('Services catalogue is currently unavailable.');
+    }
+
+    const { data, error } = await supabase.rpc('get_public_services_catalog');
+
+    if (error) {
+      if (isDemoModeEnabled()) {
+        return {
+          initialized: false,
+          services: SERVICES.filter((s) => s.published),
+        };
+      }
+      throw new Error(`Failed to fetch services catalogue: ${error.message}`);
+    }
+
+    const row = Array.isArray(data) ? data[0] : data;
+    const initialized = Boolean(row?.initialized);
+    const rawList = Array.isArray(row?.services) ? (row.services as unknown as ServiceRow[]) : [];
+
+    return {
+      initialized,
+      services: rawList.map(mapRowToService),
+    };
+  },
+
+  /** Public query: returns published services only */
+  async getPublished(): Promise<Service[]> {
+    const catalog = await this.getPublicCatalog();
+    return catalog.services;
+  },
+
   async getAll(): Promise<Service[]> {
     if (!isSupabaseConfigured()) {
       if (isDemoModeEnabled()) return SERVICES;

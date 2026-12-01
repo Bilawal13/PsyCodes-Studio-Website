@@ -19,13 +19,10 @@ export const isSupabaseConfigured = (): boolean => {
 
 /**
  * Explicit opt-in flag for local demo/mock data fallback.
- * In production builds, silent mock fallbacks are disabled unless explicitly enabled.
+ * Never activates implicitly in production or development — requires VITE_ENABLE_DEMO_DATA=true.
  */
 export const isDemoModeEnabled = (): boolean => {
-  return (
-    import.meta.env.VITE_ENABLE_DEMO_DATA === 'true' ||
-    (import.meta.env.DEV && !isSupabaseConfigured())
-  );
+  return import.meta.env.VITE_ENABLE_DEMO_DATA === 'true';
 };
 
 export const supabase: SupabaseClient<Database> = isSupabaseConfigured()

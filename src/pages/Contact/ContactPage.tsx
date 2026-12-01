@@ -23,6 +23,11 @@ import {
 import { inquiryService, SubmitResult } from '../../services/inquiryService';
 import { newsletterService } from '../../services/newsletterService';
 import { SEO } from '../../components/common/SEO';
+import {
+  TurnstileWidget,
+  isTurnstileRequired,
+  isTurnstileConfigured,
+} from '../../components/common/TurnstileWidget';
 
 const LOGO_IMG = '/assets/logo/psycodes_new_logo_hd.png';
 
@@ -112,6 +117,9 @@ export const ContactPage: React.FC = () => {
   const [budget, setBudget] = useState('');
   const [message, setMessage] = useState('');
   const [honeypot, setHoneypot] = useState('');
+  const [turnstileToken, setTurnstileToken] = useState('');
+  const [turnstileResetNonce, setTurnstileResetNonce] = useState(0);
+  const [isRetryingEmail, setIsRetryingEmail] = useState(false);
 
   // Sync subject and smoothly scroll to the contact form when arriving from a service or combination link
   useEffect(() => {
@@ -147,7 +155,20 @@ export const ContactPage: React.FC = () => {
 
   const handleFormSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!fullName.trim() || !emailAddress.trim() || !subject.trim()) return;
+    if (isSubmitting || !fullName.trim() || !emailAddress.trim() || !subject.trim()) return;
+
+    if (isTurnstileRequired()) {
+      if (!isTurnstileConfigured()) {
+        setSubmitError(
+          'Anti-spam verification is not configured on this deployment. Please email psycodestech@gmail.com directly.'
+        );
+        return;
+      }
+      if (!turnstileToken.trim()) {
+        setSubmitError('Please complete the anti-spam verification challenge before submitting.');
+        return;
+      }
+    }
 
     setIsSubmitting(true);
     setSubmitError(null);
@@ -162,6 +183,7 @@ export const ContactPage: React.FC = () => {
         description: message.trim() || `Subject: ${subject.trim()}`,
         nda_requested: false,
         honeypot,
+        turnstileToken,
       });
 
       setSubmitResult(result);
@@ -173,6 +195,9 @@ export const ContactPage: React.FC = () => {
       );
     } finally {
       setIsSubmitting(false);
+      // Turnstile tokens are single-use: always refresh after a submission attempt
+      setTurnstileToken('');
+      setTurnstileResetNonce((n) => n + 1);
     }
   };
 
@@ -493,9 +518,46 @@ export const ContactPage: React.FC = () => {
                 </div>
 
                 {submitResult.emailWarning && (
-                  <p className="text-xs font-mono text-amber-300/90 bg-amber-500/10 border border-amber-400/25 rounded-xl px-4 py-2.5 mb-6 max-w-md mx-auto">
-                    {submitResult.emailWarning}
-                  </p>
+                  <div className="mb-6 max-w-md mx-auto space-y-2.5">
+                    <p className="text-xs font-mono text-amber-300/90 bg-amber-500/10 border border-amber-400/25 rounded-xl px-4 py-2.5">
+                      {submitResult.emailWarning}
+                    </p>
+                    {submitResult.persisted &&
+                      (!submitResult.emailDispatched || !submitResult.clientReceiptSent) && (
+                        <button
+                          type="button"
+                          disabled={isRetryingEmail}
+                          onClick={async () => {
+                            setIsRetryingEmail(true);
+                            try {
+                              const retryRes = await inquiryService.retryEmailDispatch(
+                                submitResult.id,
+                                turnstileToken
+                              );
+                              setSubmitResult((prev) =>
+                                prev
+                                  ? {
+                                      ...prev,
+                                      emailDispatched: retryRes.studioSent,
+                                      clientReceiptSent: retryRes.clientSent,
+                                      alreadyDispatched: retryRes.alreadyDispatched,
+                                      emailWarning:
+                                        retryRes.studioSent && retryRes.clientSent
+                                          ? undefined
+                                          : retryRes.error || prev.emailWarning,
+                                    }
+                                  : prev
+                              );
+                            } finally {
+                              setIsRetryingEmail(false);
+                            }
+                          }}
+                          className="px-4 py-1.5 rounded-full bg-amber-400/15 hover:bg-amber-400/25 border border-amber-400/35 text-amber-200 font-mono text-[11px] uppercase tracking-wider transition-colors cursor-pointer disabled:opacity-50"
+                        >
+                          {isRetryingEmail ? 'Retrying Email...' : 'Retry Email Delivery'}
+                        </button>
+                      )}
+                  </div>
                 )}
 
                 <div>
@@ -619,6 +681,12 @@ export const ContactPage: React.FC = () => {
                     className="w-full bg-transparent border-b border-white/15 focus:border-[#00DDEB] focus:outline-none py-3 text-sm text-white placeholder:text-slate-500 resize-none transition-colors"
                   />
                 </div>
+
+                {/* Cloudflare Turnstile anti-spam verification */}
+                <TurnstileWidget
+                  onVerify={setTurnstileToken}
+                  resetNonce={turnstileResetNonce}
+                />
 
                 {/* Submit CTA: Brand Cyan Pill Button with Arrow Circle */}
                 <div className="pt-6 flex justify-center">

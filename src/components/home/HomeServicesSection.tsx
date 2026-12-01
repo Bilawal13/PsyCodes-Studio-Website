@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   motion,
@@ -10,7 +10,9 @@ import {
   MotionValue,
 } from 'framer-motion';
 import { ArrowRight } from 'lucide-react';
-import { SERVICE_PILLARS, ServicePillar } from '../../data/servicesData';
+import { ServicePillar } from '../../data/servicesData';
+import { usePublishedServices } from '../../hooks/useServices';
+import { mergeServicesCatalog } from '../../services/servicesCatalog';
 
 /**
  * Individual Motion Card in the Scroll-Pinned Stacking Deck.
@@ -230,6 +232,19 @@ export const HomeServicesSection: React.FC<HomeServicesSectionProps> = ({
   const containerRef = useRef<HTMLDivElement>(null);
   const [activeCardIndex, setActiveCardIndex] = useState(0);
   const shouldReduceMotion = useReducedMotion();
+  const {
+    data: catalogData,
+    isLoading,
+    isError,
+    error,
+  } = usePublishedServices();
+  const { pillars, isEmpty } = useMemo(
+    () =>
+      mergeServicesCatalog(catalogData?.services ?? [], {
+        initialized: catalogData?.initialized ?? false,
+      }),
+    [catalogData]
+  );
 
   const { scrollYProgress } = useScroll({
     target: containerRef,
@@ -246,7 +261,7 @@ export const HomeServicesSection: React.FC<HomeServicesSectionProps> = ({
 
   const activeProgress = shouldReduceMotion ? scrollYProgress : smoothProgress;
 
-  const totalCards = SERVICE_PILLARS.length;
+  const totalCards = pillars.length;
   const step = 0.84 / Math.max(1, totalCards - 1);
 
   useMotionValueEvent(activeProgress, 'change', (latest) => {
@@ -279,7 +294,66 @@ export const HomeServicesSection: React.FC<HomeServicesSectionProps> = ({
     });
   };
 
-  const activePillar = SERVICE_PILLARS[activeCardIndex];
+  const activePillar = pillars[Math.min(activeCardIndex, Math.max(0, pillars.length - 1))];
+
+  if (isLoading || isError || isEmpty || !activePillar) {
+    return (
+      <section
+        id={sectionId}
+        className="relative w-full min-h-[70vh] flex flex-col justify-center py-20 bg-[#080C18] border-b border-white/[0.07] text-left px-5 sm:px-6 lg:px-8"
+      >
+        <div className="max-w-[1240px] w-full mx-auto">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-2 lg:gap-8 items-end mb-10">
+            <div className="lg:col-span-7">
+              <span className="font-mono text-[11px] uppercase tracking-[0.26em] text-slate-500 block mb-1.5">
+                WHAT WE DO
+              </span>
+              <h2 className="font-display text-2xl sm:text-3xl lg:text-[2.45rem] font-bold tracking-[-0.035em] text-white leading-[1.06]">
+                Everything you need to{' '}
+                <span className="bg-gradient-to-r from-[#00DDEB] via-[#6D8BFF] to-[#A78BFA] bg-clip-text text-transparent">
+                  build, launch, and grow.
+                </span>
+              </h2>
+            </div>
+            <div className="lg:col-span-5 lg:pb-0.5">
+              <p className="font-sans text-xs sm:text-sm text-slate-400 leading-relaxed max-w-lg font-normal">
+                From the first concept to the finished product, explore the capabilities that bring your ideas to life.
+              </p>
+            </div>
+          </div>
+
+          {isLoading ? (
+            <div className="rounded-[24px] bg-[#101426]/70 border border-white/[0.08] p-10 h-[360px] animate-pulse" />
+          ) : isError ? (
+            <div className="rounded-[24px] bg-[#101426]/70 border border-red-500/30 p-10 text-center max-w-2xl mx-auto">
+              <p className="font-mono text-xs uppercase tracking-wider text-red-400 mb-2">
+                Services Temporarily Unavailable
+              </p>
+              <p className="text-sm text-slate-300">
+                {error instanceof Error ? error.message : 'Unable to load services catalogue right now.'}
+              </p>
+            </div>
+          ) : (
+            <div className="rounded-[24px] bg-[#101426]/70 border border-white/10 p-10 text-center max-w-2xl mx-auto">
+              <p className="font-mono text-xs uppercase tracking-wider text-[#00DDEB] mb-2">
+                Services Catalogue Updating
+              </p>
+              <p className="text-sm text-slate-300 mb-5">
+                Our service offerings are currently being updated. Reach out directly to discuss your project.
+              </p>
+              <Link
+                to="/contact"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#00DDEB] text-[#080C18] font-mono text-xs uppercase tracking-wider font-bold"
+              >
+                <span>Start a Project</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </Link>
+            </div>
+          )}
+        </div>
+      </section>
+    );
+  }
 
   return (
     <section
@@ -320,7 +394,7 @@ export const HomeServicesSection: React.FC<HomeServicesSectionProps> = ({
 
           {/* Interactive 01-05 Card Stack Navigator */}
           <div className="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 bg-[#101426]/95 border border-white/10 rounded-full p-1.5 shadow-xl w-fit mx-auto mb-4 sm:mb-5">
-            {SERVICE_PILLARS.map((pillar, idx) => {
+            {pillars.map((pillar, idx) => {
               const isActive = activeCardIndex === idx;
               return (
                 <button
@@ -345,7 +419,7 @@ export const HomeServicesSection: React.FC<HomeServicesSectionProps> = ({
 
         {/* Center Animated Card Stacking Viewport */}
         <div className="relative w-full max-w-[1240px] mx-auto flex-1 min-h-0 max-h-[430px] sm:max-h-[460px] lg:max-h-[470px] my-auto">
-          {SERVICE_PILLARS.map((pillar, index) => (
+          {pillars.map((pillar, index) => (
             <MotionServiceCard
               key={pillar.id}
               pillar={pillar}

@@ -21,7 +21,6 @@ import {
   Sparkles,
   Monitor,
 } from 'lucide-react';
-import { GAMES } from '../../data/mockData';
 import { gameService } from '../../services/gameService';
 import {
   ArcadeCategoryId,
@@ -212,10 +211,14 @@ export const ArcadePage: React.FC = () => {
   const [recentSlugs, setRecentSlugs] = useState<string[]>([]);
   const shouldReduceMotion = useReducedMotion();
 
-  const { data: rawGames = GAMES } = useQuery({
+  const {
+    data: rawGames = [],
+    isLoading: isLoadingGames,
+    isError: isGamesError,
+    error: gamesError,
+  } = useQuery({
     queryKey: ['arcade-games'],
-    queryFn: () => gameService.getAll(),
-    initialData: GAMES,
+    queryFn: () => gameService.getPublished(),
   });
 
   const games: ArcadeGameView[] = useMemo(
@@ -510,6 +513,27 @@ export const ArcadePage: React.FC = () => {
           </ScrollReveal>
 
           {/* Game Library Cards */}
+          {isLoadingGames ? (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-6 sm:gap-8">
+              {[0, 1].map((s) => (
+                <div
+                  key={s}
+                  className={`${s === 0 ? 'lg:col-span-7' : 'lg:col-span-5'} rounded-[24px] bg-[#101426]/70 border border-white/[0.08] p-8 animate-pulse h-80`}
+                />
+              ))}
+            </div>
+          ) : isGamesError ? (
+            <div className="rounded-[24px] bg-[#101426]/70 border border-red-500/30 p-10 text-center max-w-2xl mx-auto">
+              <p className="font-mono text-xs uppercase tracking-wider text-red-400 mb-2">
+                Arcade Temporarily Unavailable
+              </p>
+              <p className="text-sm text-slate-300">
+                {gamesError instanceof Error
+                  ? gamesError.message
+                  : 'Unable to load arcade titles right now.'}
+              </p>
+            </div>
+          ) : (
           <AnimatePresence mode="popLayout">
             {filteredGames.length > 0 ? (
               <motion.div
@@ -644,6 +668,7 @@ export const ArcadePage: React.FC = () => {
               </motion.div>
             )}
           </AnimatePresence>
+          )}
         </div>
       </section>
 

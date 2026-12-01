@@ -10,7 +10,6 @@ import {
   Layers,
   Code2,
 } from 'lucide-react';
-import { PROJECTS } from '../../data/mockData';
 import { projectService } from '../../services/projectService';
 import { normalizeLabProject } from '../../data/labData';
 import { ScrollReveal } from '../../components/common/ScrollReveal';
@@ -18,16 +17,53 @@ import { ScrollReveal } from '../../components/common/ScrollReveal';
 export const ProjectDetailsPage: React.FC = () => {
   const { slug } = useParams<{ slug: string }>();
 
-  const { data: rawProjects = PROJECTS } = useQuery({
+  const {
+    data: rawProjects = [],
+    isLoading,
+    isError,
+    error,
+  } = useQuery({
     queryKey: ['lab-projects'],
     queryFn: () => projectService.getPublished(),
-    initialData: PROJECTS.filter((p) => p.published),
   });
 
   const publishedProjects = useMemo(
     () => rawProjects.filter((p) => p.published !== false).map(normalizeLabProject),
     [rawProjects]
   );
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-[#080C18] text-white flex items-center justify-center px-6">
+        <div className="flex flex-col items-center gap-3">
+          <div className="w-8 h-8 rounded-full border-2 border-[#00DDEB] border-t-transparent animate-spin" />
+          <span className="font-mono text-xs text-slate-400">Loading project dossier...</span>
+        </div>
+      </div>
+    );
+  }
+
+  if (isError) {
+    return (
+      <div className="min-h-screen bg-[#080C18] text-white flex items-center justify-center px-6">
+        <div className="max-w-md text-center rounded-2xl bg-[#101426] border border-red-500/30 p-8">
+          <p className="font-mono text-xs uppercase tracking-wider text-red-400 mb-2">
+            Unable to Load Project
+          </p>
+          <p className="text-sm text-slate-300 mb-6">
+            {error instanceof Error ? error.message : 'Project service is currently unavailable.'}
+          </p>
+          <Link
+            to="/lab"
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 font-mono text-xs text-white"
+          >
+            <ArrowLeft className="w-3.5 h-3.5" />
+            <span>Back to PsyCodes Lab</span>
+          </Link>
+        </div>
+      </div>
+    );
+  }
 
   const currentIndex = publishedProjects.findIndex((p) => p.slug === slug);
 

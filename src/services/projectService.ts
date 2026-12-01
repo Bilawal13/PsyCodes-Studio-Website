@@ -12,11 +12,11 @@ function mapRowToProject(row: ProjectRow): Project {
     id: row.id,
     slug: row.slug,
     title: row.title,
-    short_description: row.short_description,
-    description: row.description,
+    short_description: row.short_description ?? row.description ?? '',
+    description: row.description ?? row.short_description ?? '',
     category: row.category as ProjectCategory,
-    category_label: row.category_label,
-    cover_image: row.cover_image,
+    category_label: row.category_label ?? 'Digital Product',
+    cover_image: row.cover_image ?? '/assets/banner/psycodes_banner_dark.png',
     logo: row.logo ?? undefined,
     screenshots: row.screenshots ?? [],
     technologies: row.technologies ?? [],
@@ -25,9 +25,9 @@ function mapRowToProject(row: ProjectRow): Project {
     play_store_url: row.play_store_url ?? undefined,
     github_url: row.github_url ?? undefined,
     status: row.status as ProjectStatus,
-    featured: row.featured,
-    published: row.published,
-    display_order: row.display_order,
+    featured: Boolean(row.featured),
+    published: Boolean(row.published),
+    display_order: row.display_order ?? 0,
     engineering_challenge: row.engineering_challenge ?? undefined,
     core_architecture: row.core_architecture ?? undefined,
     runtime_target: row.runtime_target ?? undefined,
@@ -45,7 +45,7 @@ export const projectService = {
       if (isDemoModeEnabled()) {
         return PROJECTS.filter((p) => p.published);
       }
-      return PROJECTS.filter((p) => p.published);
+      throw new Error('Portfolio service is currently unavailable.');
     }
 
     const { data, error } = await supabase
@@ -86,7 +86,10 @@ export const projectService = {
 
   async getBySlug(slug: string): Promise<Project | null> {
     if (!isSupabaseConfigured()) {
-      return PROJECTS.find((p) => p.slug === slug && p.published) || null;
+      if (isDemoModeEnabled()) {
+        return PROJECTS.find((p) => p.slug === slug && p.published) || null;
+      }
+      throw new Error('Portfolio service is currently unavailable.');
     }
 
     const { data, error } = await supabase
